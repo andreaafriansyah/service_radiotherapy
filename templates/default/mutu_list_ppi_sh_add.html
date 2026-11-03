@@ -56,7 +56,7 @@
 
 	function addItem (mlpid, pid, no_rm, nama_pasien, jak_ivl, ki_pleb, jak_cvl, ki_iadp, 
 					jak_uc, ki_isk, jak_vent, ki_vap, jak_op, ki_ido, tibar, ki_hap, ki_dekub, 
-					ket_ab, hasil_kultur,diagnosa, diagnosa_freetext, regpid)
+					ket_ab, hasil_kultur_locid, hasil_kultur_kuman,diagnosa, diagnosa_freetext, regpid)
 	{
 		var tblList     = document.getElementById("tbl_pasien");
 	    var tblBody     = tblList.tBodies[0];
@@ -200,10 +200,13 @@
         '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showSelectionPopup(\'ket_ab\', \'' + regpid + '\', document.getElementById(\'ket_ab_' + regpid + '\').value)"></input>' +
         '</div>';
 
-		var newCell			= row.insertCell(16);
-		newCell.innerHTML  	= '<div style="display:flex;">' + '<input type="text" name="hasil_kultur[]" id="hasil_kultur_' + regpid + '" value="'+hasil_kultur+'" style="width: 100%;" />' +
-    '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showDokumenPopup(\'diagnosa\', \'' + regpid + '\', document.getElementById(\'diagnosa_' + regpid + '\').value)"></input>' +
-    '</div>';
+		var newCell         = row.insertCell(16);
+		newCell.innerHTML   = '<div style="display:flex; align-items:center;">'
+			+ '<input type="text" name="hasil_kultur_kuman[]" id="hasil_kultur_kuman_' + regpid + '" value="' + (hasil_kultur_kuman || '') + '" style="flex-grow:1; margin-right:5px;" readonly />'
+			+ '<input type="hidden" name="hasil_kultur_locid[]" id="hasil_kultur_locid_' + regpid + '" value="' + (hasil_kultur_locid || '') + '" />'
+			+ '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showKulturLisPopup(\'' + regpid + '\');return false;" style="margin-right:3px;" />'
+			+ '<input style="display:none;" type="button" class="btn btn-default" value="Lihat Hasil" onclick="lihatHasilKulturById(\'' + regpid + '\');return false;" />'
+			+ '</div>';
 
 		var newCell			= row.insertCell(17);
 		newCell.innerHTML = '<div style="display:flex;">' +
@@ -282,6 +285,30 @@
 		popup.focus();
 	}
 
+	function showKulturLisPopup(regpid) {
+		var url = '?mod=mutu_nh&cmd=popup_kultur_lis&regpid=' + regpid + '&{SID}';
+		NewWindow(url, 'kulturLisPopup', 900, 500, 'yes');
+	}
+
+	function updateKulturLis(regpid, locid, namaKuman) {
+		document.getElementById('hasil_kultur_locid_' + regpid).value = locid;
+		document.getElementById('hasil_kultur_kuman_' + regpid).value = namaKuman;
+	}
+
+	function lihatHasilKulturById(regpid) {
+		var locids = document.getElementById('hasil_kultur_locid_' + regpid).value;
+		if (!locids) {
+			alert('Belum ada hasil kultur dipilih.');
+			return;
+		}
+		var ids = locids.split(',');
+		for (var i = 0; i < ids.length; i++) {
+			var id = ids[i].trim();
+			if (id) NewWindow('sysmex/pdf/' + id + '.pdf', 'kultur_' + i, 1024, 800, 'yes');
+		}
+	}
+
+
 </script>
 
 <div class="general-container">
@@ -356,7 +383,7 @@
 
 <script type="text/javascript">
 	<!-- BEGIN DYNAMIC BLOCK: row -->
-		addItem ('{VMLPID}', '{VPID}', '{VRM}', '{VNAMA}', '{VJAK_IVL}', '{VKID_PLEB}', '{VJAK_CVL}', '{VKID_IADP}', '{VJAK_UC}', '{VKID_ISK}', '{VJAK_VENT}', '{VKID_VAP}', '{VJAK_OP}', '{VKID_IDO}', '{VTIBAR}', '{VKID_HAP}', '{VKID_DEKUB}', '{VKET_AB}', '{VHAS_KULTUR}', '{VDIAG}', '{VDIAG_FREE}', '{VREGPID}');
+		addItem ('{VMLPID}', '{VPID}', '{VRM}', '{VNAMA}', '{VJAK_IVL}', '{VKID_PLEB}', '{VJAK_CVL}', '{VKID_IADP}', '{VJAK_UC}', '{VKID_ISK}', '{VJAK_VENT}', '{VKID_VAP}', '{VJAK_OP}', '{VKID_IDO}', '{VTIBAR}', '{VKID_HAP}', '{VKID_DEKUB}', '{VKET_AB}', '{VHAS_KULTUR_LOCID}', '{VHAS_KULTUR_KUMAN}', '{VDIAG}', '{VDIAG_FREE}', '{VREGPID}');
 	<!-- END DYNAMIC BLOCK: row -->
 
 	$(document).ready(function() {

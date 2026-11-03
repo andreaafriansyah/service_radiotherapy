@@ -1,0 +1,63 @@
+<form id="form-terminologi" style="display:grid;min-height: 100%">
+    <div class="form-bg" style="padding: 16px;">
+        <fieldset class="thd">
+            <div>
+                <label>Tipe Terminologi</label>
+                {msh_type}
+            </div>
+            <div>
+                <label>Modul Terminologi</label>
+                <input type="text" name="modul" id="modul" value="{msh_module}" required>
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Kode Terminologi</label>
+                <input type="text" name="kode" id="kode" value="{msh_code}" required>
+            </div>
+            <div>
+                <label>Display Terminologi</label>
+                <input type="text" name="display" id="display" value="{msh_display}" required>
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Kode Sistem</label>
+                <input type="text" name="kode_sistem" id="kode_sistem" value="{msh_code_system}" required>
+            </div>
+            <div>
+                <label>Deskripsi</label>
+                <textarea name="deskripsi" id="deskripsi">{msh_desc}</textarea>
+            </div>
+            <div>
+                <label>Status Aktif</label>
+                <input type="checkbox" name="status_aktif" id="status_aktif" value="aktif" {is_aktif}>
+            </div>
+        </fieldset>
+    </div>
+    <footer style="display:flex;justify-content: space-between;align-items: end; padding: 16px;">
+        <button type="button" class="btn btn-secondary" onclick="window.close()">Batal</button>
+        <div style="display:flex; gap: 8px;">
+            <button type="button" class="btn btn-danger" id="btn-destroy">Hapus</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+    </footer>
+</form>
+<script>
+    $('#btn-destroy').on('click', function () {
+        if (confirm('Apakah Anda yakin ingin menghapus terminologi ini?')) {
+            $.get('index.php?mod=satusehat_terminologi&cmd=destroy&mshid={mshid}', function () {
+                window.close();
+            });
+        }
+    });
+
+    $('#form-terminologi').on('submit', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        $.get('index.php?mod=satusehat_terminologi&cmd=update&mshid={mshid}', $(this).serialize(), function () {
+            window.close()
+        });
+    });
+</script>

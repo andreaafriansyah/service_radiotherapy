@@ -1,18 +1,13 @@
 <!-- start cancel_ar_receive_payment_list_excel.html -->
 <div >
-<h1>{TITLE}</h1>
-<table>
-	<tr>
-		<td>Periode Tanggal {cancelORpay}</td>
-		<td> : {tgl1} &nbsp;&nbsp;{s.d.}&nbsp;&nbsp; {tgl2}</td>
-	</tr>
-	<tr>
-		<td>{PERUSAHAAN}</td>
-		<td> : {VNAMA_PERUSAHAAN}</td>
-	</tr>
-</table>
-<br/>
-<table width="100%">
+{header_excel}
+<div style="font-family:'Tw Cen MT', sans-serif;font-weight:bold">
+        <div style="font-size:13pt;">{TITLE}</div>
+	<div style="font-size:11pt;">Periode Tanggal {cancelORpay} : {tgl1} {s.d.} {tgl2}</div>
+	<div style="font-size:11pt;">{PERUSAHAAN} : {VNAMA_PERUSAHAAN}</div>
+</div>
+<br>
+<table width="100%" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
     <tr>
       <th colspan="2">No.</th>
       <th>{No. Bill}</th>
@@ -47,5 +42,4 @@
   </table>
 
 </div>
-</form>
 <!-- end cancel_ar_receive_payment_list_excel.html-->

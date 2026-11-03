@@ -1027,9 +1027,9 @@ class resep_elektronik extends penggunaan_obat
                                 elseif ($type_data=='2'){
                                         if($dept_id == 18){
                                                 $kode_gk = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_igd'");
-                                        }else{
-                                                if ( $ifirm_id == $firm_bpjs )
-                $kode_gk = $gk_bpjs;
+                                        }else{	
+						if ( in_array($ifirm_id, explode(',', $firm_bpjs)) )
+                					$kode_gk = $gk_bpjs;
                                                 else
                                                 $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
                                         }
@@ -2599,7 +2599,7 @@ class resep_elektronik extends penggunaan_obat
                     WHERE aa.kode_gk = $kode_gk AND aa.kode_brg = '$kode_brg' AND aa.kode_satuan = '$kode_satuan'
                     AND date(aa.reff_date) >= date(NOW())";
     $rs_apotek   = $base->dbquery($sql);
-      $sql         = "select COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',true),0) as qty";
+      $sql         = "select COALESCE( get_item_qty_new('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',true),0) as qty";
     $rs_all      = $base->dbquery($sql);
         
         $data        = array();
@@ -2668,7 +2668,7 @@ class resep_elektronik extends penggunaan_obat
     $kode_gk   = $this->get_var('kode_gk');
     $kode_satuan = $this->get_var('kode_satuan');
     $tgl     = date('Y-m-d');
-    $sql = "SELECT COALESCE( get_item_qty('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',false),0) AS qty";
+    $sql = "SELECT COALESCE( get_item_qty_new('".$kode_brg."',".$kode_gk.",'".$kode_satuan."','".$tgl."',false),0) AS qty";
     $res = $base->dbquery($sql);
     $qty = $res->fields['qty']."<input type='hidden' name='qty_apotek[]' id='qty_apotek[]' class='qty_apoteknya' value='".round($res->fields['qty'],2)."' />";
         die($qty);
@@ -2855,6 +2855,23 @@ class resep_elektronik extends penggunaan_obat
     //untuk racikan khusus, krn bs ganti kode satuan pakai dan satuan std
     $racik_satuan = $this->get_var('racik_satuan',array());
     $satuan_pakai = $this->get_var('satuan_pakai',array());
+
+    // PF-242218-penambahan_blocking_ketika_simpan_resep_jika_racikan_hanya_headernya_[AI] START
+    # blocking racikan yang hanya headernya saja (tanpa anak racikan)
+    if ( is_array($head_racikan) )
+    {
+      foreach ( $head_racikan as $idx => $val )
+      {
+        if ( $is_racikan[$idx] == 't' && $val == 't' )
+        {
+          if ( !isset($head_racikan[$idx+1]) || $is_racikan[$idx+1] != 't' || $head_racikan[$idx+1] != 'f' )
+          {
+            die("<script language='javascript'>alert('Proses GAGAL ! Racikan ".addslashes(htmlspecialchars($nama_brg[$idx]))." belum memiliki obat (anak racikan)');window.history.back();</script>");
+          }
+        }
+      }
+    }
+    // PF-242218-penambahan_blocking_ketika_simpan_resep_jika_racikan_hanya_headernya_[AI] END
 
     $base->db->beginTrans();
 
@@ -3343,6 +3360,7 @@ class resep_elektronik extends penggunaan_obat
 
       function sub_searchLim($base) /*{{{*/
       {
+	     // if($this->S['userdata']->pid == 1) $base->db->debug = 1;
         $q   = $this->get_var('q');
         $regpid = $this->get_var('regpid');
         $kode_gk = $this->get_var('kode_gk');
@@ -3351,30 +3369,31 @@ class resep_elektronik extends penggunaan_obat
 
         $ifirm = $this->get_firm_id_by_reg($base, $regpid);
 
-        $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-				$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
-        $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+        $firm_bpjs           = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      	$ifirm_bpjstk        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjstk'");
+      	$ifirm_obat_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      	$ifirm_obat_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_penjamin'");
 
-        $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+      	$arr_bpjs     = explode(',', $ifirm_obat_bpjs);
+      	$arr_bpjstk   = explode(',', $ifirm_bpjstk);
+      	$arr_penjamin = explode(',', $ifirm_obat_penjamin);
+ 
+        $addCond = '';
+    	$jenisPasien = " AND p_umum IS TRUE";
 
-        if ( $ifirm )
-        {
-					// if ( $ifirm == $firm_bpjs ){
-					if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
-						//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
-						//if($cek_cob){
-          	//	$addCond = "";
-						//}else{
-							$addCond = " AND p_bpjs IS TRUE";
-						//}
-					}else{
-						$addCond = " AND p_umum IS TRUE";
-					}
-          //if ( $ifirm == $firm_inhealth )
-          //$addCond = " AND jenis_penjamin = 'inhealth' ";
-        }else{
-					$addCond = " AND p_umum IS TRUE";
-				}
+    	if ($ifirm) {
+      		$addCond .= " AND (jenis_penjamin IS NULL OR jenis_penjamin = 'umum' OR jenis_penjamin = '')";
+
+      		if (in_array($ifirm, $arr_bpjs)) {
+        		$jenisPasien = " AND p_bpjs IS TRUE";
+      	   }elseif (in_array($ifirm, $arr_bpjstk)) {
+            $jenisPasien = " AND (p_umum IS TRUE AND UPPER(b.lokasi) = 'FORNAS')";
+          } elseif (in_array($ifirm, $arr_penjamin)) {
+        		$jenisPasien = "";
+      		}
+    	}
+
+    	$addCond .= " AND (kel_brg <> 'OBAT' OR (kel_brg = 'OBAT' $jenisPasien))";
 
         if($zat_aktif=='t'){
           $addZat = "AND komposisi IS NOT NULL AND komposisi <> '' AND lower(komposisi) LIKE lower('%$q%')";
@@ -3390,7 +3409,8 @@ class resep_elektronik extends penggunaan_obat
         }
 
         $sql = "SELECT kode_brg,CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END as nama_brg 
-                FROM mst_barang 
+		FROM mst_barang a
+		LEFT JOIN mst_lokasi b ON a.kode_lokasi = b.kode_lokasi
                       $addWhere
                       AND is_aktif='t' $addZat $addCond
                 ORDER BY CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END";
@@ -3596,9 +3616,50 @@ class resep_elektronik extends penggunaan_obat
         
         }/*}}}*/
  
+        function sub_getItemReuse($base){
+          $kode_reuse = $this->get_var('kode_reuse');
+        
+          $pid = $this->get_var('pid'); # myTask : alergi obat pasien
+          $regpid = $this->get_var('regpid'); # myTask : alergi obat pasien
+
+          $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+          $fgid = $this->get_patient_fgid($base,$regpid);
+          $hcid = $this->get_patient_default_hcid($base,$regpid);
+
+         $sql = "SELECT a.kode_brg, a.nama_barang, kode_reuse, c.selling AS harga, 
+                  1 as jumlah, a.kode_satuan,  
+                  CASE WHEN b.satuan_dosis ISNULL OR b.satuan_dosis='' THEN b.kode_satuan ELSE b.kode_satuan || ':::' ||  b.satuan_dosis END AS list_satuan 
+                  FROM reuse_brg a 
+                  LEFT JOIN mst_barang b ON a.kode_brg = b.kode_brg
+                  LEFT JOIN (SELECT * 
+                    FROM mst_harga_perusahaan 
+                    where  periode_start < 'now()' and is_active ='t'
+                    ORDER BY periode_start DESC) c ON(a.kode_brg=c.kode_brg AND c.hcid=".$hcid." AND c.fgid=".$fgid.")
+                  WHERE a.kode_reuse = '$kode_reuse' AND a.status = '1'";
+
+          $rs  = $base->dbQuery($sql);
+          
+          $dtJSON = array();
+          if($rs->EOF)
+          {
+            $dtJSON[] = array('status'=>'0','is_fornas'=>'null');
+          }
+          else
+          {   
+            $dtJSON[] = array('status'=>'1');
+            while(!$rs->EOF)
+            {
+              $dtJSON[] = $rs->fields;
+              $rs->movenext();
+            }
+          }
+
+          die(json_encode($dtJSON));
+        }
+
         function sub_getItem($base)/*{{{*/
         {
-    //  if($this->S['userdata']->pid==1) $base->db->debug = true;
+        //  if($this->S['userdata']->pid==1) $base->db->debug = true;
             $kode_brg = $this->get_var('kode_brg');
             $regpid = $this->get_var('regpid');
             
@@ -3614,7 +3675,7 @@ class resep_elektronik extends penggunaan_obat
                         , (CASE WHEN a.is_askes = 't' OR a.kode_lokasi = '12001' THEN 't' ELSE 'f' END) AS is_fornas , b.periode_id
                         , a.route, a.instruksi_tambahan, a.lama_hari, d.is_consignee, a.kel_brg
                    FROM mst_barang a
-               LEFT JOIN (SELECT * 
+                   LEFT JOIN (SELECT * 
                     FROM mst_harga_perusahaan 
                     WHERE kode_brg='$kode_brg' AND hcid=$hcid AND fgid=$fgid
                       AND periode_start < '".$periode_date."'
@@ -3897,8 +3958,8 @@ class resep_elektronik extends penggunaan_obat
 
  
             $sql ="SELECT a.nama_brg, a.kode_brg, a.kode_satuan, 
-            COALESCE( get_item_qty(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',false),0) as stok,
-            COALESCE( get_item_qty(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',true),0) as stok_rs,
+            COALESCE( get_item_qty_new(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',false),0) as stok,
+            COALESCE( get_item_qty_new(a.kode_brg,".$kode_gk.",a.kode_satuan,'".$tgl."',true),0) as stok_rs,
             CASE WHEN a.dosis='' OR a.dosis IS NULL THEN 'Informasi dosis tidak tersedia.' ELSE a.dosis END AS dosis
                    FROM mst_barang a
                    WHERE /*a.kel_brg='OBAT' AND*/ $vzat_aktif AND a.kode_brg<>'{$kode_brg}' AND a.is_aktif='t' $addCond ORDER BY a.nama_brg LIMIT 20";
@@ -4549,6 +4610,7 @@ class resep_elektronik extends penggunaan_obat
 
   function sub_getItemResepLama($base)/*{{{*/
   {
+    // if($this->S['userdata']->pid == 1) $base->db->debug = 1;
     $kode_trans = $this->get_var('kode_trans',0);
     $regpid = $this->get_var('regpid',0);
     $is_template = $this->get_var('is_template','f');
@@ -4585,34 +4647,36 @@ class resep_elektronik extends penggunaan_obat
                 -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
 	              FROM template_paket_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
-                  LEFT JOIN (
+		  LEFT JOIN mst_harga_perusahaan hrg ON tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid AND hrg.periode_start < '".$periode_date."' AND hrg.periode_id=$curr_periode_id
+                  /*LEFT JOIN (
                       SELECT * 
                       FROM mst_harga_perusahaan 
                       WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
                       ORDER BY periode_start DESC
-                  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)
+		  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)*/
                   LEFT JOIN signa sg ON (tdd.signa=sg.scode AND sg.type=1)
                   LEFT JOIN template_paket_puyer_d puy ON (tdd.tpdid=puy.tpdid)
                   LEFT JOIN mst_barang brg_puy ON (puy.kode_brg=brg_puy.kode_brg)
-                  LEFT JOIN (
+		  LEFT JOIN mst_harga_perusahaan hrg_puy ON puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid AND hrg_puy.periode_start < '".$periode_date."' AND hrg_puy.periode_id=$curr_periode_id
+                  /*LEFT JOIN (
                       SELECT * 
                       FROM mst_harga_perusahaan 
                       WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
                       ORDER BY periode_start DESC
-                  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)
+		  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)*/
                   LEFT JOIN signa sg_puy ON(sg_puy.scode=brg_puy.komposisi AND sg_puy.type=5)
               WHERE 1=1 AND tdd.tpid = $kode_trans
               ORDER BY tdd.tpdid,puy.tppdid";
     } else { //dari history resep
-      $sql = "SELECT tdd.kode_trans, tdd.kode_trans_d, tdd.kode_brg,tdd.nama_barang AS nama_brg, 
+      $sql = "SELECT tdd.kode_trans, tdd.kode_trans_d, tdd.kode_brg,tdd.nama_barang AS nama_brg,
                   tdd.kode_satuan,tdd.banyak AS jumlah, tdd.dosis, tdd.signa, --tdd.signa_plus_txt,
                   hrg.selling AS harga, brg.komposisi AS zat_aktif, sg.sdesc AS zat_aktif2, tdd.iter,
-                  (CASE WHEN brg.satuan_dosis ISNULL OR brg.satuan_dosis='' THEN brg.kode_satuan 
+                  (CASE WHEN brg.satuan_dosis ISNULL OR brg.satuan_dosis='' THEN brg.kode_satuan
                     ELSE brg.kode_satuan || ':::' ||brg.satuan_dosis END) AS list_satuan,
                   puy.kode_trans_d_pd, puy.kode_brg AS kode_brg_puy,puy.nama_barang AS nama_brg_puy,
                   puy.kode_satuan AS kode_satuan_puy,puy.banyak AS jumlah_puy, brg_puy.dosis AS dosis_puy,
                   hrg_puy.selling AS harga_puy, brg_puy.komposisi AS zat_aktif_puy, sg_puy.sdesc AS zat_aktif2_puy,
-                  (CASE WHEN brg_puy.satuan_dosis ISNULL OR brg_puy.satuan_dosis='' THEN brg_puy.kode_satuan 
+                  (CASE WHEN brg_puy.satuan_dosis ISNULL OR brg_puy.satuan_dosis='' THEN brg_puy.kode_satuan
                     ELSE brg_puy.kode_satuan || ':::' ||brg_puy.satuan_dosis END) AS list_satuan_puy
 									,tdd.peringatan, tdd.duration, tdd.waktu_minum, tdd.satuan_dosis, tdd.waktu_minum_tambahan
                   -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
@@ -4621,24 +4685,16 @@ class resep_elektronik extends penggunaan_obat
                   -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
               FROM transaksi_daily_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
-                  LEFT JOIN (
-                      SELECT * 
-                      FROM mst_harga_perusahaan 
-                      WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
-                      ORDER BY periode_start DESC
-                  ) hrg ON(tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid)
+                  LEFT JOIN mst_harga_perusahaan hrg ON tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid AND hrg.periode_start < '".$periode_date."' AND hrg.periode_id=$curr_periode_id
                   LEFT JOIN signa sg ON (tdd.signa=sg.scode AND sg.type=1)
                   LEFT JOIN transaksi_daily_puyer_d puy ON (tdd.kode_trans_d=puy.kode_trans_d)
                   LEFT JOIN mst_barang brg_puy ON (puy.kode_brg=brg_puy.kode_brg)
-                  LEFT JOIN (
-                      SELECT * 
-                      FROM mst_harga_perusahaan 
-                      WHERE hcid=$hcid AND fgid=$fgid AND periode_start < '".$periode_date."' AND periode_id=$curr_periode_id
-                      ORDER BY periode_start DESC
-                  ) hrg_puy ON(puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid)
+                  LEFT JOIN mst_harga_perusahaan hrg_puy ON puy.kode_brg=hrg_puy.kode_brg AND hrg_puy.hcid=$hcid AND hrg_puy.fgid=$fgid AND hrg_puy.periode_start < '".$periode_date."' AND hrg_puy.periode_id=$curr_periode_id
                   LEFT JOIN signa sg_puy ON(sg_puy.scode=brg_puy.komposisi AND sg_puy.type=5)
-              WHERE 1=1 AND tdd.kode_trans = $kode_trans
-              ORDER BY tdd.kode_trans_d,puy.kode_trans_d_pd";
+              WHERE 1=1 
+                  AND tdd.kode_trans = $kode_trans
+                  AND (tdd.kode_brg <> 'OBT00000' OR puy.kode_trans_d_pd IS NOT NULL)
+              ORDER BY tdd.kode_trans_d,puy.kode_trans_d_pd"; 
     }
     // $this->myprint_r($sql);
     $rs = $base->dbQuery($sql);

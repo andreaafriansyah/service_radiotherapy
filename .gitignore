@@ -22,6 +22,7 @@ photo_dokter/*
 upload_img_rad/*
 uploads/*
 sysmex/*
+sysmex.old
 develgit/
 develgit/*
 devel/
@@ -34,8 +35,15 @@ tmp/*
 converted-po/
 esign/unsigned/*
 esign/signed/*
+esign.old
+hasil_penunjang.old
 *.swp
 *.swn
 *.swo
-medical_documents/
+#recycle
 medical_documents/#recycle/
+create_ar_bpjs_file/*
+audio/*
+tte_po/*
+hasil_penunjang/*
+logs_hl7/*

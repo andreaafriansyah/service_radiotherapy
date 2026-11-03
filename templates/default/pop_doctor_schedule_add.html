@@ -107,10 +107,10 @@ function chkform_addform(frm)
                 return false;
         }
 
-        if(frm.pid.value == '-1') {
+       /* if(frm.pid.value == '1') {
                 window.alert('{Dokter belum dipilih !}');
                 return false;
-        }
+        }*/
 
         if(frm.spare_time.value == '') {
                 window.alert('{Lama periksa per pasien belum diisi !}');
@@ -332,11 +332,19 @@ $(document).ready(function () {
                     {CBRUANG}
                 </div>
             </fieldset>
-            <fieldset class="hlf">
+            <fieldset class="nin">
               <div>
                 <label>Poli Eksekutif</label>
                 <span>
                   <input type="checkbox" name="is_vip" id="is_vip" {chk_vip} value="t"> Ya
+                </span>
+              </div>
+            </fieldset>
+            <fieldset class="thd">
+              <div>
+                <label>Aktif ? (Jika Nonaktif tidak akan muncul di mobile)</label>
+                <span>
+                  <input type="checkbox" name="is_active" id="is_active" {chk_active} value="t"> Ya
                 </span>
               </div>
             </fieldset>

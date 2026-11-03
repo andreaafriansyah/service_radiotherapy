@@ -1479,6 +1479,18 @@ class Radiologi extends Patient
 			$rs  = $base->dbQuery($sql);
 			$sql = $base->db->getInsertSql($rs, $data);
 			if($ok) $ok = $base->dbQuery($sql);
+
+			// Send Satusehat radencounter after successful auto-confirmation
+			if($ok && ($cek_ada_konfirmasi == 'f' || $this->get_var('from')=='kasir')) {
+				try {
+					require_once __DIR__ . '/../../../satusehat/satusehat.inc.php';
+					loadclass('modules.pacs');
+					$pacs = new pacs($base);
+					$pacs->_send_satusehat_radencounter($base, $regpid_parent);
+				} catch (\Throwable $th) {
+					// Ignore Satusehat errors so order creation flow is not blocked
+				}
+			}
 			
 			if(!$ok || $base->db->debug) {
 				$base->db->rollBackTrans();

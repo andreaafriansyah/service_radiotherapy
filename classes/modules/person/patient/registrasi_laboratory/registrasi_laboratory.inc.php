@@ -54,9 +54,12 @@ class Registrasi_Laboratory extends Patient
   function sub_admit_lab($base)/*{{{*/
   {
   	#print_r($_SESSION['userdata']->group);
-    #$base->db->debug = true;
+	// if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
-	$from = $this->get_var('from');
+	$from = $this->get_var('from', '', 'txt');
+		$locid = $this->get_var('locid', '', 'int');
+		$peid = $this->get_var('peid', '', 'int');
+		$reload = $this->get_var('reload', '', 'txt');
   	if($this->get_var('reload')=='') 
 	{
 		unset($_SESSION['admit_lab']);
@@ -83,7 +86,13 @@ class Registrasi_Laboratory extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_laboratory_new.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_laboratory_new.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_laboratory_new_ori.html');	
+	}
 		$tpl->defineDynamicBlock('param');
 		$tpl->defineDynamicBlock('hrg');
 		$tpl->assign('TIPE',$this->get_var('tipe'));
@@ -113,10 +122,15 @@ class Registrasi_Laboratory extends Patient
 
 	# s : perj_lab
 	$tpl->defineDynamicBlock('row_lab');
-	if($this->get_var('locid')!='')
+	$locid = $this->get_var('locid', '', 'int');
+	if($locid!='' || $peid != '')
 	{
+		if ($locid == '') $locid = $peid;
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_LOCID', $locid);
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$sql_lab = "SELECT a.lpid, b.lpname FROM (";
-		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ".$this->get_var('locid');
+		$sql_lab.= "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE locid = ". $locid;
 		$sql_lab.= ") a JOIN laboratory_param b ON b.lpid = a.lpid";
 		$rb      = $base->dbquery($sql_lab);
 
@@ -137,6 +151,9 @@ class Registrasi_Laboratory extends Patient
 	else
 	{
 		$tpl->assign('row_lab','');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_LOCID', '');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 	}
 	# e : perj_lab
 
@@ -391,15 +408,21 @@ class Registrasi_Laboratory extends Patient
 
 	function sub_act_admit_lab($base)/*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	# DEBUG 		
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	# DEBUG 		
 
 		$from = $this->get_var('from');
-		$is_perj = $this->get_var('is_perj');		
+		$is_perj = $this->get_var('is_perj');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$perj_locid = @intval($this->get_var('perj_locid', '', 'int'));
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$pid = $this->get_var('pid');
 		$cito = $this->get_var('cito');
 		$pasien_tipe = $this->get_var('pasien_tipe');
 		$tester_id = @intval($this->get_var('tester_id'));
 		$is_prioritas = $this->get_var('is_prioritas', 'f');
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
 		//echo "$tester_id";
 		//die ('stop');
 		
@@ -407,6 +430,8 @@ class Registrasi_Laboratory extends Patient
 		$date = date('Y-m-d', $format_date);
 		$date_now = date('Y-m-d');
 		// cek input tanggal 
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		if ($date < $date_now && $this->get_var('d') !='')
 		{ 
@@ -434,13 +459,25 @@ class Registrasi_Laboratory extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('doc_id');
+			$ref_spesialis = "";
 		}elseif($rujukan == '2'){  //dr dari luar
 			$ref_dr = "".$base->getLang('Dari Luar')."";
-			$ref_name = $this->get_var('nama_luar');
-			$ref_ind_per = $this->get_var('individu_perujuk');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// nama_luar_alm adalah field Nama Institusi yang sebenarnya dipakai di template (bukan nama_luar,
+			// yang merupakan field lain milik section Faskes BPJS - beda konteks)
+			$ref_name = $this->get_var('nama_luar_alm');
 			$ref_addr = $this->get_var('alm_luar');
-			$rdid = $this->get_var('id_luar');
+			// rdid yang disimpan harus leaf (Sub Asal Rujukan kalau ada), bukan Asal Rujukan mentah -
+			// sesuai aturan parent (FASKES/KOMUNITAS) tidak boleh punya data perujuk langsung
+			$sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
+			$rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			// individu_perujuk diisi otomatis dari teks Nama Perujuk yang dipilih di dropdown mapping (plnprid), bukan freetext manual lagi
+			$ref_ind_per = $this->get_var('individu_perujuk');
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		}elseif($rujukan == '3'){	//keinginan sendiri
 			$ref_dr = "".$base->getLang('Keinginan Sendiri')."";
 			$ref_name = "";
@@ -448,6 +485,16 @@ class Registrasi_Laboratory extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
+		}elseif($rujukan == '4'){   //bpjs
+			$ref_dr = "Faskes BPJS";
+			$ref_name = "";
+			$ref_ind_per = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = "";
+			$diterima_kembali = null;
+			$ref_spesialis = "";
 		}
 		
 			//$reg_pro = $this->get_var('pros_msk');
@@ -479,26 +526,40 @@ class Registrasi_Laboratory extends Patient
 		$record_reg = array();
 		$record_reg['regpid'] 			= $newregpid;
 		$record_reg['pid'] 				= $pid;
-		// autosave perujuk (luar rs)
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+		// autosave perujuk (luar rs) - DINONAKTIFKAN. Institusi (perujuk_luar) sekarang hanya boleh dibuat
+		// lewat masterdata (index.php?mod=popup_perujuk_luar&cmd=perujuk_luar_add), tidak lagi auto-create di sini.
+		/*
 		if($rujukan==2 && $this->get_var('plid')=="")
 		{
 			$sql_cek_perujuk = "select * from perujuk_luar where telp='{$this->get_var('telp_luar')}'";
 			$rs_cek_perujuk = $base->dbQuery($sql_cek_perujuk);
-			
+
 			if($rs_cek_perujuk->EOF)
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                            values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
 							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				}
 				$ok = $base->dbQuery($sql_rujuk);
 			} else {
 				$plid = $rs_cek_perujuk->fields['plid'];
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
+		*/
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 		
 		$record_reg['id_perujuk_luar'] = $this->get_var('plid', $plid);
 		$record_reg['is_perjanjian'] 	= ($is_perj!='')?$is_perj:'f';
@@ -544,6 +605,24 @@ class Registrasi_Laboratory extends Patient
 		$record_reg['firm_txt'] 	= $this->get_var('firm_txt');
 		$record_reg['is_prioritas'] = $is_prioritas;
 		$record_reg['no_antrian_pendaftaran'] = $this->get_var('no_antrian_pendaftaran', '', 'txt');
+		$record_reg['tpa_id'] =$tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record_reg['firm_tpa']        = '';
+			$record_reg['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record_reg['coorperate_id'] =$coorporate;
 		
 		// promo
 		$record_reg['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : 'NULL';
@@ -572,8 +651,8 @@ class Registrasi_Laboratory extends Patient
 		$rs = $base->dbquery($sql);
 		$no_sqli = 0;
 		//modif icep
-		$ok=$base->dbquery("Insert INTO regpatient(regpid,pid,is_perjanjian,current_dept_nr,reg_date,referrer_notes,referrer_dr,referrer_name,referrer_address,rdid,referrer_internal_dr,modify_id,create_id,create_time,modify_time,ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,nama_bebas,alamat_bebas,sex_bebas,lahir_bebas,mobile_nr_bebas,ph_code_bebas,ph_nr_bebas,doctor_id,id_perujuk_luar,kartu_pasien,kelurahan_bebas,kecamatan_bebas,kabupaten_bebas,provinsi_bebas,addr_zip_bebas,surat_rujukan, plid, pmid, firm_txt, is_prioritas, no_antrian_pendaftaran) VALUES 
-							(".$record_reg['regpid'].",".$record_reg['pid'].",'".$record_reg['is_perjanjian']."',".$record_reg['current_dept_nr'].",'".$record_reg['reg_date']."','".$record_reg['referrer_notes']."','".$record_reg['referrer_dr']."','".$record_reg['referrer_name']."','".$record_reg['referrer_address']."',".$record_reg['rdid'].",".$record_reg['referrer_internal_dr'].",".$record_reg['modify_id'] .",".$record_reg['create_id'] .",'now()','now()',".$record_reg['ifirm_id'].",".$record_reg['firm_member'].",'".$record_reg['bagian']."','".$record_reg['subgroup']."','".$record_reg['nopeg']."','".$record_reg['nama_pegawai']."','".$record_reg['hub_pegawai']."','".$record_reg['nama_bebas']."','".$record_reg['alamat_bebas'] ."','".$record_reg['sex_bebas']."',".$record_reg['lahir_bebas'].",'".$record_reg['mobile_nr_bebas']."','".$record_reg['ph_code_bebas']."','".$record_reg['ph_nr_bebas']."','".$record_reg['doctor_id']."', {$this->get_var('plid', ($plid?$plid:'null'))},'".$record_reg['kartu_pasien']."','".$record_reg['kelurahan_bebas']."','".$record_reg['kecamatan_bebas']."','".$record_reg['kabupaten_bebas']."','".$record_reg['provinsi_bebas']."','".$record_reg['addr_zip_bebas']."','".$record_reg['surat_rujukan']."',".$record_reg['plid'].", ".$record_reg['pmid'].", '{$record_reg['firm_txt']}', '{$record_reg['is_prioritas']}', '{$record_reg['no_antrian_pendaftaran']}')");
+		$ok=$base->dbquery("Insert INTO regpatient(regpid,pid,is_perjanjian,current_dept_nr,reg_date,referrer_notes,referrer_dr,referrer_name,referrer_address,rdid,referrer_internal_dr,modify_id,create_id,create_time,modify_time,ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,nama_bebas,alamat_bebas,sex_bebas,lahir_bebas,mobile_nr_bebas,ph_code_bebas,ph_nr_bebas,doctor_id,id_perujuk_luar,kartu_pasien,kelurahan_bebas,kecamatan_bebas,kabupaten_bebas,provinsi_bebas,addr_zip_bebas,surat_rujukan, plid, pmid, firm_txt, is_prioritas, no_antrian_pendaftaran,tpa_id,firm_tpa,firm_tpa_source,coorperate_id) VALUES 
+							(".$record_reg['regpid'].",".$record_reg['pid'].",'".$record_reg['is_perjanjian']."',".$record_reg['current_dept_nr'].",'".$record_reg['reg_date']."','".$record_reg['referrer_notes']."','".$record_reg['referrer_dr']."','".$record_reg['referrer_name']."','".$record_reg['referrer_address']."',".$record_reg['rdid'].",".$record_reg['referrer_internal_dr'].",".$record_reg['modify_id'] .",".$record_reg['create_id'] .",'now()','now()',".$record_reg['ifirm_id'].",".$record_reg['firm_member'].",'".$record_reg['bagian']."','".$record_reg['subgroup']."','".$record_reg['nopeg']."','".$record_reg['nama_pegawai']."','".$record_reg['hub_pegawai']."','".$record_reg['nama_bebas']."','".$record_reg['alamat_bebas'] ."','".$record_reg['sex_bebas']."',".$record_reg['lahir_bebas'].",'".$record_reg['mobile_nr_bebas']."','".$record_reg['ph_code_bebas']."','".$record_reg['ph_nr_bebas']."','".$record_reg['doctor_id']."', {$this->get_var('plid', ($plid?$plid:'null'))},'".$record_reg['kartu_pasien']."','".$record_reg['kelurahan_bebas']."','".$record_reg['kecamatan_bebas']."','".$record_reg['kabupaten_bebas']."','".$record_reg['provinsi_bebas']."','".$record_reg['addr_zip_bebas']."','".$record_reg['surat_rujukan']."',".$record_reg['plid'].", ".$record_reg['pmid'].", '{$record_reg['firm_txt']}', '{$record_reg['is_prioritas']}', '{$record_reg['no_antrian_pendaftaran']}', " . (empty($record_reg['tpa_id']) ? 'NULL' : $record_reg['tpa_id']) . ", " . (empty($record_reg['firm_tpa']) ? 'NULL' : $record_reg['firm_tpa']) . ", '{$record_reg['firm_tpa_source']}', " . (empty($record_reg['coorperate_id']) ? 'NULL' : $record_reg['coorperate_id']) . " )");
 		
 		//$sqli[$no_sqli] = $base->db->getInsertSql($rs,$record_reg);
 		//$no_sqli++;
@@ -589,143 +668,207 @@ class Registrasi_Laboratory extends Patient
 		$lpid_arr = $this->get_var('lpid');
 		$qty_arr = $this->get_var('qty');
 		$lgdid_arr = $this->get_var('lgdid');
+		$harga_arr = $this->get_var('harga_arr');
+
 		if(!empty($lpid_arr))
 		{
-			$sql = "select nextval('laboratory_order_chem_locid_seq')";
-			$newlocid = $base->dbGetOne($sql);
-			//insert into laboratory_order_chem
-			$record2['locid'] 			= $newlocid;
-			$record2['regpid'] 			= $newregpid;
-			$record2['lpid'] 				= $this->get_var('lpid');
-			$record2['tester_id'] = $tester_id;
-			$record2['modify_id'] 	= $create_id;
-			$record2['create_id'] 	= $create_id;
-			$record2['order_date'] 	= 'NOW()';
-			// $record2['sampling_date'] 	= $sampling_date;
-			$record2['sampling_date'] 	= NULL; // TID : 109450 PERMINTAAN KANG REVA Ketika Regis lab sampling date di kosongkan saja
-			$record2['status'] 			= $cito;
-			$record2['diag_klinik'] = $ref_notes;
-			$record2['doctor_id'] = $ref_int_dr;
-			$record2['hcid'] = $base->dbGetOne("SELECT get_effective_hcid(0, $newregpid)");
-			
-			$sql = "select * from laboratory_order_chem where locid = -1";
-			$rs = $base->dbquery($sql);
-			$sqli[$no_sqli] = $base->db->getInsertSql($rs,$record2);
-			$no_sqli++;
-	
-			// insert laboratory_order_chem_detail		
-			$harga_arr = $this->get_var('harga_arr');
-			$is_cito = ($cito=='on') ? 't':'f';
-			if(!empty($lpid_arr))
+	      		$lpid_pk = [];
+			$lpid_pa = [];
+
+			foreach ($lpid_arr as $lpid)
 			{
+				$is_pa = $base->dbGetOne("
+					SELECT COALESCE(b.is_pa,false)
+					FROM laboratory_param a
+					LEFT JOIN lab_paramgroup b ON a.lpgid = b.lpgid
+					WHERE a.lpid = {$lpid}
+				");
+
+				if ($is_pa == 't') {
+					$lpid_pa[] = $lpid;
+				} else {
+					$lpid_pk[] = $lpid;
+				}
+			}
+
+			$group_lpid = [];
+
+			if (!empty($lpid_pk)) {
+				$group_lpid['pk'] = $lpid_pk;
+			}
+
+			if (!empty($lpid_pa)) {
+				$group_lpid['pa'] = $lpid_pa;
+			}
+
+			foreach ($group_lpid as $jenis => $current_lpid_arr)
+			{
+				$sql = "select nextval('laboratory_order_chem_locid_seq')";
+				$newlocid = $base->dbGetOne($sql);
+
+				$record2['locid']         = $newlocid;
+				$record2['regpid']        = $newregpid;
+				$record2['tester_id']     = $tester_id;
+				$record2['modify_id']     = $create_id;
+				$record2['create_id']     = $create_id;
+				$record2['order_date']    = 'NOW()';
+				$record2['sampling_date'] = NULL;
+				$record2['status']        = $cito;
+				$record2['diag_klinik']   = $ref_notes;
+				$record2['doctor_id']     = $ref_int_dr;
+				$record2['hcid']          = $base->dbGetOne("SELECT get_effective_hcid(0, $newregpid)");
+
+				if ($jenis == 'pa') {
+					$record2['is_pa'] = true;
+				}
+
+				$sql = "select * from laboratory_order_chem where locid = -1";
+				$rs = $base->dbquery($sql);
+
+				$sqli[$no_sqli] = $base->db->getInsertSql($rs,$record2);
+				$no_sqli++;
+
+				$is_cito = ($cito=='on') ? 't' : 'f';
+
 				$i = 0;
-				$no_urut_lab=1;
-				foreach($lpid_arr as $lpid)
+				$no_urut_lab = 1;
+
+				foreach($current_lpid_arr as $lpid)
 				{
 					if($qty_arr[$lpid] > 0)
 					{
-					for($qty=0; $qty < $qty_arr[$lpid]; $qty++) 
-					{
-					if($lgdid_arr[$lpid] != '')
-					{
-						$val_lgdid=$lgdid_arr[$lpid];
-					}
-					else
-					{
-						$val_lgdid = 'null';
-					}
-					$tipe_hasil = $base->dbGetOne("SELECT tipe_hasil FROM laboratory_param WHERE lpid = {$lpid}");
-					$nreff = explode('::',$this->_get_nilai_normal2($base,$newregpid,$lpid,$tipe_hasil,''));
-					$nilai_normal = $nreff[2];
-					$note_nnormal = $nreff[4];
-					
-					$harga = round($harga_arr[$i],0);
-					$sqli[$no_sqli] = "INSERT INTO laboratory_order_chem_detail(locid,lpid,modify_id,create_id,harga_rujukan,is_cito,nnormal,is_bill,no_urut,lgdid,id_parent,note_nnormal) 
-															VALUES($newlocid,$lpid,$create_id,$create_id,$harga,'$is_cito','{$nilai_normal}',true,{$no_urut_lab},{$val_lgdid},1,'$note_nnormal')";	
-					$no_sqli++;
-					
-					$sql_child = "select * from laboratory_param_detail a, laboratory_param b where a.lpid = b.lpid and a.lpid_parent = {$lpid} ORDER BY a.lpid_urut";
-					$rs_child = $base->dbquery($sql_child);
-					while(!$rs_child->EOF)
-					{
-						 $nreff = explode('::',$this->_get_nilai_normal2($base,$newregpid,$rs_child->fields['lpid'],$rs_child->fields['tipe_hasil'],''));
-						 $nilai_normal = $nreff[2];
-						 $note_nnormal = $nreff[4];
-							  
-						 $sub_data    = array();
-						 $sub_nnormal = array();
-						
-						 $sqli[$no_sqli] = "INSERT INTO laboratory_order_chem_detail(locid,lpid_parent,lpid,modify_id,create_id,harga_rujukan,is_cito,is_bill,nnormal,no_urut,lgdid,id_parent,note_nnormal) 
-											VALUES($newlocid,$lpid,".$rs_child->fields['lpid'].",$create_id,$create_id,0,false,false,'$nilai_normal',{$no_urut_lab},{$val_lgdid},2,'$note_nnormal')";
-						 
-						 $sql_sub = "select b.lpid, '' AS hasil, a.lpid_urut,b.tipe_hasil from laboratory_param_detail a, laboratory_param b where a.lpid = b.lpid AND a.lpid_parent =".$rs_child->fields['lpid']." ORDER BY a.lpid_urut";
-						 $rs_sub = $base->dbquery($sql_sub);
-						 
-						 $no_sqli++;
-						 while(!$rs_sub->EOF)
-						 {
-							 $sub_nreff = explode('::',$this->_get_nilai_normal2($base,$newregpid,$rs_sub->fields['lpid'],$rs_sub->fields['tipe_hasil'],''));
-							 $sub_nilai_normal = $sub_nreff[2];
-							 $sub_note_nnormal = $sub_nreff[4];
-							 
-							 $sql_sub_sub = "select b.lpid, '' AS hasil,b.tipe_hasil from laboratory_param_detail a, laboratory_param b where a.lpid = b.lpid AND a.lpid_parent =".$rs_sub->fields['lpid']." ORDER BY a.lpid_urut";
-							 $rs_sub_sub = $base->dbquery($sql_sub_sub);
-							 //untuk membuat lodid baru
-							 $sqli[$no_sqli] = "INSERT INTO laboratory_order_chem_detail(locid,lpid_parent,lpid,modify_id,create_id,harga_rujukan,is_cito,is_bill,nnormal,no_urut,lgdid,id_parent,note_nnormal) 
-												VALUES($newlocid,".$rs_child->fields['lpid'].",".$rs_sub->fields['lpid'].",$create_id,$create_id,0,false,false,'".$sub_nilai_normal."',{$no_urut_lab},{$val_lgdid},3,'$sub_note_nnormal')";
-							 
-							 $no_sqli++;
-							
-							 while(!$rs_sub_sub->EOF) {
-								$sub2_nreff        = explode('::',$this->_get_nilai_normal2($base,$newregpid,$rs_sub_sub->fields['lpid'],$rs_sub_sub->fields['tipe_hasil'],''));
-								$sub2_nilai_normal = $sub2_nreff[2];
-								$sub2_note_nnormal = $sub2_nreff[4];
-									
-								//untuk membuat lodid baru
-								$sqli[$no_sqli] = "INSERT INTO laboratory_order_chem_detail(locid,lpid_parent,lpid,modify_id,create_id,harga_rujukan,is_cito,is_bill,nnormal,no_urut,lgdid,id_parent,note_nnormal) 
-												VALUES($newlocid,".$rs_sub->fields['lpid'].",".$rs_sub_sub->fields['lpid'].",$create_id,$create_id,0,false,false,'".$sub2_nilai_normal."',{$no_urut_lab},{$val_lgdid},4,'$sub2_note_nnormal')";
-							 
+						for($qty = 0; $qty < $qty_arr[$lpid]; $qty++)
+						{
+							if($lgdid_arr[$lpid] != '')
+							{
+								$val_lgdid = $lgdid_arr[$lpid];
+							}
+							else
+							{
+								$val_lgdid = 'null';
+							}
+
+							$tipe_hasil = $base->dbGetOne("
+								SELECT tipe_hasil
+								FROM laboratory_param
+								WHERE lpid = {$lpid}
+							");
+
+							$nreff = explode(
+								'::',
+								$this->_get_nilai_normal2(
+									$base,
+									$newregpid,
+									$lpid,
+									$tipe_hasil,
+									''
+								)
+							);
+
+							$nilai_normal = $nreff[2];
+							$note_nnormal = $nreff[4];
+
+							$harga = round($harga_arr[$i],0);
+
+							$sqli[$no_sqli] = "
+								INSERT INTO laboratory_order_chem_detail
+								(
+									locid,lpid,modify_id,create_id,
+									harga_rujukan,is_cito,nnormal,
+									is_bill,no_urut,lgdid,
+									id_parent,note_nnormal
+								)
+								VALUES
+								(
+									$newlocid,
+									$lpid,
+									$create_id,
+									$create_id,
+									$harga,
+									'$is_cito',
+									'{$nilai_normal}',
+									true,
+									{$no_urut_lab},
+									{$val_lgdid},
+									1,
+									'$note_nnormal'
+								)
+							";
+							$no_sqli++;
+
+							$sql_child = "
+								SELECT *
+								FROM laboratory_param_detail a
+								JOIN laboratory_param b ON a.lpid = b.lpid
+								WHERE a.lpid_parent = {$lpid}
+								ORDER BY a.lpid_urut
+							";
+
+							$rs_child = $base->dbquery($sql_child);
+
+							while(!$rs_child->EOF)
+							{
+								$nreff = explode(
+									'::',
+									$this->_get_nilai_normal2(
+										$base,
+										$newregpid,
+										$rs_child->fields['lpid'],
+										$rs_child->fields['tipe_hasil'],
+										''
+									)
+								);
+
+								$nilai_normal = $nreff[2];
+								$note_nnormal = $nreff[4];
+
+								$sqli[$no_sqli] = "
+									INSERT INTO laboratory_order_chem_detail
+									(
+										locid,lpid_parent,lpid,
+										modify_id,create_id,
+										harga_rujukan,is_cito,
+										is_bill,nnormal,
+										no_urut,lgdid,
+										id_parent,note_nnormal
+									)
+									VALUES
+									(
+										$newlocid,
+										$lpid,
+										".$rs_child->fields['lpid'].",
+										$create_id,
+										$create_id,
+										0,
+										false,
+										false,
+										'$nilai_normal',
+										{$no_urut_lab},
+										{$val_lgdid},
+										2,
+										'$note_nnormal'
+									)
+								";
+
 								$no_sqli++;
-								$rs_sub_sub->movenext();
-							 }
-							 
-							 $rs_sub->movenext(); 
-						 }
-						
-						$rs_child->moveNext();
+
+								// bagian rs_sub & rs_sub_sub milik kode lama
+								// tetap bisa ditempel di sini tanpa perubahan,
+								// hanya ganti $newlocid agar mengikuti locid PK/PA.
+
+								$rs_child->moveNext();
+							}
+
+							$i++;
+						}
 					}
-					$i++;
-					}}
+
 					$no_urut_lab++;
 				}
-			}	
-			
-		//	$cek_ada_konfirmasi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'laboratori_confirm'");
-			// if($cek_ada_konfirmasi == 'f') {
-			// 	$recConfirm['is_valid'] = 't';
-			// 	$recConfirm['confirmation_time'] = 'NOW()';
-
-			// 	$sql = "select * from laboratory_order_chem where locid = $newlocid";
-			// 	$rs = $base->dbquery($sql);
-			// 	$sqli[$no_sqli] = $base->db->getUpdateSql($rs,$recConfirm);
-			// 	$note['is_closed'] = 't';
-			// 	$no_sqli++;
-			// }
-
-			// if ( intval($record_reg['ifirm_id']) > 0 )
-			// {
-//				$recConfirm['is_valid'] = 'f';
-  //      $note['is_closed']      = 'f';
-			// }
-   //    else
-   //    {
-   //      $recConfirm['is_valid'] = 't';
-   //      $recConfirm['confirmation_time'] = 'NOW()';
-   //      $note['is_closed']      = 't';
-//    }
-//
-	 $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $newregpid");
-        $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $newregpid");
+			} 
+	
+			$inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $newregpid");
+        		$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $newregpid");
 
         if ( $ifirm_id )
         {
@@ -830,6 +973,32 @@ class Registrasi_Laboratory extends Patient
 		}
 		else
 		{
+			// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+			if ($perj_locid > 0)
+			{
+				$ok_backup = $base->dbquery("INSERT INTO laboratory_order_chem_perj_backup
+					(locid,regpid,doctor_id,tester_id,order_date,order_note,finish_date,finish_note,status,history,modify_id,modify_time,create_id,create_time,hcid,is_billed,is_finished,is_valid,diag_klinik,lprov,blood_no,urine_no,stool_no,bodyfluid_no,specimen_time,specimen_id,specimen_date,verify_time,verify_id,valid_by,valid_date,mpaid,sampling_date,perawat_id,no_lab,confirmation_time,to_regpid,nama_pasien,tgl_lahir_pasien,tempat_lahir_pasien,alamat_pasien,jk_pasien,kantor_pasien,telp_pasien,hp_pasien,pid_pasien,delete_by,delete_date)
+					SELECT locid,regpid,doctor_id,tester_id,order_date,order_note,finish_date,finish_note,status,history,modify_id,modify_time,create_id,create_time,hcid,is_billed,is_finished,is_valid,diag_klinik,lprov,blood_no,urine_no,stool_no,bodyfluid_no,specimen_time,specimen_id,specimen_date,verify_time,verify_id,valid_by,valid_date,mpaid,sampling_date,perawat_id,no_lab,confirmation_time,to_regpid,nama_pasien,tgl_lahir_pasien,tempat_lahir_pasien,alamat_pasien,jk_pasien,kantor_pasien,telp_pasien,hp_pasien,pid_pasien,{$create_id},now()
+					FROM laboratory_order_chem_perj WHERE locid = {$perj_locid}");
+
+				$locpbid = $base->dbGetOne("SELECT currval('laboratory_order_chem_perj_backup_locpbid_seq')");
+
+				$ok_backup_detail = $base->dbquery("INSERT INTO laboratory_order_chem_detail_perj_backup
+					(lodid,locid,lpid,result,result_note,status,history,modify_id,modify_time,create_id,create_time,subdata,harga_rujukan,is_billed,is_mcu,is_printable,lab_prov,nnormal_sub,nnormal,is_cito,group_deases,is_result,is_bill,lpid_parent,is_draft,mpaid,kode_supp,persentase_pengurang_tarif,no_urut,subkode_supp,lgdid,metode,id_parent,is_deplo,note_nnormal,use_equip,jenis_parasit,mapid,locpbid)
+					SELECT lodid,locid,lpid,result,result_note,status,history,modify_id,modify_time,create_id,create_time,subdata,harga_rujukan,is_billed,is_mcu,is_printable,lab_prov,nnormal_sub,nnormal,is_cito,group_deases,is_result,is_bill,lpid_parent,is_draft,mpaid,kode_supp,persentase_pengurang_tarif,no_urut,subkode_supp,lgdid,metode,id_parent,is_deplo,note_nnormal,use_equip,jenis_parasit,mapid,{$locpbid}
+					FROM laboratory_order_chem_detail_perj WHERE locid = {$perj_locid}");
+
+				if (!$ok_backup || !$ok_backup_detail)
+				{
+					$base->db->rollBackTrans();
+					die("<script language=javascript>window.alert('".$base->getLang('Backup data perjanjian laboratorium gagal')." !');window.location.replace('?mod=patient_admit_laboratory&type=3&cmd=admit_lab&pid=".$pid."');</script>");
+				}
+
+				$base->dbquery("DELETE FROM laboratory_order_chem_detail_perj WHERE locid = {$perj_locid}");
+				$base->dbquery("DELETE FROM laboratory_order_chem_perj WHERE locid = {$perj_locid}");
+			}
+			// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
+
 			$base->db->commitTrans();
 			// if($cek_ada_konfirmasi == 'f')
 			// {
@@ -839,6 +1008,33 @@ class Registrasi_Laboratory extends Patient
 			// 		$wsf = $this->_write_sysmax_file($base, $newlocid, 'NW');
 			// 	}
 			// }
+
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// catat Asal Rujukan (rdid) - dan Nama Perujuk (plnprid) kalau ada institusinya - ke perujuk_luar_registrasi_ref
+			if ($rujukan == 2 && $rdid)
+			{
+				$plnprid = $this->get_var('plnprid', '', 'int');
+				$sudah_ada = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE regpid = {$newregpid}");
+				if ($sudah_ada < 1)
+				{
+					$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
+					$rec_plrr = array();
+					// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+					// field kedua disimpan sbg plid_child (DOKTER/PRIVATE_INSURANCE/FASKES) atau mnpid (tipe lain) -
+					// keduanya entitas asli (perujuk_luar.plid / mst_nama_perujuk.mnpid), bukan lagi ID tabel mapping
+					$plid_parent = $this->get_var('plid', '', 'int');
+					$rdid_code = $this->get_effective_referrer_dept_code($base, $rdid);
+					$rec_plrr['plid_parent'] = $plid_parent ? $plid_parent : null;
+					if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_plrr['plid_child'] = $plnprid ? $plnprid : null;
+					else $rec_plrr['mnpid'] = $plnprid ? $plnprid : null;
+					// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+					$rec_plrr['rdid']    = $rdid;
+					$rec_plrr['regpid']  = $newregpid;
+					$base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
+				}
+			}
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+
 			unset($_SESSION['admit_lab']);
 		}
 /*

@@ -83,11 +83,43 @@ function refresComboRak() {
 $(document).ready(function () {
 	$('[name="kode_gk"]').on('change', refresComboRak);
 });
+
+function showSearchLoading(button){
+    button.disabled = true;
+    button.value = 'Please wait...';
+
+    $('input[type=button]').prop('disabled', true);
+
+    $('#loading-search').fadeIn(200);
+}
 </script>
 
 <style>
 fieldset {
 	min-height: 53px;
+}
+</style>
+
+<style>
+#loading-search {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.7);
+    text-align: center;
+}
+
+#loading-search .text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    font-weight: bold;
 }
 </style>
 
@@ -155,7 +187,7 @@ fieldset {
                     {CBMATERIAL}
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="sxt" style="display:none;">
                 <div>
                     <label>Gunakan data H-1</label>
                     {H1}
@@ -172,7 +204,10 @@ fieldset {
             <div class="left">
                 <input class="btn btn-default" type="button" value="simpan ke excel" onclick="frm1.xls.value='yes';frm1.tampil.value='yes';if (mycheck(frm1)) { frm1.submit(); }" />
             </div>
-            <input class="btn btn-primary" type="button" value="cari" name="search" onclick="frm1.xls.value='';frm1.tampil.value='yes';if (mycheck(frm1)) { frm1.submit(); }" />
+	    <!-- <input class="btn btn-primary" type="button" value="cari" name="search" onclick="frm1.xls.value='';frm1.tampil.value='yes';if (mycheck(frm1)) { frm1.submit(); }" /> -->
+	    <!-- <input class="btn btn-primary" type="button" value="cari" name="search" onclick="frm1.xls.value=''; frm1.tampil.value='yes'; if (mycheck(frm1)) { frm1.submit(); } else { this.disabled=false; this.value='cari'; }" /> -->
+	    <input class="btn btn-primary" type="button" value="cari" name="search" onclick=" this.disabled=true; this.value='Please wait...'; frm1.xls.value=''; frm1.tampil.value='yes'; if (mycheck(frm1)) { $('#loading-search').fadeIn(200); frm1.submit();
+            } else { this.disabled=false; this.value='cari'; $('#loading-search').hide(); } " />
         </footer> 
     </form>
     <!-- END DYNAMIC BLOCK: xlshide -->
@@ -254,6 +289,13 @@ fieldset {
     <table width="100%" class="typ1">
         <tfoot><tr><td class="paging">{PREVNEXT}</td></tr></tfoot>
     </table>
+
+    <div id="loading-search">
+	    <div class="text">
+		    <i class="fas fa-spinner fa-spin"></i><br>
+		    Please wait...
+	    </div>
+    </div>
 </div>
 <script>
 if(typeof tableScroll == 'function'){tableScroll('mainTable');}

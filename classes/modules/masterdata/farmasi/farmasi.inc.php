@@ -151,6 +151,13 @@ class Farmasi extends MasterData
 			$tpl->defineDynamicBlock('row');
 			$tpl->defineDynamicBlock('row2');
 		 }
+
+	$header_print = $this->temp_kop_surat($base);
+     	$header_excel = $this->temp_kop_excel($base);
+     	$tpl->assign(array(
+        	'header_print' => ($xls != 'yes') ?  $header_print : '',
+        	'header_excel' => ($xls == 'yes') ? $header_excel : '',
+     	));
 		 
 		 $btn_search = $this->get_var('btn_search');
 		
@@ -309,6 +316,9 @@ class Farmasi extends MasterData
             END) AS generik, a.dosis, a.p_umum, a.p_bpjs,
             --(CASE WHEN a.skid = '1' THEN 'DRUGS' WHEN a.skid = '2' THEN 'CONSUMABLE' ELSE NULL END) AS tipe_tarif
 						k.skname as tipe_tarif
+            -- FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] START
+            , a.keterangan_dosis, a.limit_reuse, a.special_reuse
+            -- FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] END
             -- detail
                 FROM mst_barang a
                 INNER JOIN mst_golongan b ON a.kode_golbrg=b.kode_golongan
@@ -462,6 +472,11 @@ class Farmasi extends MasterData
         'VDOSIS' => $rs->fields['dosis'],
         'VP_BPJS' => $rs->fields['p_bpjs'],
         'VP_UMUM' => $rs->fields['p_umum'],
+        // FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] START
+        'VKETERANGAN_DOSIS' => $rs->fields['keterangan_dosis'],
+        'VLIMIT_REUSE' => $xls == 'yes' ? number_format($rs->fields['limit_reuse'], 2, ',', '') : $rs->fields['limit_reuse'],
+		'VSPECIAL_REUSE' => $rs->fields['special_reuse'] == 't' ? 'Ya' : 'Tidak',
+        // FT-242857-TC103326-CR_2476_-_Tambahan_kolom_data_reuse_pada_tarikan_data_leadtime[AI] END
 			));
 			$tpl->parseConcatDynamic('row');
 
@@ -2274,6 +2289,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$mrgn_ip2     = $this->get_var('mrgn_ip2',0);
 		$avg_hrg      = $this->get_var('avg_hrg',0);
 		$stok_min     = $this->get_var('stok_min',0);
+		
 		$reorder_level= $this->get_var('reorder_level',0);
 		$ket          = $this->get_var('ket');
 		$komp         = $this->get_var('komp');
@@ -2303,6 +2319,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
         $kode_pov        = $this->get_var('kode_pov', '', 'txt');
         $kode_poa        = $this->get_var('kode_poa', '', 'txt');
         $kode_poak       = $this->get_var('kode_poak', '', 'txt');
+		$is_reuse		 = $this->get_var('is_reuse', 'f', 'txt');
+	$is_rutin = $this->get_var('is_rutin', 'f', 'txt');
+		$special_reuse		 = $this->get_var('special_reuse', 'f', 'txt');
+		$limit_reuse     = $this->get_var('limit_reuse', 0, 'int');
 		// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 
         $tipe_obat     = $this->get_var('tipe_obat') != '' ? $this->get_var('tipe_obat') : ($this->get_var('tipe_obat2') == '' ? '0' : $this->get_var('tipe_obat2')); # dyn_grouping
@@ -2366,7 +2386,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$tpl->assign('STOCK_LEFT', number_format((float)$sisa_stok_all->fields['volume_sisa'], 2, '.', ''));
 				
 				$sqlEdit="SELECT a.*,rtrim(a.kode_satuan) as kode_satuan, b.margin_persen 
-                          FROM mst_barang a
+	       				FROM mst_barang a
                           LEFT JOIN mst_harga_perusahaan b ON(a.kode_brg=b.kode_brg AND b.fgid=1 AND b.hcid=0)
                           WHERE a.kode_brg='".$id."'";
 				# $this->myprint_r($sqlEdit);
@@ -2407,7 +2427,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$nm_principal  = $base->dbGetOne("SELECT nama_pabrik FROM mst_pabrik where kode_pabrik='".$kd_principal."'");//mencari nama pabrik
                 $is_pembulatan = $data_barang->fields['is_pembulatan'];
                 $is_obat_luar  = $data_barang->fields['is_obat_luar'];
-								$is_depleting_stok  = ($data_barang->fields['is_depleting_stok']) ? $data_barang->fields['is_depleting_stok'] : 'f';
+				$is_depleting_stok  = ($data_barang->fields['is_depleting_stok']) ? $data_barang->fields['is_depleting_stok'] : 'f';
                 $paten_generik = $data_barang->fields['generik'];
                 $skid 		   = $data_barang->fields['skid'];
 				// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
@@ -2418,17 +2438,18 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 				$kfa_form_code = $data_barang->fields['kfa_form_code'];
 				$kfa_form_display = $data_barang->fields['kfa_form_display'];
-	 $tpl->assign(array(
-                        'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
-                        'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
-                        'CHKGENERIK3'   => $paten_generik == '3' ? 'selected' : '',
-                        'CHKGENERIK4'   => $paten_generik == '4' ? 'selected' : '',
-                        'CHKTIPETARIF1'   => $skid == '1' ? 'selected' : '',
-                        'CHKTIPETARIF2'   => $skid == '2' ? 'selected' : '',
-												'CHKTIPETARIF3'   => $skid == '3' ? 'selected' : '',
-												'CHKTIPETARIF4'   => $skid == '4' ? 'selected' : '',
-												'CHKTIPETARIF5'   => $skid == '5' ? 'selected' : '',
-												'CHKTIPETARIF6'   => $skid == '6' ? 'selected' : '',
+
+	 			$tpl->assign(array(
+					'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
+					'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
+					'CHKGENERIK3'   => $paten_generik == '3' ? 'selected' : '',
+					'CHKGENERIK4'   => $paten_generik == '4' ? 'selected' : '',
+					'CHKTIPETARIF1'   => $skid == '1' ? 'selected' : '',
+					'CHKTIPETARIF2'   => $skid == '2' ? 'selected' : '',
+					'CHKTIPETARIF3'   => $skid == '3' ? 'selected' : '',
+					'CHKTIPETARIF4'   => $skid == '4' ? 'selected' : '',
+					'CHKTIPETARIF5'   => $skid == '5' ? 'selected' : '',
+					'CHKTIPETARIF6'   => $skid == '6' ? 'selected' : '',
                 ));
 
 			
@@ -2445,15 +2466,15 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                 $chk_kemo 	= $tipe_obat == '1' ? "checked='checked'" : ""; # dyn_grouping
                 $chk_kronis = $tipe_obat == '2' ? "checked='checked'" : ""; # dyn_grouping
 
-        $route = $data_barang->fields['route'];
-        $instruksi_tambahan = $data_barang->fields['instruksi_tambahan'];
-        $jenis_penjamin = $data_barang->fields['jenis_penjamin'];
-        $lama_hari = $data_barang->fields['lama_hari'];
-        $keterangan_dosis = $data_barang->fields['keterangan_dosis'];
+				$route = $data_barang->fields['route'];
+				$instruksi_tambahan = $data_barang->fields['instruksi_tambahan'];
+				$jenis_penjamin = $data_barang->fields['jenis_penjamin'];
+				$lama_hari = $data_barang->fields['lama_hari'];
+				$keterangan_dosis = $data_barang->fields['keterangan_dosis'];
 				$nama_brg_alias        = $data_barang->fields['nama_brg_alias'];
 
 				$jenis_penjamin_umum = $data_barang->fields['p_umum'];
-        $jenis_penjamin_bpjs = $data_barang->fields['p_bpjs'];
+        		$jenis_penjamin_bpjs = $data_barang->fields['p_bpjs'];
 
 				$atc_class_id = $data_barang->fields['acid'];
 				$regulatory_id = $data_barang->fields['reguid'];
@@ -2461,6 +2482,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$ijin_edar = $data_barang->fields['ijin_edar'];
 				$is_high_alert = ($data_barang->fields['is_high_alert']) ? $data_barang->fields['is_high_alert'] : 'f';
 				$kode_produk = $data_barang->fields['kode_produk'];
+
+				$is_reuse = $data_barang->fields['is_reuse'];
+				$is_rutin = $data_barang->fields['is_rutin'];
+				$special_reuse = $data_barang->fields['special_reuse'];
+				$limit_reuse = $data_barang->fields['limit_reuse'];
 
 			// B: DECODE DETAIL ZAT AKTIF -> TO ARRAY
 			$arr = json_decode($komposisi_d, true);
@@ -2571,9 +2597,13 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		if($conf_relocate_after_safe==1) {
 			$url_relocate = "?mod=tarif_perusahaan&cmd=list_tarif_perusahaan&is_log=".$is_log."&kode_obat=".$kd_brg;
 		} elseif($conf_relocate_after_safe==2) {
-			// $url_relocate = "?mod=tarif_perusahaan&cmd=list_margin_jual";
-			$periode_id = $base->dbGetOne("select periode_id FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1"); 
-			$url_relocate = "?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&periode_id=$periode_id&fgid=1&hcid=-1&key=$kd_brg";
+			if($this->get_var('act')=='1'){
+				$url_relocate = "?mod=farmasi_list_obat_barang&is_log=".$is_log;
+			} else {
+				// $url_relocate = "?mod=tarif_perusahaan&cmd=list_margin_jual";
+				$periode_id = $base->dbGetOne("select periode_id FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
+				$url_relocate = "?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&periode_id=$periode_id&fgid=1&hcid=-1&key=$kd_brg";
+			}
 		} else {
 			$url_relocate = "?mod=farmasi_list_obat_barang&is_log=".$is_log;
 		}
@@ -2696,7 +2726,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 sellingop,sellingip,minfm,discount,is_aktif,is_askes,harga_beli,is_logistik, satuan_dosis, is_pembulatan, generik, is_oot
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
 			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
-               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display) 
+               , kode_brg_lama, id_konsol,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kfa_form_code, kfa_form_display, is_reuse, limit_reuse, special_reuse, is_rutin) 
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
 			      	 '".$nm_brg."',".$hrg_dsr.",'".$ket."',0,'".$stok_min."',0,".$hrg_dsr.",0,
@@ -2706,7 +2736,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 0,".$ppn_rj.",".$ppn_ri.",".$mrgn_op.",".$mrgn_ip.",
 			      	 ".$mrgn_op2.",".$mrgn_ip2.",0,0,'".$aktif."','".$askes."',".$hrg_bli.",'".$is_log."','".$satuan_dosis."','".$is_pembulatan."', '".$paten_generik."', '".$is_oot."' 
 			      	 ,'$route_kfa', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."'
-               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."')";
+               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."', '".$is_reuse."', '".$limit_reuse."', '".$special_reuse."', '".$is_rutin."')";
 				$ok=$base->dbQuery($sql);
 				//print_r($ok);
 				//die();
@@ -2927,7 +2957,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			if($aktif=='f')
 			{
-				$cek_stok = $base->dbGetOne("select get_item_qty('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
+				$cek_stok = $base->dbGetOne("select get_item_qty_new('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
 
 				if($cek_stok > 0)
 				{
@@ -2938,7 +2968,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			if($aktif=='f')
 			{
-					$cek_stok = $base->dbGetOne("select get_item_qty('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
+					$cek_stok = $base->dbGetOne("select get_item_qty_new('".$id."',1,'".$default."','".date('d-m-Y')."',true);");
 
 					if($cek_stok > 0)
 					{
@@ -3276,10 +3306,21 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					 kfa_bza='".$kode_bza."',
 					 kfa_pov='".$kode_pov."',
 					 kfa_poa='".$kode_poa."',
-					 kfa_poak='".$kode_poak."'
+					 kfa_poak='".$kode_poak."',
+					 is_reuse='".$is_reuse."',
+					 limit_reuse='".$limit_reuse."',
+					 special_reuse='".$special_reuse."',
 					 -- E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+					 is_rutin='".$is_rutin."'
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
+
+				// BG-231255-TC95656-template_resep_dokter[AI] START
+				// sync nama barang yang sudah tersimpan (denormalized) di template resep dokter
+				if($ok){
+					$this->sync_nama_barang_template_resep($base, $id, $nm_brg);
+				}
+				// BG-231255-TC95656-template_resep_dokter[AI] END
 
 				// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 				$prev_kfa_bza = $_POST['previous_kfa_bza'];
@@ -3469,79 +3510,15 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                     }
                 
                 }
-
-                //begin update hna yang fabrikasi
-                //check dia sudah ikut anggota fabrikasi mana saja
-                /*
-                if($ok){
-                    $sql_fab = "SELECT b.fid,b.kode_brg,c.harga_dasar,c.harga_jual_old,c.persenhna,a.jumlah FROM fabrikasi_d a,fabrikasi b,mst_barang c WHERE  a.fid=b.fid AND b.kode_brg=c.kode_brg AND a.kode_brg = '".$id."' ";
-                    $rs_fab = $base->dbquery($sql_fab);
-
-                    while(!$rs_fab->EOF){
-
-                      if(!$ok) break;
-
-                      
-                      //check detail nya selain id detail masternya
-                      $sql_fab_d = "SELECT b.harga_dasar,b.kode_brg,a.jumlah FROM fabrikasi_d a,mst_barang b WHERE a.kode_brg=b.kode_brg AND a.fid = ".$rs_fab->fields['fid']." AND a.kode_brg<>'".$id."' ";
-                      $rs_fab_d = $base->dbquery($sql_fab_d);
-
-
-                      $rs_fab_d->movefirst();
-
-                        $harga_dasar_d = 0;
-                        while(!$rs_fab_d->EOF){
-
-                            $harga_dasar_d += round($rs_fab_d->fields['harga_dasar']);
-
-                          $rs_fab_d->movenext();
-                        }
-
-                    $hrg_dsr_old=$rs_fab->fields['harga_dasar'];
-                    $harga_jual_old=$rs_fab->fields['harga_jual_old'];
-
-                    $harga_id = $hrg_dsr;
-                    $harga_dasar = $harga_id+$harga_dasar_d;
-                    $hna_fab = round($harga_dasar + ($harga_dasar*$rs_fab->fields['persenhna']/100));
-
-
-                    $ok = $base->dbquery("UPDATE mst_barang SET
-                                              harga_dasar_old=".$hrg_dsr_old.",
-                                              harga_jual_old=".$harga_jual_old.",
-                                              harga_dasar = ".$harga_dasar.",
-                                              harga_beli = ".$harga_dasar.",
-                                              hna = ".$hna_fab."
-                                          WHERE kode_brg = '".$rs_fab->fields['kode_brg']."'
-                                        ");
-
-                    $rs_fab->moveNext();
-                   }
-                }
-                */
-                //end update hna yg dari fabrikasi
-                /*
-                if($is_log!='t')
-                {
-                    $ok= $base->dbQuery("UPDATE mst_harga_perusahaan 
-                                         SET hna={$ppn_rj2}, 
-                                             selling={$mrgn_op2}, 
-                                             margin_persen={$mrgn_op}, 
-                                             margin_rp={$margin_rp}, 
-                                             modify_time=now(), 
-                                             modify_id=".$this->S['userdata']->pid."
-                                         WHERE fgid=1 AND hcid=0 AND kode_brg='{$id}'");    
-                }
-                */
-                
             }
           }
 
 			//$base->db->rollBackTrans(); die('DEBUG EDIT');
 
-			 if($base->db->debug==true){
-        $base->db->rollBackTrans();
-        die("DEBUG");
-      }
+			if($base->db->debug==true){
+				$base->db->rollBackTrans();
+				die("DEBUG");
+			}
 
 
 			if(!$ok)
@@ -3625,24 +3602,6 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
         
     	$comb_kate_brg=$rs_kate_brg->getMenu2('kate_brg',$kate_brg,true,0,true,'class="textbox" id="kate_brg" onChange="setKarakter(this.value);" '.$kate_readonly);
     	
-        /* Komen cx : Ini bukan master, tergantung transaksi(pasien)
-        	//--2.Dosis
-		$sql_dosis = "select sdesc,scode from signa where type='0' ORDER BY sdesc";
-		$rs_dosis=$base->dbQuery($sql_dosis); 
-    		$comb_dosis=$rs_dosis->getMenu2('dosis',$dosis,true,0,true,'class="textbox" id="dosis"');
-    		//--2.Signa
-		$sql_signa = "select sdesc,scode from signa where type=1 ORDER BY sdesc";
-		$rs_signa=$base->dbQuery($sql_signa); 
-    		$comb_signa=$rs_signa->getMenu2('signa',$signa,true,0,true,'class="textbox" id="signa"');
-    		//--3.Signa tambahan
-		$sql_signa_tamb = "select sdesc,scode from signa where type=2 ORDER BY sdesc";
-		$rs_signa_tamb=$base->dbQuery($sql_signa_tamb); 
-    		$comb_signa_tamb=$rs_signa_tamb->getMenu2('signa_tamb',$signa_tamb,true,0,true,'class="textbox" id="signa_tamb"');
-    		//--5.Peringatan
-		$sql_pering = "select sdesc,scode from signa where type='4' ORDER BY sdesc";
-		$rs_pering=$base->dbQuery($sql_pering);  
-    		$comb_pering=$rs_pering->getMenu2('peringatan',$peringatan,true,0,true,'class="textbox" id="peringatan"');
-        */
         //--4.Expire
 		$sql_expire = "select sdesc,scode from signa where type=3 ORDER BY sdesc";
 		$rs_expire=$base->dbQuery($sql_expire); 
@@ -3736,7 +3695,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'vatc_class_id' => $atc_class_id,
 			'vregulatory' => $regulatory ? $regulatory : ($regulatory_id ? $base->dbGetOne("SELECT nama FROM regulatory WHERE reguid = $regulatory_id") : ''),
 			'vregulatory_id' => $regulatory_id,
-
+			'c_reuse' => $is_reuse == 't' ? 'checked' : '',
+			'cb_rutin' => $is_rutin == 't' ? 'checked' : '',
+			'vlimit_reuse' => $limit_reuse,
+			'special_reuse' => $special_reuse == 't' ? 'checked' : '',
 			//'c_umum' => $jenis_penjamin == 'umum' ? 'checked' : '',
 			//'c_bpjs' => $jenis_penjamin == 'bpjs' ? 'checked' : '',
 			'c_umum' => $jenis_penjamin_umum == 't' ? 'checked' : '',
@@ -3744,7 +3706,9 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'c_inhealth' => $jenis_penjamin == 'inhealth' ? 'checked' : '',
 
             'DISP_LOG'              => ($is_log=='t')?'style="display:none"':'',//RIOOO
-						'DISP_DROP'    => ($skid=='1' || $skid =='2' || $skid =='3')?'style="pointer-events:none"':'', 
+	    'SHOW_ON_LOG' => ($is_log=='t') ? '' : 'style="display:none"',
+			'DISP_REUSE'			=> ($is_reuse != 't') ? 'style="display:none"' : '',//RIOOO
+			'DISP_DROP'    => ($skid=='1' || $skid =='2' || $skid =='3')?'style="pointer-events:none"':'', 
 			'Data Obat/Alkes'		=> $dt_jg,
 			'COMBO_STATUS'			=> $combo_status,
 			'COMB_PRODUCT_TYPE'		=> $comb_product_type,
@@ -3813,6 +3777,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'Tanggal dan Jam'		=> $base->getLang('Tanggal dan Jam'),
             'Jenis'                 => $base->getLang('Jenis'),
 			'VHRG_DSR2'		        => '0',//$hrg_bli? ((100*($hrg_dsr2-$hrg_bli))/$hrg_bli) : "0", 
+			
 			'VKD_BRG'		        => $kd_brg, 
 			'VNM_BRG'		        => $nm_brg, 
 			'VNM_BRG_ALIAS'		    => $nama_brg_alias, 
@@ -3873,6 +3838,66 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$this->tpl = $tpl;
 	} /*}}}*/
 	
+	// BG-231255-TC95656-template_resep_dokter[AI] START
+	private function sync_nama_barang_template_resep($base, $id, $nm_brg)/*{{{*/
+	{
+		// sinkronkan nama barang (denormalized) yang tersimpan di template resep dokter
+		// supaya perubahan nama di master barang langsung kepakai tanpa perlu edit ulang template
+		$base->dbQuery("UPDATE template_paket_d SET nama_barang='".$nm_brg."' WHERE kode_brg='".$id."'");
+		$base->dbQuery("UPDATE template_paket_puyer_d SET nama_barang='".$nm_brg."' WHERE kode_brg='".$id."'");
+
+		// kumpulkan tpid yang datanya berubah, baik sebagai item biasa maupun detail racikan
+		$tpid_list = array();
+		$rs = $base->dbQuery("SELECT DISTINCT tpid FROM template_paket_d WHERE kode_brg='".$id."'
+								UNION
+								SELECT DISTINCT tpid FROM template_paket_puyer_d WHERE kode_brg='".$id."'");
+		while(!$rs->EOF)
+		{
+			$tpid_list[] = $rs->fields['tpid'];
+			$rs->moveNext();
+		}
+
+		// regenerate kolom 'isi' (preview teks resep di List Template Resep) supaya nama barang ikut ter-update
+		foreach($tpid_list as $tpid)
+		{
+			$isi = $this->build_isi_template_resep($base, $tpid);
+			$base->dbQuery("UPDATE template_paket SET isi='".$base->db->escape($isi)."' WHERE tpid=".$tpid);
+		}
+	}/*}}}*/
+
+	private function build_isi_template_resep($base, $tpid)/*{{{*/
+	{
+		// susun ulang teks 'isi' persis format yang dipakai saat resep disimpan (doctor_resep.inc.php::sub_formula_resep_op_act)
+		$isi = "Isi Resep :<br>";
+		$isi .= "-----------------------------";
+
+		$rs = $base->dbQuery("SELECT tpdid, kode_brg, nama_barang, vol, kode_satuan, signa, signa_tambahan
+								FROM template_paket_d WHERE tpid=".$tpid." ORDER BY tpdid");
+		while(!$rs->EOF)
+		{
+			$isi .= "<br>R/ ".htmlspecialchars($rs->fields['nama_barang']);
+			$isi .= "&nbsp;&nbsp;&nbsp;".$rs->fields['vol']." ".$rs->fields['kode_satuan'];
+			$isi .= "&nbsp;&nbsp;&nbsp;".$rs->fields['signa']."  ".$rs->fields['signa_tambahan'];
+
+			if($rs->fields['kode_brg'] == 'OBT00000') //racikan, tampilkan juga detail komposisinya
+			{
+				$rs_puyer = $base->dbQuery("SELECT nama_barang, vol, kode_satuan
+									FROM template_paket_puyer_d WHERE tpdid=".$rs->fields['tpdid']." ORDER BY tppdid");
+				while(!$rs_puyer->EOF)
+				{
+					$isi .= "<br>&nbsp;&nbsp;&nbsp;&nbsp;".htmlspecialchars($rs_puyer->fields['nama_barang']);
+					$isi .= "&nbsp;&nbsp;&nbsp;".$rs_puyer->fields['vol']." ".$rs_puyer->fields['kode_satuan'];
+					$rs_puyer->moveNext();
+				}
+			}
+
+			$rs->moveNext();
+		}
+
+		return $isi;
+	}/*}}}*/
+	// BG-231255-TC95656-template_resep_dokter[AI] END
+
 	function sub_farmasi_list_satuan($base) /*{{{*/
 	{
 		$tpl = $base->_get_tpl('farmasi_list_satuan.html'); 
@@ -4548,8 +4573,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			ORDER BY a.kode_brg, b.isikecil";
 		$rs = $base->dbQuery($sql);
 
+     		$header_excel = $this->temp_kop_excel($base);
 		$tpl->assign(array(
 			'TITLE' => 'Masterdata Barang Satuan',
+			'header_excel' => $header_excel,
 		));
 
 		$tpl->defineDynamicBlock(array('row'));

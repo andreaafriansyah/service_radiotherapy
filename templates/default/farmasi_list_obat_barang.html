@@ -316,6 +316,8 @@ function removeObat_old(url,nama) {
 
 function confirm_fungtion(url,type,pass=false)
 {
+	let params = new URLSearchParams(url.split('?')[1]);
+        let id = params.get('id'); 
 	if (type=='3')
 	{
 		if(confirm('Apakah Anda Yakin Akan mengahpus data ini?'))
@@ -344,7 +346,9 @@ function confirm_fungtion(url,type,pass=false)
 	else{
 			if('{LOG}' == 'f' ){
 				let autgid = (url.includes('is_edit_hna=t')) ? '95' : '92';
-				NewWindow("?mod=authentifikasi&mode=editmasterbarang&autgid="+autgid+"&id="+btoa("{VKODE}|"+url)+"&description=editmaster_barang_{VKODE}&{SID}", "ganti_status", 600, 500, "no");
+				let kode = id;
+				let encoded = btoa(unescape(encodeURIComponent(kode+"|"+url)));
+				NewWindow("?mod=authentifikasi&mode=editmasterbarang&autgid="+autgid+"&id="+encoded+"&description=editmaster_barang_"+kode+"&{SID}", "ganti_status", 600, 500, "no");
 		    return false;	
 			}
 			$('#content').fadeOut('5000');

@@ -500,7 +500,7 @@ var PatientDocs = {
 		val     = $(this).attr('data-var');
 		console.log('xxx : '+name,id,val);
 		table.column( 9 )// apgid ada di col 9, bisa di ubah sesuai col di datatable nya aja
-		.search( id )
+		.search( val )
 		.draw();
 		});
 		// E : add cv 290421 multitabs Group Provider

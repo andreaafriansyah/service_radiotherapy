@@ -60,6 +60,9 @@ class Master_rl_63 extends Modules
         ['fas fa-file', 'RL 3.13 Rekapitulasi Kegiatan Pelayanan Rehabilitasi Medik', "?mod=master_rl_63_rekam_medis&cmd=tindakan_poly&type=REHABMEDIK&".MYSID],
         ['fas fa-file', 'RL 3.14 Rekapitulasi Kegiatan Pelayanan Khusus', "?mod=master_rl_63_rekam_medis&cmd=tindakan_poly&type=KHUSUS&".MYSID],
         ['fas fa-file', 'RL 3.15 Rekapitulasi Kegiatan Pelayanan Kesehatan Jiwa', "?mod=master_rl_63_rekam_medis&cmd=tindakan_poly&type=JIWA&".MYSID],
+        ['fas fa-file', 'RL 3.16 Rekapitulasi Kegiatan Pelayanan Keluarga Berencana', "?mod=master_rl_63_rekam_medis&cmd=tindakan_poly&type=KB&".MYSID],
+        ['fas fa-file', 'RL 3.16 Rekapitulasi Kegiatan Pelayanan Keluarga Berencana (Status Persalinan)', "?mod=master_rl_63_rekam_medis&cmd=tindakan_poly&type=STATUS_PERSALINAN&".MYSID],
+        ['fas fa-file', 'RL 3.17 Rekapitulasi Kegiatan Pelayanan Farmasi RS - Pengadaan Obat (Fornas)', "?mod=master_rl_63_rekam_medis&cmd=fornas&".MYSID],
       ],
     ];
 
@@ -512,6 +515,9 @@ class Master_rl_63 extends Modules
       case 12: return 'Kegiatan Rawat Inap Rumah Sakit (Kelas)';
       case 13: return 'Kegiatan Pembedahan Rumah Sakit (Tipe Operasi)';
       case 14: return 'Kegiatan Neonatal, Bayi, dan Balita Rumah Sakit';
+      case 15: return 'Kegiatan Pelayanan Farmasi RS - Pengadaan Obat (Fornas)';
+      case 16: return 'Kegiatan Pelayanan Keluarga Berencana';
+      case 17: return 'Kegiatan Pelayanan Keluarga Berencana (Status Persalinan)';
       default: return 'Mapping Layanan Rumah Sakit';
     }
   }

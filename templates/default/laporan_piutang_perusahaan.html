@@ -1,5 +1,11 @@
 <!-- start laporan_piutang_perusahaan.html -->
 
+<style>
+.class_table_print_excel th, .class_table_print_excel td{
+	font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif !important;
+}
+</style>
+
 <!-- add cv 020318, ini untuk autocomplete combobox nya, ambil dari YAP, biar rada mantes -->
 <!--<script src="assets/scripts/jquery-2.1.0.js"></script> BENTROK UY SAMA JQUERY DI MENU-->
 <script src="assets/jquery_select2/select2.full.min.js"></script>
@@ -20,6 +26,7 @@
       link +='&tipe_pasien='+$("#tipe_pasien").val();
       link +='&coaid='+$("#coaid").val();
       link += '&btncari=1&{sid}';
+      link += '&use_cache='+$('#use_cache').val();
           
       if(!$('input[type="radio"][name="inv_sudah"]').is(":checked")){
         alert("Pilih Filter Sudah / Belum !");
@@ -82,7 +89,9 @@
           </tr>
         <tr>
               <td class="label">{Perusahaan}</td>
-              <td colspan="5">{CMBPERUSHAAN}</td>
+              <td>{CMBPERUSHAAN}</td>
+              <td class='label'>Tipe Pasien</td>
+              <td colspan="3">{VCOMBO_PAS}</td>
           </tr>
           <!--tr>
             <td class='label'>Tipe Perusahaan</td>
@@ -95,27 +104,38 @@
               <label><input type="radio" name="inv_sudah" value="sudah" {CHK_INV_SUDAH} /> {{Sudah}}</label>&nbsp;
               <label><input type="radio" name="inv_sudah" value="belum" {CHK_INV_BELUM} /> {{Belum}}</label>
             </td>
-            <td class='label'>Tipe Laporan</Td>
+            <td class='label'>Tipe Laporan</td>
             <td>{VCOMBO_LAP}</td>
-            <Td class='label'>Tipe Pasien</Td>
-            <td colspan="3">{VCOMBO_PAS}</td>
+            <td class="label">Sumber Data</td>
+            <td colspan="2">{SELECT_CACHE}</td>
           </tr>
       </table><br>
-    <input name="login_button" class="btn btn-primary" type="submit"  value=" {{Cari}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.btncari.value='1';document.login_form.submit();" /> &nbsp;
+      <!--<input name="login_button" class="btn btn-primary" type="submit"  value=" {{Cari}} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.btncari.value='1';document.login_form.submit();" /> &nbsp;-->
+    <input name="login_button" class="btn btn-primary" type="submit" value=" {{Cari}} " onclick="document.login_form.btncari.value='1'; document.login_form.submit();" />
     <input type="button" class="btn btn-primary" value=" {{Print Preview}} "onclick="javascript:document.getElementById('print').value='t';do_submit(this);" /> &nbsp; 
     <input type="button" class="btn btn-primary" value=" {{Save to excel}} "onclick="javascript:document.getElementById('xls').value='t';do_submit(this);" /> &nbsp;
   </form><br>
 
   <!-- END DYNAMIC BLOCK: search -->
-
+  <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+	{header_print}
+        {header_excel}
+	<div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{TITLE}</div>
+	<div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{COANAME}</div>
+	<div style="font-size:11pt;margin-bottom:0.5rem;font-family: 'Tw Cen MT', sans-serif;">{PERIODE}</div>
+  </div>
   <div class="{listing}">
-    <table width="100%" class="typ1 strp">
+    <table width="100%" class="typ1 strp {CLASS_TABLE_PRINT_EXCEL}" style="{STYLE_TABLE_PRINT_EXCEL}">
       <thead>
       <tr>
         <th width="10" rowspan="2">No</th>
         <th rowspan="2" style="{DISP_FIRM_NAME}">{{Perusahaan Penjamin}}</th>
         <th rowspan="2">{TGL_BILL}</th>
-        <th rowspan="2">TGL_TERIMA</th>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+        <th rowspan="2">{TGL_TERIMA}</th>
+        <th rowspan="2">{NO_RESI}</th>
+        <th rowspan="2">{NAMA_PENERIMA}</th>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
         <th rowspan="2">{AGEPIUTANG}</th>
         <th rowspan="2">{NOBILL}</th>
         <th rowspan="2">{RM}</th>
@@ -137,11 +157,11 @@
         <th style="width: 15mm;">{{NO INVOICE}}</th>
         <th style="width: 15mm;">{{Tgl. Invoice}}</th>
         <th style="width: 15mm;">{{Tgl. Jatuh Tempo}}</th>
-        <th align="center" >1 - 30</th>
-        <th align="center" >31 - 60</th>
-        <th align="center" >61 - 90</th>
-        <th align="center" >91 - 120</th>
-        <th align="center" >&gt; 120</th>
+        <th align="center" >1 - 30 Days</th>
+        <th align="center" >31 - 60 Days</th>
+        <th align="center" >61 - 90 Days</th>
+        <th align="center" >91 - 120 Days</th>
+        <th align="center" >&gt; 120 Days</th>
       </tr>
       </thead>
       <tbody>
@@ -157,7 +177,11 @@
         <td>{VNO}</td>
         <td style="{DISP_FIRM_NAME}">{VPENJAMIN}</td>
         <td>{VTGL_BILL}</td>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
         <td>{VTGL_TERIMA}</td>
+        <td>{VNO_RESI}</td>
+        <td>{VNAMA_PENERIMA}</td>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
         <td align="center" >{VAGE}</td>
         <td>{VNOBILL}</td>
         <td>{VRM}</td>
@@ -186,7 +210,7 @@
       <tfoot>
       <!-- BEGIN DYNAMIC BLOCK: total_aging -->
       <tr>
-        <td colspan="18" class="label" align="right">Total</td>
+        <td colspan="20" class="label" align="right">Total</td>
         <td align="right" nowrap class="label">{jml_up0}</td>
         <td align="right" nowrap class="label">{jml_up1}</td>
         <td align="right" nowrap class="label">{jml_up2}</td>
@@ -195,7 +219,7 @@
       </tr>
       <!-- END DYNAMIC BLOCK: total_aging -->
       <tr >
-        <td colspan="12" class="label"><b>{SALDO_AKHIR}</b></td>
+        <td colspan="14" class="label"><b>{SALDO_AKHIR}</b></td>
         <td class="label" style="{DISP_FIRM_NAME}">&nbsp;</td>
         <td align="right" class="label"><b>{VSALDO_AKHIR}</b></td>
         <td colspan="10" class="label">&nbsp;</td>

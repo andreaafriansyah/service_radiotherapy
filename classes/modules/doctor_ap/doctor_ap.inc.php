@@ -1792,7 +1792,7 @@ class doctor_ap extends modules
  */
   function sub_input_payment ($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    	// if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
   	$tpl = $base->_get_tpl('payment_doctor_edit.html');
   	$tpl->defineDynamicBlock('list_ap');
   	
@@ -1918,7 +1918,7 @@ class doctor_ap extends modules
   	$sql = "SELECT a.coacode||' '||a.coaname,b.coid
         FROM gl_coa a, company0 b
   			--left join company0 b on a.coaid=b.reffid
-  			WHERE b.is_bank=true and a.coaid=b.reffid AND b.coid = 102
+  			WHERE b.is_bank=true and a.coaid=b.reffid AND b.coid = 102 AND a.is_valid IS TRUE AND a.is_del IS NOT TRUE
   			";
   
   	$sql .= ($cbiid!=0)?"AND b.coid=".$rs_info->fields['bank_id']:"";
@@ -2123,6 +2123,7 @@ class doctor_ap extends modules
                         FROM    gl_coa
                         WHERE   (substr(coacode,1,1) IN ('1','2','4','5','6','7'))
                                         AND allow_post='t'
+				AND is_valid IS TRUE AND is_del IS NOT TRUE
                                         $sql_coa
                         ORDER BY coacode";
         $rs_coa_al = $base->dbQuery($sql);
@@ -2248,28 +2249,17 @@ class doctor_ap extends modules
 						, coalesce(i.persen_pot_cc,0)*amount as pot_cc,g.regpid as paid, g.no_reg, 
                         CASE WHEN penjamin.ifirm_name ISNULL THEN 'Pribadi' ELSE penjamin.ifirm_name END AS nama_penjamin, g.ifirm_id
               , ((a.amount - a.amount_paid) * 0.6) AS pot_60
-  				FROM   ap_medical_service a
-
-                -- query bhp_alat ngga dipake, bikin berat aja, karena subquery wherenya ngga jelas
-                /*JOIN (
-                	   SELECT SUM(CASE WHEN a.is_gross_net='t' THEN sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, bpid 
-                	   FROM bill_patient_row a 
-                          JOIN regpatient b ON a.regpid = b.regpid
-                       WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL AND (CASE WHEN b.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE a.cost_dr<>0 END)
-                       GROUP BY a.doctor_id, bpid
-                       
-                     ) bil ON(bil.bpid=a.bpid AND a.pid=bil.doctor_id)  */
+  		FROM ap_medical_service a
                   , bill_patient f
-					LEFT JOIN (SELECT DISTINCT ii.bpid, 0.02 as persen_pot_cc FROM bill_patient_payment ii WHERE ii.pay_type=2 AND ii.cc_status_done='1'
-						) i ON (i.bpid=f.bpid)
-					, person h, regpatient g
-                    LEFT JOIN insurance_firm penjamin ON(penjamin.ifirm_id=g.ifirm_id)
-  				WHERE  a.pid='".$doc_id."' AND COALESCE(a.status,0)=0
-					---AND (CASE WHEN a.amount >= 0 THEN (a.amount_paid < a.amount) ELSE (a.amount_paid > a.amount) END)
-					AND a.bpid=f.bpid AND f.regpid=g.regpid AND g.pid=h.pid
-					$addsql
-				ORDER BY g.is_inpatient ASC, f.bpid,a.amount
-  			   ";
+		  LEFT JOIN (
+			SELECT DISTINCT ii.bpid, 0.02 as persen_pot_cc FROM bill_patient_payment ii WHERE ii.pay_type=2 AND ii.cc_status_done='1'
+		   ) i ON (i.bpid=f.bpid)
+		   , person h, regpatient g
+                   LEFT JOIN insurance_firm penjamin ON(penjamin.ifirm_id=g.ifirm_id)
+  		   WHERE  a.pid='".$doc_id."' AND COALESCE(a.status,0)=0	
+			AND a.bpid=f.bpid AND f.regpid=g.regpid AND g.pid=h.pid
+			$addsql
+		   ORDER BY g.is_inpatient ASC, f.bpid,a.amount";
 				// $this->myprint_r($sql);
   	}
   	else
@@ -2277,8 +2267,30 @@ class doctor_ap extends modules
       $sql = "SELECT g.is_inpatient,a.amsid, a.bpid, a.amount, a.apdate, a.apdate_due, a.pid, a.status, a.amount_paid, a.pph_doc, a.old_billno, a.old_patient,
 					 a.old_regpid, a.amstype, (a.amount_gross) AS amount_gross, --bil.bhp_alat, 
 	  				 b.debet,f.bill_type||'-'|| f.bill_no AS billno,format_rm(g.pid) AS mrno,h.name_real, g.no_reg, 
-                     CASE WHEN penjamin.ifirm_name ISNULL THEN 'Pribadi' ELSE penjamin.ifirm_name END AS nama_penjamin, a.norek_dok, g.ifirm_id, b.pot_60
-			  FROM   ap_medical_service a
+                     CASE WHEN penjamin.ifirm_name ISNULL THEN 'Pribadi' ELSE penjamin.ifirm_name END AS nama_penjamin, a.norek_dok, g.ifirm_id, b.pot_60, bil.jkp
+		     FROM ap_medical_service a
+		     INNER JOIN cashbank_inoutdetail b ON a.amsid = b.ref_id
+		     INNER JOIN bill_patient f ON a.bpid = f.bpid 
+		     INNER JOIN regpatient g ON f.regpid = g.regpid 
+		     INNER JOIN person h ON g.pid = h.pid
+		     LEFT JOIN insurance_firm penjamin ON penjamin.ifirm_id = g.ifirm_id
+		     LEFT JOIN LATERAL (
+    SELECT 
+	SUM(CASE 
+	    WHEN bpr.is_gross_net = 't' THEN
+		(COALESCE(bpr.cost_dr, 0) - COALESCE(bpr.selisih_dr,0) + COALESCE(bpr.selisih_dr_plus,0))
+	    WHEN bpr.ifirm_id IN (1000) THEN
+		(COALESCE(bpr.cost_dr, 0) - COALESCE(bpr.selisih_dr,0) + COALESCE(bpr.selisih_dr_plus,0))
+	    ELSE
+		(COALESCE(bpr.cost_dr, 0) + COALESCE(bpr.cost_jp, 0) + COALESCE(bpr.cost_other, 0) + COALESCE(bpr.sales_rs, 0) - COALESCE(bpr.sales_bahp, 0) - COALESCE(bpr.cost_jp, 0) - COALESCE(bpr.cost_other, 0))
+	    END
+	) AS jkp
+    FROM bill_patient_row bpr
+    -- Kondisi join dimasukkan langsung ke dalam WHERE subquery
+    WHERE bpr.bpid = a.bpid 
+      AND bpr.doctor_id = a.pid
+      AND (COALESCE(bpr.cost_dr, 0) - COALESCE(bpr.selisih_dr,0) + COALESCE(bpr.selisih_dr_plus,0)) <> 0
+) bil ON true
 
                 -- query bhp_alat ngga dipake, bikin berat aja, karena subquery wherenya ngga jelas
 			 /* JOIN (
@@ -2290,12 +2302,8 @@ class doctor_ap extends modules
                        
                     ) bil ON(bil.bpid=a.bpid AND a.pid=bil.doctor_id)*/
 			  
-			  , cashbank_inoutdetail b, bill_patient f, person h, regpatient g
-                LEFT JOIN insurance_firm penjamin ON(penjamin.ifirm_id=g.ifirm_id)
 			  WHERE  a.amsid=b.ref_id
 				AND b.cbiid=".$cbiid." AND b.cbid_type IS NULL
-				AND a.bpid=f.bpid AND f.regpid=g.regpid AND g.pid=h.pid
-				
               ORDER BY g.is_inpatient ASC, f.bpid,a.amount";
         
   	}
@@ -2333,6 +2341,7 @@ class doctor_ap extends modules
   	{
 
 		$sisa = ($rs->fields['amount'] - $rs->fields['amount_paid']);
+		$gross = ($rs->fields['jkp'] != '' OR $rs->fields['jkp'] > 0) ? $rs->fields['jkp'] : $rs->fields['amount_gross']; 
 
   		$amount = ($rs->fields['debet']);
   		$tpl->assignDynamic('list_ap',array(
@@ -2350,7 +2359,7 @@ class doctor_ap extends modules
   			'invcode'	=> $rs->fields['amsid'],
   			'id_inv'	=> $rs->fields['amsid'],
   			'pot_cc'	=> '0',//intval($rs->fields['pot_cc']),
-			'gross_income'  => $this->format_money($base,$rs->fields['amount_gross']),
+			'gross_income'  => $this->format_money($base,$gross),
 			'gross_income2'  => $rs->fields['amount_gross'],
 			'paid'		=> $rs->fields['paid'],
       'no_reg'  => $rs->fields['no_reg'],
@@ -4525,6 +4534,8 @@ class doctor_ap extends modules
             die("<script>
                     alert('COA Piutang dokter belum disetting !');
                 </script>");
+       }else{
+             $coaid_piutang_dokter = 5637;
        }
 
       $sqli[] = "INSERT INTO cashbank_inoutdetail
@@ -5824,7 +5835,7 @@ class doctor_ap extends modules
 
   function sub_print_payment_ap_doctor_new ($base) /*{{{*/
   {
-//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('print_payment_ap_doctor_new.html');
 
@@ -5890,44 +5901,75 @@ class doctor_ap extends modules
               WHERE a.pid = $doc_id AND a.status = 0 AND a.amount_paid < a.amount AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
               ORDER BY COALESCE(i.fgid,1),f.bpid, a.amount";
     } else {
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] START
         $sql_not_pay = "SELECT COALESCE(k.fgname,'UMUM') as fgname,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                   (a.amount_gross) AS myamount_gross, i.ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
                   (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
-                  bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
+                  bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                   ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
-                FROM ap_medical_service a
-                JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
-                    DATE(input_date) AS tanggal_input, a.description,
+		FROM ap_medical_service a
+
+		JOIN cashbank_inoutdetail b ON a.amsid = b.ref_id AND b.cbiid = $cbiid AND b.cbid_type IS NULL
+		JOIN bill_patient f ON a.bpid = f.bpid 
+		JOIN regpatient g ON f.regpid = g.regpid
+		JOIN person h ON g.pid = h.pid
+
+                JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
+                    DATE(a.input_date) AS tanggal_input, a.description,
                       SUM(CASE WHEN a.is_gross_net = 't' THEN
                         a.cost_dr
                       ELSE
                         (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
-                      END) AS jkp, cost_dr
+                      END) AS jkp, a.cost_dr
+                      /* pengambilan kelas / hcid berdasarkan header billing */
+                      , (CASE WHEN a.bphid = 10 THEN oo.hcid
+                          WHEN a.bphid = 3 THEN ptt.hcid
+                          WHEN a.bphid = 8 THEN kd.hcid
+                          WHEN a.bphid = 4 THEN loc.hcid
+                          WHEN a.bphid = 5 THEN ro.hcid
+                      ELSE NULL END) as hcidna
                   FROM bill_patient_row a
-                  WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+                  JOIN regpatient c ON c.regpid = a.regpid
+                  /* pengambilan kelas order */
+                  LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid = 10
+                  LEFT JOIN or_order oo ON oo.ooid = ood.ooid AND oo.regpid = c.regpid
+                  /* pengambilan kelas tindakan */
+                  LEFT JOIN patient_tindakan pt ON pt.ptid = a.bill_id AND pt.regpid = c.regpid AND a.bphid = 3
+                  LEFT JOIN poly_tdk_tarif ptt ON ptt.pttid = pt.pttid
+                  /* pengambilan kelas visite dokter */
+                  LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND kd.regpid = c.regpid AND a.bphid = 8
+                  /* pengambilan kelas lab */
+                  LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid = 4
+                  LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid AND loc.regpid = c.regpid
+                  /* pengambilan kelas rad */
+                  LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND ro.regpid = c.regpid AND a.bphid = 5
+                  WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL
 									--AND a.cost_dr <> 0
 									AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
-                  GROUP BY doctor_id, bpid, input_date, cost_dr, a.description
-                  ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                  GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.cost_dr, a.description, hcidna
+                  ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
+                LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
                 LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-								LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
-                WHERE a.amsid = b.ref_id AND a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f 
-                    WHERE e.cbiid=f.cbiid AND f.cbitype=4 AND e.cbid_type IS NULL) AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
+								LEFT JOIN firm_group k ON (i.fgid = k.fgid)
+                WHERE a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e JOIN cashbank_inout f ON e.cbiid=f.cbiid AND f.cbitype=4 
+                    WHERE e.cbid_type IS NULL)
                 ORDER BY COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
 
       if($is_rekap == 'yes'){
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] START
         $sql = "SELECT x.fgname,x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,COUNT(x.description) as qty ,SUM(x.jkp) as jkp, SUM(x.cost_dr) as cost_dr
                 FROM(
                 SELECT COALESCE(k.fgname,'UMUM') as fgname,g.is_inpatient,COALESCE(i.fgid,1) as fgid,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                 (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi,
                 (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
-                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
+                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
-              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
-                  DATE(input_date) AS tanggal_input, a.description,
+              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
+                  DATE(a.input_date) AS tanggal_input, a.description,
                     SUM(CASE WHEN a.is_gross_net = 't' THEN
                       (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                     WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
@@ -5935,30 +5977,61 @@ AND a.doctor_id = $doc_id
                     ELSE
                       (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                     END) AS jkp, SUM((COALESCE(a.cost_dr,0)- COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))) as cost_dr
+                    /* pengambilan kelas / hcid berdasarkan header billing */
+                    , (CASE WHEN a.bphid = 10 THEN oo.hcid
+                        WHEN a.bphid = 3 THEN ptt.hcid
+                        WHEN a.bphid = 8 THEN kd.hcid
+                        WHEN a.bphid = 4 THEN loc.hcid
+                        WHEN a.bphid = 5 THEN ro.hcid
+                    ELSE NULL END) as hcidna
                 FROM bill_patient_row a
-                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+                JOIN regpatient c ON c.regpid = a.regpid
+                /* pengambilan kelas order */
+                LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid = 10
+                LEFT JOIN or_order oo ON oo.ooid = ood.ooid AND oo.regpid = c.regpid
+                /* pengambilan kelas tindakan */
+                LEFT JOIN patient_tindakan pt ON pt.ptid = a.bill_id AND pt.regpid = c.regpid AND a.bphid = 3
+                LEFT JOIN poly_tdk_tarif ptt ON ptt.pttid = pt.pttid
+                /* pengambilan kelas visite dokter */
+                LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND kd.regpid = c.regpid AND a.bphid = 8
+                /* pengambilan kelas lab */
+                LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid = 4
+                LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid AND loc.regpid = c.regpid
+                /* pengambilan kelas rad */
+                LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND ro.regpid = c.regpid AND a.bphid = 5
+                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
 								--AND a.cost_dr <> 0
-                GROUP BY doctor_id, bpid, input_date, a.description
-                ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
+                ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
+              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
+              , cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
 							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
               ORDER BY g.is_inpatient,COALESCE(i.fgid,1), f.bpid, a.amount
-              ) x 
+              ) x
               GROUP BY x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,x.is_inpatient,x.fgid,x.fgname
-							ORDER BY x.fgid,x.is_inpatient ";  
+							ORDER BY x.fgid,x.is_inpatient ";
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
       }else{
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] START
         $sql = "SELECT COALESCE(k.fgname,'UMUM') as fgname,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                 (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
                 (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
-                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
+                bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' WHEN hc.hcid IS NOT NULL THEN hc.class_name ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
               FROM ap_medical_service a
-              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN sales_rs ELSE 0 END) AS bhp_alat, doctor_id, bpid,
-                  DATE(input_date) AS tanggal_input, a.description,
+
+		JOIN cashbank_inoutdetail b ON a.amsid = b.ref_id AND b.cbiid = $cbiid AND b.cbid_type IS NULL
+		JOIN bill_patient f ON a.bpid = f.bpid 
+		JOIN regpatient g ON f.regpid = g.regpid
+		JOIN person h ON g.pid = h.pid
+
+              JOIN (SELECT SUM(CASE WHEN a.is_gross_net = 't' THEN a.sales_rs ELSE 0 END) AS bhp_alat, a.doctor_id, a.bpid,
+                  DATE(a.input_date) AS tanggal_input, a.description,
                     SUM(CASE WHEN a.is_gross_net = 't' THEN
                       (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                     WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
@@ -5966,20 +6039,48 @@ AND a.doctor_id = $doc_id
                     ELSE
                       (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                     END) AS jkp, SUM((COALESCE(a.cost_dr,0)- COALESCE(a.selisih_dr,0)) + COALESCE(a.selisih_dr_plus,0))as cost_dr
+                    /* pengambilan kelas / hcid berdasarkan header billing */
+                    , (CASE WHEN a.bphid = 10 THEN oo.hcid
+                        WHEN a.bphid = 3 THEN ptt.hcid
+                        WHEN a.bphid = 8 THEN kd.hcid
+                        WHEN a.bphid = 4 THEN loc.hcid
+                        WHEN a.bphid = 5 THEN ro.hcid
+                    ELSE NULL END) as hcidna
                 FROM bill_patient_row a
-                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+                JOIN regpatient c ON c.regpid = a.regpid
+                /* pengambilan kelas order */
+                LEFT JOIN or_order_dokter ood ON ood.oodid = a.bill_id AND a.bphid = 10
+                LEFT JOIN or_order oo ON oo.ooid = ood.ooid AND oo.regpid = c.regpid
+                /* pengambilan kelas tindakan */
+                LEFT JOIN patient_tindakan pt ON pt.ptid = a.bill_id AND pt.regpid = c.regpid AND a.bphid = 3
+                LEFT JOIN poly_tdk_tarif ptt ON ptt.pttid = pt.pttid
+                /* pengambilan kelas visite dokter */
+                LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND kd.regpid = c.regpid AND a.bphid = 8
+                /* pengambilan kelas lab */
+                LEFT JOIN laboratory_order_chem_detail lod ON lod.lodid = a.bill_id AND a.bphid = 4
+                LEFT JOIN laboratory_order_chem loc ON loc.locid = lod.locid AND loc.regpid = c.regpid
+                /* pengambilan kelas rad */
+                LEFT JOIN radiologi_order ro ON ro.roid = a.bill_id AND ro.regpid = c.regpid AND a.bphid = 5
+                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL
 								--AND a.cost_dr <> 0
 								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 AND a.doctor_id = $doc_id
-                GROUP BY doctor_id, bpid, input_date , a.description
-                ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
+                GROUP BY a.doctor_id, a.bpid, DATE(a.input_date), a.description, hcidna
+                ORDER BY a.bpid, DATE(a.input_date), a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id)
+              LEFT JOIN hotel_class hc ON hc.hcid = bil.hcidna
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
               LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
-							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
-              WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
-              ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";  
+							LEFT JOIN firm_group k ON (i.fgid = k.fgid)
+	      WHERE 1=1
+              ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
+        // FT-225154-TC91344-CR_2403_-_requestnya_slip_pembayaran_doctor_untuk_kelas_titipan,_kolom_kelasnya_mengikuti_tarif_sesuai_haknya._bukan_kelas_titipannya[AI] END
       }
       
+    }
+    if($this->S['userdata']->pid == 1){
+    	//myprint_r($sql_not_pay);
+	//myprint_r($sql);
+	//die('wkwkwk');
     }
     //START : BELUM Bayar
     $rs_not_pay  = $base->dbQuery($sql_not_pay);
@@ -6134,6 +6235,12 @@ AND a.doctor_id = $doc_id
             } else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Inap'){
               $nett_bpjstk_ranap = $total2;
               $gross_bpjstk_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
           }
           $nx++;
@@ -6220,15 +6327,21 @@ AND a.doctor_id = $doc_id
             } else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Inap'){
               $nett_bpjstk_ranap = $total2;
               $gross_bpjstk_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Inap'){
+              $nett_jaminan25_ranap = $total2;
+              $gross_jaminan25_ranap = $total_gross2;
+            }else if($title_kunjungan_lama == 'Total Pasien JAMINAN 2025 Rawat Jalan'){
+              $nett_jaminan25_rajal = $total2;
+              $gross_jaminan25_rajal = $total_gross2;
             }
 
 
 		 $tpl->assign(array(
         'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total2).'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td></tr>',
-				'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_bpjstk_rajal),
-				'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_bpjstk_rajal),
-				'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap),
-        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap),
+				'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_bpjstk_rajal + $gross_jaminan25_rajal),
+				'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_bpjstk_rajal + $nett_jaminan25_rajal),
+				'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_jaminan25_ranap),
+        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_jaminan25_ranap),
 				'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
@@ -6237,8 +6350,8 @@ AND a.doctor_id = $doc_id
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-				'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_ranap +  $gross_jaminan_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap),
-				'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_ranap  + $nett_jaminan_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap),
+				'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_ranap +  $gross_jaminan_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap  + $gross_jaminan25_ranap + $gross_jaminan25_rajal),
+				'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_ranap  + $nett_jaminan_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_jaminan25_ranap + $nett_jaminan25_rajal),
       ));
 
     #add/less
@@ -6305,6 +6418,7 @@ AND a.doctor_id = $doc_id
     //$pph21 = $base->dbGetOne("SELECT pph FROM cashbank_inout WHERE cbiid = ".$cbiid);
     $doc_name = $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$doc_id);
     $bayar_hutang = $tot_bayar_hutang = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbiid = ".$cbiid." AND ref_id = ".$doc_id." AND cbdnote LIKE 'Pembayaran Hutang Pasien Dijamin Dokter%'");
+    $bayar_tunai = $tot_bayar_tunai = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbiid = ".$cbiid." AND ref_id = ".$doc_id." AND cbdnote LIKE 'Settlement Pengambilan tunai dokter%'");
     $pot_rajal = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 21 AND cbiid = ".$cbiid);
     $pot_ranap = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 22 AND cbiid = ".$cbiid);
     $pot_dokter_tetap = $base->dbGetOne("SELECT credit FROM cashbank_inoutdetail WHERE cbid_type = 23 AND cbiid = ".$cbiid);
@@ -6329,7 +6443,7 @@ AND a.doctor_id = $doc_id
       'VPPH21'                => $this->format_money($base, $pph21),
       'VPOT_CC'               => $this->format_money($base, $tot_pot_cc),
       'VKESKAR'               => ($tot_keskar > 0 ) ? "(" . $this->format_money($base, $tot_keskar) . ")" : 0 ,
-      'VTOTAL_RECEIVE'        => $this->format_money($base, ($total - $pph21 - $bayar_hutang - $tot_pot_cc - $tot_keskar + $tot_db_ap - $tot_cr_ap + $tot_db - $tot_cr - $pot_rajal - $pot_ranap - $pot_dokter_tetap+$gi)),
+      'VTOTAL_RECEIVE'        => $this->format_money($base, ($total - $pph21 - $bayar_hutang - $bayar_tunai - $tot_pot_cc - $tot_keskar + $tot_db_ap - $tot_cr_ap + $tot_db - $tot_cr - $pot_rajal - $pot_ranap - $pot_dokter_tetap+$gi)),
       'VNAMA_DOCTOR'          => $doc_name,
       'NAMA_DOCTOR'           => $base->getLang('Nama Dokter'),
       'VTANGGAL'              => $d->isodate2string(date('Y-m-d')),
@@ -6337,6 +6451,8 @@ AND a.doctor_id = $doc_id
       'HUTANG_PASIEN'         => $base->getLang('Hutang pasien dijamin dokter'),
       'VHUTANG_DR'            => $this->format_money($base, $bayar_hutang),
       'VHUTANG_PASIEN'        => $this->format_money($base, $bayar_hutang),
+      'TUNAI_DR'	      => $base->getLang('Pembayaran Pengambilan Tunai Dokter'),
+      'VTUNAI_DR'	      => $this->format_money($base, $bayar_tunai),
       'SUB_TOTAL_ADDLESSAP'   => $base->getLang('Sub Total Add/Less A/P'),
       'SUB_TOTAL_ADDLESS'     => $base->getLang('Sub Total Add/Less'),
       'VSUB_TOTAL_ADDLESSAP'  => $this->format_money($base, $tot_db_ap - $tot_cr_ap),

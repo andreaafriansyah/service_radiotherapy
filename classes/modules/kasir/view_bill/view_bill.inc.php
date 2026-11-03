@@ -156,7 +156,7 @@ class view_bill extends kasir
 
     function sub_edit_kelas($base)/*{{{*/
     {
-        //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+        #if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
         /* NANYAIN password setiap membuka halaman edit penjamin */
         if($_SESSION['auth_ek'] != true)
@@ -1121,6 +1121,9 @@ class view_bill extends kasir
     $sql = "SELECT b.pid, b.ifirm_id, b.fgid,bprid, a.regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
       ,sales_rs,cost_dr_orig,cost_jp_orig,cost_other_orig,sales_rs_orig,amount_other,amount_tax,skb_amount, jml_masuk_paket, harga_masuk_paket,discount_wajib_bayar,sales_bahp,sales_bahp_orig,kso, kso_orig 
       ,a.from_regpid
+      -- BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
+      ,a.title
+      -- BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
       FROM bill_patient_row a 
       JOIN regpatient b ON a.regpid = b.regpid
       LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id
@@ -1177,12 +1180,24 @@ class view_bill extends kasir
           break;
         case 16: //obat apotek
         case 40: //obat ruangan
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
+          // baris retur: bill_id berisi gltid retur (bukan kode_trans_d), jangan diproses agar tidak salah update transaksi_d
+          if (strtolower(trim($rsu->fields['title'])) == 'retur')
+            break;
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
           $sql_now = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
           $base->dbquery($sql_now);
           $myhcid_obat = $my_bprid[$rsu->fields['bprid']];
           $sql = "SELECT get_bill_price_braw(a.bphid, a.bill_id, $myhcid_obat , a.title, b.ifirm_id, a.bphid_type, (SELECT i.ttid FROM person i WHERE i.pid=d.kode_dr), COALESCE(ee.fgid,1), a.input_date, a.regpid) FROM bill_patient_row a, regpatient b LEFT JOIN insurance_firm ee ON (b.ifirm_id=ee.ifirm_id), transaksi_d c, transaksi d WHERE a.regpid=b.regpid AND a.bprid={$rsu->fields['bprid']} AND a.bill_id=c.kode_trans_d AND c.kode_trans=d.kode_trans";
           $tarif_obat = floatval($base->dbGetOne($sql));
-          $sqlu[] = "UPDATE transaksi_d SET jumlah=$tarif_obat, harga_satuan=($tarif_obat/banyak) WHERE kode_trans_d={$rsu->fields['bill_id']}";
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
+          // get_bill_price_braw untuk obat return harga PER SATUAN (selling * isikecil + embalase / banyak),
+          // jadi jumlah = tarif * banyak dan harga_satuan = tarif dikurangi porsi embalase per satuan
+          $sqlu[] = "UPDATE transaksi_d
+                     SET jumlah = ($tarif_obat * banyak),
+                         harga_satuan = ($tarif_obat - (COALESCE(embalase, 0) / banyak))
+                     WHERE kode_trans_d={$rsu->fields['bill_id']} AND banyak <> 0";
+          // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
 
           break;
         case 48: //rehab medik
@@ -1327,7 +1342,7 @@ class view_bill extends kasir
 	
 	function sub_view_bill($base)/*{{{*/
 	{
-		 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+		//if($_SESSION['userdata']->pid==1) $base->db->debug =true;
 		$tpl = $base->_get_tpl('view_bill.html');
 		$tpl->defineDynamicBlock(array('list_paket','pdetail','block_jaminan_kelas','hide_penjamin'));
 	
@@ -1633,10 +1648,18 @@ class view_bill extends kasir
 					$cb_resep = $rs_resep->getMenu2('kode_trans','',true,false,0,'onChange="changeBiayaPelayanan(bill.cb_bphid.value,this);" id="kode_trans" style="display:none;"');
 			
 		$inap = $base->dbGetOne("select is_inpatient FROM regpatient WHERE regpid='".$regpid."'");
-			
+
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+		// cek penjamin pertama & penjamin COB
+		$is_penjamin_inhealt = $this->is_penjamin_inhealt($base, $regpid);
+		// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+		$param_is_inhealt = $is_penjamin_inhealt ? '&is_inhealt=t' : '';
+		// FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+
 		// if($inap=='t')
-			$bill_patient = '<input type="button" name="Button" value="'.$base->getLang('Tagihan Sementara').'" class="btn btn-small btn-default" 
-			onClick="NewWindow(\'print.php?mod=kasir_lihat_tagihan&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\',\'edit_tanggal\',800,600,\'yes\');">';
+			$bill_patient = '<input type="button" name="Button" value="'.$base->getLang('Tagihan Sementara').'" class="btn btn-small btn-default"
+			onClick="NewWindow(\'print.php?mod=kasir_lihat_tagihan&regpid='.$regpid.'&pid='.$pid.$param_is_inhealt.'&'.MYSID.'\',\'edit_tanggal\',800,600,\'yes\');">';
 			
 		$cek_merge = $base->dbgetone("SELECT COALESCE(from_regpid,0) FROM bill_patient_row WHERE regpid = ".$regpid." AND COALESCE(from_regpid,0)<>0 LIMIT 1");
 		if($cek_merge > 0)
@@ -1890,7 +1913,7 @@ class view_bill extends kasir
 			'BILL_PATIENT_TMP'     => $bill_patient_tmp,//add cv 020915
 			'VNOM_PLAFON'		   => ($base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid) >0) ? $this->format_money($base,$base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid)):0,	
 			'VNOM_TAG'		       => $this->format_money($base,$get_tag),
-			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND pid = $pid HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
+			//'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND pid = $pid HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
 			'DISP_REG_MERGE' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
 			'DISC_NOTES'           => ($dnotes != '') ? $dnotes : $this->get_var('disc_notes'),
 			'DISC_RD'	=> $disc_rd,
@@ -1985,8 +2008,11 @@ class view_bill extends kasir
 		$disc_ket = array();
 		$disc_ket['f'] = " [Disc. Dr]";
 		$disc_ket['s'] = " [Disc. RS]";
-		$disc_ket['d'] = " [Discount]";     
+		$disc_ket['d'] = " [Discount]";
 		$disc_ket['n'] = "";
+		// FT-227527-TC92142-Discount_Bertingkat[AI] START
+		$disc_ket['c'] = " [Discount Campuran]";
+		// FT-227527-TC92142-Discount_Bertingkat[AI] END
         
         
         $posStart = $this->get_var('posStart', 0);
@@ -2241,7 +2267,10 @@ class view_bill extends kasir
             $wajib_bayar_orig = $total_harga - $discount - $dijamin;
 			
 			// diskon promo (untuk yang belum save draft)
-			if($rs->fields['regpid_plid'] != '' && $rs->fields['is_fix'] != 1)
+			// FT-227527-TC92142-Discount_Bertingkat[AI] START
+			// bill_type 'c' = diskon promo + diskon dr sudah digabung & disimpan lewat apiUpdateDisc, jangan dihitung ulang jadi promo murni
+			if($rs->fields['regpid_plid'] != '' && $rs->fields['is_fix'] != 1 && $bill_type != 'c')
+			// FT-227527-TC92142-Discount_Bertingkat[AI] END
 			{
 				$plid = $rs->fields['regpid_plid'];
 				
@@ -2357,7 +2386,10 @@ class view_bill extends kasir
 			// END - diskon promo (untuk yang belum save draft)
 						
 			// untuk yang dari tombol set diskon
-            if($from_set_disc == 1 && $total_harga != 0)
+            // BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+            // baris diskon campuran ('c') diatur dari modul pasien, tidak boleh ditimpa set diskon kasir
+            if($from_set_disc == 1 && $total_harga != 0 && $bill_type != 'c')
+            // BG-245872-TC105634-jurnal_diskon_campuran[AI] END
             {
                 if($set_disc_type == 'disc_total')
                 {
@@ -2485,6 +2517,9 @@ class view_bill extends kasir
 				'UNIT'				=> floatval($rs->fields['numcount']),
 				'THARGA'			=> $total_harga,
 				'DISCOUNT_TYPE'		=> $bill_type,
+				// BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+				'OPT_DISC_CAMPURAN'	=> ($bill_type == 'c') ? '<option value="c">Discount Campuran</option>' : '',
+				// BG-245872-TC105634-jurnal_diskon_campuran[AI] END
 				'DISCOUNT_P'		=> $discount_p, 
 				'DISCOUNT_RP'		=> $discount,
 				'DISCOUNT_RP_ORIG'	=> $discount_orig,
@@ -2523,9 +2558,8 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-	  //  if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
+	#if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 
-	
         $bill_data = $this->get_var('billdata', array());
 
         $regpid = $this->get_var('regpid');
@@ -2575,6 +2609,43 @@ class view_bill extends kasir
 
         if ($savedraft != 't') // if save final
         {
+	    $get_ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+	    $arr_ifirm_bpjs = array_map('trim', explode(",", $get_ifirm_bpjs));
+	    foreach ($bill_data as $bprid => $data){}
+	    if(in_array($ifirm_id,$arr_ifirm_bpjs)){
+		$jum_wajib_bayar = 0;
+		$jum_potongan = 0;
+		foreach ($bill_data as $bprid => $data){
+			$jum_wajib_bayar += floatval($data['wajib_bayar']);
+			$jum_potongan += floatval($data['dijamin_rp']);
+		}
+
+		$block_gak = "no";
+		// kalo wajib bayarnya 0 dan 0 nya bukan karna diskon
+		if($jum_wajib_bayar == 0 && $jum_potongan > 0){
+			$block_gak = "yes";
+		}
+
+	    	$check_bpr = $base->dbQuery("SELECT bprid FROM bill_patient_row WHERE bpid IS NOT NULL AND ifirm_id IN ($get_ifirm_bpjs) AND regpid = $regpid");
+	    	# kalo udah ada bill bpjs yang di simpan
+	    	if(!$check_bpr->EOF && $block_gak == "yes"){
+			$arr_bprid = array();
+			foreach($bill_data as $key => $data){
+				$arr_bprid[] = $key;
+			}
+			$currbill = $base->dbQuery("SELECT ifirm_id FROM bill_patient_row WHERE regpid = $regpid AND bprid IN (".implode(",",$arr_bprid).")");
+			while(!$currbill->EOF){
+				if(in_array($currbill->fields['ifirm_id'],$arr_ifirm_bpjs)){
+					$block = true;
+					break;
+				}
+				$currbill->moveNext();
+			}
+			if($block){
+				die('<script>alert("GAGAL simpan bill! Sudah ada bill BPJS yang sudah di simpan. Harap CANCEL terlebih dahulu bill tersebut.");window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'");</script>');
+			}
+	    	}
+	    }
             //create bill_patient
             $bpid = $base->dbGetOne("SELECT NEXTVAL('bill_patient_bpid_seq')");
             $bill_type = $base->dbGetOne("SELECT CASE WHEN is_inpatient = 't' THEN 'IP' ELSE 'OP' END FROM regpatient WHERE regpid=".$regpid."");
@@ -2612,7 +2683,7 @@ class view_bill extends kasir
                     $row_tagihan = true;
 
                     //ADD PPN By cx
-                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
+                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id, title FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
 
                     #if((($cek_bphid->fields['bphid']=='16') OR ($cek_bphid->fields['bphid']=='40')))
                     if ($cek_bphid->fields['bphid'] == 16 || $cek_bphid->fields['bphid'] == 29 || $cek_bphid->fields['bphid'] == 30 || $cek_bphid->fields['bphid'] == 40)
@@ -2621,22 +2692,33 @@ class view_bill extends kasir
                         $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_bphid->fields['base_id']." LIMIT 1");
 		    								//$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
 	                			if($pasien_rawat_inap == 't'){
-                            $ppn = $cek_ppn->fields['persenip'];
+                    		        $ppn = $cek_ppn->fields['persenip'];
                 				}else{
         	            			$ppn = $cek_ppn->fields['persenop'];
 	                			}
-		    }
+		    		}
 
 									 
 		   if($bprid){
-			$sql = "SELECT 
-        				COALESCE(bpr.from_regpid, bpr.regpid) AS regpids,
-        				bpr.amount_tax AS amount_tax_bpr,
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] START
+			// asal item = registrasi paling awal di riwayat merge (merge > 1x), fallback ke from_regpid / regpid
+			$sql = "SELECT
+        				x.regpids,
+        				x.amount_tax_bpr,
         				rp.is_inpatient AS pasien_rawat_inap,
         				rp.current_dept_nr AS cek_dept
-    				FROM bill_patient_row bpr
-    				LEFT JOIN regpatient rp ON rp.regpid = COALESCE(bpr.from_regpid, bpr.regpid)
-    				WHERE bpr.bprid = $bprid";
+    				FROM (
+    					SELECT COALESCE((SELECT m.regpid_asal
+    									FROM bill_patient_row_merge m
+    									WHERE m.bprid = bpr.bprid
+    									ORDER BY m.bprmid
+    									LIMIT 1), bpr.from_regpid, bpr.regpid) AS regpids,
+    						bpr.amount_tax AS amount_tax_bpr
+    					FROM bill_patient_row bpr
+    					WHERE bpr.bprid = $bprid
+    				) x
+    				LEFT JOIN regpatient rp ON rp.regpid = x.regpids";
+			// BG-245873-TC105635-merge_bill_jika_lebih_dari_2x[AI] END
 
 			$rs = $base->dbQuery($sql);
 
@@ -2646,14 +2728,17 @@ class view_bill extends kasir
 			$cek_dept           = $rs->fields['cek_dept'];	
 		   }
 										
-                    $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+			$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
 		    $ppn = ($ppn == '') ? 0 : $ppn;
 		    if($amount_tax_bpr <> 0){
-                               $ppn = $amount_tax_bpr;
-                    }
+				$ppn = $amount_tax_bpr;
+			}
 
+			if (stripos($cek_bphid->fields['title'], 'REUSE') !== false) {
+			    $ppn = 0;
+		    }
 
-                    $addsqli = ", bpid = ".$bpid."
+			$addsqli = ", bpid = ".$bpid."
 				, is_billed = 't'
 				, amount_tax = ".$ppn;
 
@@ -2670,12 +2755,65 @@ class view_bill extends kasir
 														WHERE regpid = $regpid AND is_discharged = 't' AND discharge_date IS NOT NULL AND is_inpatient = 't'");
                         $coaid_biaya_adm_ranap = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_ADM_INCOME_IP'");
 							
-                        $rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
+			$rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
+
+			$rs_px = $base->dbQuery("SELECT fgid, reg_date FROM regpatient WHERE regpid = $regpid");
+			$fgid = $rs_px->fields['fgid'];
 						
 						if($pasien_rawat_inap=='t')
 							$data['description'] = 'Biaya Administrasi Rawat Inap';
 						else
 							$data['description'] = 'Biaya Administrasi';
+
+						$type = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='perhitungan_biaya_adm'");
+
+						$periode_date   = $this->_get_tanggal_periode_tarif($base,$regpid,$rs_px->fields['reg_date']);
+
+						switch($type)
+						{
+							case 'Persentasi' :
+
+								if($ifirm_id!='')
+                            		$cek_ifirm_id = $base->dbgetone("SELECT ifirm_id
+															FROM adm_firm_group_inap
+															WHERE fgid={$fgid} AND
+																ifirm_id = ".$ifirm_id." AND
+																periode_start <= '".$periode_date."' AND is_active ='t' AND
+																persentasi > 0
+															ORDER BY periode_start DESC
+															LIMIT 1");
+                        		else
+                                	$cek_ifirm_id = '';
+
+                    // jika tidak ada ikut ke "ALL" (ifirm_id = NULL)
+								if($cek_ifirm_id=='')
+									$sql_ifirm = " (ifirm_id IS NULL OR ifirm_id = 0) AND ";
+								else
+									$sql_ifirm = " ifirm_id = ".$ifirm_id." AND ";
+
+
+								$unit_cost = $base->dbGetOne("SELECT unit_cost
+												FROM adm_firm_group_inap
+												WHERE fgid={$fgid} AND
+																".$sql_ifirm."
+																periode_start <= '".$periode_date."' AND is_active ='t' AND
+																persentasi > 0
+												ORDER BY periode_start DESC
+												LIMIT 1");
+								break;
+							case 'Perkelas'	:
+								$unit_cost = $base->dbGetOne("SELECT unit_cost
+												FROM adm_inap_tarif
+												WHERE fgid={$fgid} AND hcid={$hcid} AND
+															periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0
+												ORDER BY periode_start DESC
+												LIMIT 1");
+								break;
+
+							default :
+								$unit_cost = 0;
+								break;
+						}
 							
                         $rec = array(
                             'regpid' 				=> $regpid,
@@ -2706,6 +2844,7 @@ class view_bill extends kasir
                             'input_date'  			=> ($tgL_pulang == '') ? 'NOW()' : $tgL_pulang,
                             'discount_wajib_bayar'	=> intval($data['disc_wajib_bayar']),
                             'plid'					=> $data['plid'],
+							'unit_cost'				=> $unit_cost
                         );
 
                         $sqli = $base->db->getInsertSQL($rsk, $rec);
@@ -2717,6 +2856,16 @@ class view_bill extends kasir
                     {
                         $hcid = $base->dbGetOne("SELECT COALESCE(b.hcid, 0) FROM regpatient a, vhotel_allbed b WHERE a.current_bed_nr = b.hbid AND a.regpid = ".$regpid);
                         $coaid_biaya_adm_ranap = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_MATERAI_INCOME_IP'");
+
+						$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tgl_pulang);
+
+						$sql = "SELECT unit_cost
+                                        FROM materai
+                                        WHERE coalesce(biaya_min,0) <= ".$total_amount." AND coalesce(biaya_max,0) > ".$total_amount." AND
+                                                  periode_start <= '".$periode_date."' AND is_active ='t'
+                                        ORDER BY periode_start DESC
+                                        LIMIT 1";
+                        $unit_cost = 0;
 
                         $rsk = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
                         $rec = array(
@@ -2747,6 +2896,7 @@ class view_bill extends kasir
                             'hcid'  				=> $hcid,
                             'discount_wajib_bayar'	=> intval($data['disc_wajib_bayar']),
                             'plid'					=> $data['plid'],
+							'unit_cost'				=> $unit_cost
                         );
 
                         $sqli = $base->db->getInsertSQL($rsk, $rec);
@@ -3063,121 +3213,143 @@ class view_bill extends kasir
         }//end foreach bill data
 
         //B : rounding
-		if ($rounding == 't') 
-		{
-          	$nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
-            $refund_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'round_refund_retur_type'"); // untuk billing negatif
-
-          	if ($nom_round != '' && $nom_round > 0)
-          	{
-                $totround = $total_amount % $nom_round;
-
-								if($totround > 0 && $totround < 250){
-                  $nom_round = 0;
-                  $totround = $totround;
-                }else if($totround >= 250 && $totround <= 500){
-                  $totround = $totround;
-                }else if($totround > 500 && $totround  < 750){
-                  $totround = $totround ;
-                }else if($totround >= 750 && $totround  < 1000){
-                  $totround = $totround;
-                  $nom_round = 1000;
-                }							
-	
-                if ($totround > 0)
-                	$totround = $nom_round - ($totround);
-                elseif ($totround < 0)
+	if ($rounding == 't')
                 {
-                  if($refund_round==1) // keatas
-                    $totround = -1 * $totround;
-                  else
-                    $totround = (-1 * $nom_round) - ($totround);
-                }
-								$nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
-                // $totround_dijamin = 0;
-                $totround_dijamin = $total_dijamin % $nom_round;
+                        $nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
+                        $refund_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'round_refund_retur_type'"); // untuk billing negatif
 
-								if($totround_dijamin > 0 && $totround_dijamin < 250){
-                  $nom_round = 0;
-                  $totround_dijamin = $totround_dijamin;
-                }else if($totround_dijamin >= 250 && $totround_dijamin <= 500){
-                  $totround_dijamin = $totround_dijamin;
-                }else if($totround_dijamin > 500 && $totround_dijamin  < 750){
-                  $totround_dijamin = $totround_dijamin ;
-                }else if($totround_dijamin >= 750 && $totround_dijamin  < 1000){
-                  $totround_dijamin = $totround_dijamin;
-                  $nom_round = 1000;
-                }
-
-                if ($totround_dijamin > 0)
-                	$totround_dijamin = $nom_round - ($totround_dijamin);
-                elseif ($totround_dijamin < 0)
+                if ($nom_round != '' && $nom_round > 0)
                 {
-                  if($refund_round==1) // keatas
-                    $totround_dijamin = -1 * $totround_dijamin;
-                  else
-                    $totround_dijamin = (-1 * $nom_round) - ($totround_dijamin);
-                }
 
-                //echo $totround.' :: '.$totround_dijamin;
+                        $amt = (float)$total_amount;
 
-                $all_totround = $totround + $totround_dijamin;
+                        $frac = $amt - floor($amt);
+                        $frac = round($frac, 6); // stabilin floating point
 
-                // kalau dijamin ngga rounding
-                $ifirm_id = $base->dbGetOne("SELECT COALESCE(ifirm_id, 0) FROM regpatient WHERE regpid = ".$regpid);
-				        $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+                        $totround_frac = 0.0;
+                        if ($frac > 0) {
+                                $totround_frac = 1.0 - $frac; // contoh 0.5
+                        }
 
-				// klo bukan penjamin di rounding
-                // if ($ifirm_id != '0' && $total_amount <= 0)
-                //	$totround = '';
+                                $nom_round_int = (int)$nom_round;
+        $totround_mod  = ((int)$amt) % $nom_round_int;
 
-				// echo $all_totround.'::'.$savedraft;
-
-                if ($all_totround != 0 && $savedraft != 't') // if save final
-                {
-                	$coa_round = $base->dbGetOne("SELECT a.coaid FROM gl_coa a, configs_rs b WHERE b.data = a.coacode AND b.confname = 'coa_nom_roud'");
-
-        					if ($coa_round == '')
-        					{
-        						$base->db->rollBackTrans();
-        						die('<script>
-        								alert("SIMPAN BILL GAGAL. COA pembulatan belum di-setting di Control Panel.");
-        								window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'");
-        							</script>');
-        					}
-
-                    $rec_round = array(
-		                'regpid'        => $regpid,
-		                'bphid'         => 17,
-		                'coaid'         => $coa_round,
-		                'amount'        => $totround,
-		                'real_amount'   => $all_totround,
-		                'potongan'      => $totround_dijamin,
-		                'discount'      => 0,
-		                'title'         => 'Rounding',
-		                'description'   => 'Pembulatan',
-		                'is_billed'     => 't',
-		                'modify_id'     => $_SESSION['userdata']->pid,
-		                'create_id'     => $_SESSION['userdata']->pid,
-		                'sales_rs'      => $all_totround,
-		                'dccid'         => 21,
-		                'gmtid'         => 2,
-		                'bphid_type'    => -1,
-		                'bpid'          => $bpid,
-		                'bill_id'       => -50,
-		                'note'          => 'round'
-                    );
-
-                    $rs_round = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
-                    $sqli = $base->db->getInsertSQL($rs_round, $rec_round);
-                    $ok = $base->dbQuery($sqli);
-
-                    $total_amount = $total_amount + $totround;
-                    $total_dijamin = $total_dijamin + $totround_dijamin;
-                }
-          	}
+        // Range rule kamu (aku rapihin sedikit + fix <250 jadi no rounding)
+        if ($totround_mod > 0 && $totround_mod < 250) {
+            $totround_mod = 0; // FIX: no rounding, jangan set nom_round=0
+        } else if ($totround_mod >= 250 && $totround_mod <= 500) {
+            // tetap
+        } else if ($totround_mod > 500 && $totround_mod < 750) {
+            // tetap
+        } else if ($totround_mod >= 750 && $totround_mod < 1000) {
+            $nom_round_int = 1000; // sesuai logic kamu
         }
-		//E : rounding
+       // Hitung selisih kelipatan (existing)
+        $totround = $totround_mod;
+
+        if ($totround > 0) {
+            $totround = $nom_round_int - $totround;
+        } elseif ($totround < 0) {
+            if ($refund_round == 1) // keatas
+                $totround = -1 * $totround;
+            else
+                $totround = (-1 * $nom_round_int) - ($totround);
+        }
+
+        // =========================================================
+        // 3) Gabungkan dengan selisih pecahan
+        // =========================================================
+        $totround = (float)$totround + (float)$totround_frac;
+
+        // =========================================================
+        // 4) ROUNDING UNTUK DIJAMIN (existing, tapi tetap integer)
+        // =========================================================
+        $nom_round2 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
+        $nom_round2_int = (int)$nom_round2;
+
+        $totround_dijamin_mod = ((int)$total_dijamin) % $nom_round2_int;
+
+        if ($totround_dijamin_mod > 0 && $totround_dijamin_mod < 250) {
+            $totround_dijamin_mod = 0; // FIX sama: no rounding
+        } else if ($totround_dijamin_mod >= 250 && $totround_dijamin_mod <= 500) {
+            // tetap
+        } else if ($totround_dijamin_mod > 500 && $totround_dijamin_mod < 750) {
+            // tetap
+        } else if ($totround_dijamin_mod >= 750 && $totround_dijamin_mod < 1000) {
+            $nom_round2_int = 1000;
+        }
+
+        $totround_dijamin = $totround_dijamin_mod;
+
+        if ($totround_dijamin > 0) {
+            $totround_dijamin = $nom_round2_int - $totround_dijamin;
+        } elseif ($totround_dijamin < 0) {
+            if ($refund_round == 1) // keatas
+                $totround_dijamin = -1 * $totround_dijamin;
+            else
+                $totround_dijamin = (-1 * $nom_round2_int) - ($totround_dijamin);
+        }
+        $all_totround = (float)$totround + (float)$totround_dijamin;
+
+        // kalau dijamin ngga rounding (bagian kamu tetap)
+        $ifirm_id   = $base->dbGetOne("SELECT COALESCE(ifirm_id, 0) FROM regpatient WHERE regpid = ".$regpid);
+        $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+        if ($all_totround != 0 && $savedraft != 't') // if save final
+        {
+            if($pasien_rawat_inap == 't'){
+	 	$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '402070199'");	
+	    }else{
+		if($cek_dept == 18){
+			$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '403030199'");	
+		}else{
+			$coa_round = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '401070199'");
+		}
+	    } 
+
+            if ($coa_round == '')
+            {
+                $base->db->rollBackTrans();
+                die('<script>
+                        alert("SIMPAN BILL GAGAL. COA pembulatan belum di-setting di Control Panel.");
+                        window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'");
+                    </script>');
+            }
+
+            $rec_round = array(
+                'regpid'        => $regpid,
+                'bphid'         => 17,
+                'coaid'         => $coa_round,
+                'amount'        => $totround,
+                'real_amount'   => $all_totround,
+                'potongan'      => $totround_dijamin,
+                'discount'      => 0,
+                'title'         => 'Rounding',
+                'description'   => 'Pembulatan',
+                'is_billed'     => 't',
+                'modify_id'     => $_SESSION['userdata']->pid,
+                'create_id'     => $_SESSION['userdata']->pid,
+                'sales_rs'      => $all_totround,
+                'dccid'         => 21,
+                'gmtid'         => 2,
+                'bphid_type'    => -1,
+                'bpid'          => $bpid,
+                'bill_id'       => -50,
+                'note'          => 'round'
+            );
+
+            $rs_round = $base->dbQuery("SELECT * FROM bill_patient_row WHERE 1 = 2");
+            $sqli = $base->db->getInsertSQL($rs_round, $rec_round);
+            $ok = $base->dbQuery($sqli);
+
+            // ini yang bikin 589570.5 -> 589571 (karena $totround punya 0.5)
+            $total_amount  = (float)$total_amount  + (float)$totround;
+            $total_dijamin = (float)$total_dijamin + (float)$totround_dijamin;
+        }
+                }
+        }
+
+    	//E : rounding
 
         if ($savedraft != 't')// if save final
         {
@@ -3541,7 +3713,6 @@ class view_bill extends kasir
     }/*}}}*/
 
     function sub_act_setting_tarif($base){
-
       // if($this->S['userdata']->pid==1)$base->db->debug=true;
       $base->db->beginTrans();
       $regpid = $this->get_var('regpid');
@@ -3617,7 +3788,11 @@ class view_bill extends kasir
           $ok = $base->dbQuery("INSERT INTO bill_patient_row_history SELECT (select nextval('bill_patient_row_history_bprhid_seq')) as bprhid,*,'".$this->P['ifirm_id']."' as ifirm_id_acuan, 't' as is_current , 'now()' as delete_time,'".$this->S['userdata']->pid."' as delete_id FROM bill_patient_row WHERE bprid=".$rs->fields['bprid']."");
 
           
-          $sqlu = $patient->_updatePerubahanTarif($base, $rs, $rs_info); 
+          // FT-227527-TC92142-Discount_Bertingkat[AI] START
+          // utk bphid=3, jangan pakai _updatePerubahanTarif langsung (reset bill_type ke 'n' & discount ke 0,
+          // menghilangkan diskon campuran) -- _repriceRowKeepDiscount yg urus lewat patient_tindakan/trigger
+          $sqlu = $patient->_repriceRowKeepDiscount($base, $rs, $rs_info);
+          // FT-227527-TC92142-Discount_Bertingkat[AI] END
 
           if($sqlu) { 
             $ok = $base->dbQuery($sqlu);
@@ -3696,6 +3871,14 @@ class view_bill extends kasir
       }
       # UNTUK RETUR----------------------------------------------------------------
      }
+
+      // Perubahan_setting_tarif_gas_medis[AI] START
+      # UNTUK GAS MEDIS (bphid 54), dipisah dari _updatePerubahanTarifApotek
+      if($ok){
+        $ok = $patient->_updatePerubahanTarifGasMedis($base, $bprid_in, $this->P['ifirm_id_tujuan']);
+      }
+      // Perubahan_setting_tarif_gas_medis[AI] END
+
         if($base->db->debug)
         {
           $base->db->rollBackTrans();
@@ -3954,7 +4137,7 @@ class view_bill extends kasir
 				$hcid = $base->dbgetone("SELECT hcid FROM vregpatient WHERE regpid=".$regpid);
 											
 				$rec['regpid'] = $regpid;
-				$rec['doctor_id'] = '0';
+				$rec['doctor_id'] = $newk_doctor_id;
 				$rec['ptiid'] = $newk_id;
 				$rec['status'] = '2';
 				$rec['modify_id'] = $_SESSION['userdata']->pid;
@@ -4887,7 +5070,7 @@ class view_bill extends kasir
     
     function sub_get_adm_ranap($base)/*{{{*/
     {   
-		//if($this->S['userdata']->pid==1)$base->db->debug = true;
+		#if($this->S['userdata']->pid==1)$base->db->debug = true;
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
         
@@ -4925,7 +5108,8 @@ class view_bill extends kasir
 					
         $cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
         $cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
-    $cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
+	$cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
+	$cek4 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0 AND bpid IS NOT NULL");
 		        
         $tpl->assign(array(
             'COL_HIDE'  => ($ifirm_id == 0) ? 'hidden="true"' : '', 
@@ -5008,6 +5192,20 @@ class view_bill extends kasir
                     //untuk ODC disamain aja dengan rawat inap
                     //if($cek3!=1){ 
                     //echo $subtotal;
+			# kalo bill kedua
+			if($cek4 == 1){
+				$value = $base->dbGetOne("SELECT
+                                    CASE WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
+                                        ELSE persentasi*{$subtotal}/100 END
+                                    FROM adm_firm_group_inap
+                                                                        WHERE fgid={$fgid_admin} AND
+                                                                                        ".$sql_ifirm."
+                                                                                        periode_start <= '".$periode_date."' AND is_active ='t' AND
+                                                                                        persentasi > 0
+                                                                        ORDER BY periode_start DESC
+                                                                        LIMIT 1");
+			}
+			else {
                     	$value = $base->dbGetOne("SELECT 
                                     CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
@@ -5017,8 +5215,9 @@ class view_bill extends kasir
 											".$sql_ifirm."
 											periode_start <= '".$periode_date."' AND is_active ='t' AND 
 											persentasi > 0 
-									ORDER BY periode_start DESC 
+									ORDER BY periode_start DESC , persentasi
 									LIMIT 1");
+			}
                     	$value_dijamin = $base->dbGetOne("SELECT 
                                     CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN {$dijamin_persen}*harga_min
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN {$dijamin_persen}*harga_max
@@ -5047,6 +5246,40 @@ class view_bill extends kasir
                 default: 
                     $value = 0;
                     break;
+            }
+
+	    # kalo masih ada adm dan merupakan bill kedua
+	    $ambil_max = $base->dbGetOne("SELECT harga_max FROM adm_firm_group_inap WHERE fgid = {$fgid_admin} AND ".$sql_ifirm." periode_start <= '".$periode_date."' AND is_active ='t' ORDER BY periode_start DESC LIMIT 1");
+            if($value > 0 && $cek4 == 1){
+                    $ifirm_bpjs_new = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+		    $ifirm_bpjs_new = explode(',',$ifirm_bpjs_new);
+
+		    $check_cob = $base->dbGetOne("SELECT count(riid) FROM regpatient_insurance WHERE regpid = $regpid");
+
+		    $saved_adm = $base->dbGetOne("SELECT sum(b.amount+b.potongan) 
+			    FROM bill_patient a
+			    INNER JOIN bill_patient_row b ON b.bpid = a.bpid
+			    WHERE a.regpid = $regpid AND b.bphid = 24 AND b.bill_id = 0");
+		    $akumulasi_adm = $value + $saved_adm;
+
+                    if(($ifirm_id && in_array($ifirm_id, $ifirm_bpjs_new)) || $check_cob != 0){
+			# kalo penjamin bpjs / COB maka muncul cuman sekali
+			# ralat: katanya untuk penjamin bpjs / COB maka biaya admin nya muncul terus [21 JUL 2026]
+                        # $value = 0;
+		    } else if($saved_adm >= $ambil_max){
+			# kalo adm yang sudah di simpan sudah mencapai max maka gak perlu munculin lagi adm nya
+		    	$value = 0;
+		    } else if($akumulasi_adm > $ambil_max){
+			# jika akumulasi adm (adm sekarang + sum adm yang sudah di simpan) melebihi max
+			# maka adm sekarang adalah sisa nya
+                        $value = $ambil_max - $saved_adm;
+                    }
+            } else {
+                    # jika sudah mencapai max, jumlah adm ranap mengambil nilai max
+                    # dan masuk kedalam dijamin tidak di split ke wajib bayar
+                    if($value >= $ambil_max){
+                            $value = $ambil_max;
+                    }
             }
             
             if($value == 0)
@@ -5109,11 +5342,12 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p, 
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
                     'DIJAMIN_P' => '',
-                    'DIJAMIN'   => $value_dijamin,
+		    'DIJAMIN'   => $value_dijamin,
                     'DIJAMIN_ORIG'   => $value_dijamin,
                     'WAJIB'     => $value - $discount - $value_dijamin,
                     'WAJIB_ORIG'     => $value - $discount - $value_dijamin,
@@ -5251,6 +5485,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p, 
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,
@@ -5650,14 +5885,27 @@ class view_bill extends kasir
 		}
 
 		$did_ranap 	= 5;
-		$did_igd 	= $base->dbGetOne("SELECT did FROM department WHERE dept_code='ugd'");
-		$did_odc 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'odc'");
-		$did_lab 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'lab'");
-		$did_rad 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rad'");
-		$did_rehab	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rehab'");
-		$did_mcu 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'mcu'");
-		$did_hemo 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'hemodialisa'");
-		$did_apotik	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'apotik'");		
+		$map_dept = array(
+			'ugd'          => 'did_igd',
+			'odc'          => 'did_odc',
+			'lab'          => 'did_lab',
+			'rad'          => 'did_rad',
+			'rehab'        => 'did_rehab',
+			'mcu'          => 'did_mcu',
+			'hemodialisa'  => 'did_hemo',
+			'apotik'       => 'did_apotik'
+		);
+
+		$rs = $base->dbQuery("
+			SELECT dept_code, did
+			FROM department
+			WHERE dept_code IN ('ugd','odc','lab','rad','rehab','mcu','hemodialisa','apotik')
+		");
+
+		while (!$rs->EOF) {
+			${$map_dept[$rs->fields['dept_code']]} = $rs->fields['did'];
+			$rs->MoveNext();
+		}
 
 		// cek tipe layanan
 		if($current_dept_nr==$did_ranap) // rawat inap
@@ -6108,6 +6356,113 @@ class view_bill extends kasir
 		die("<script>alert('".$error_msg."');window.opener.location.reload();window.close();</script>");
     }/*}}}*/
 
+    // FT-227527-TC92142-Discount_Bertingkat[AI] START
+    // list plid promo yang eligible utk regpid+ifirm_id tertentu, urutan sama seperti
+    // dropdown "Edit Promo Pasien" (sub_edit_reg_promo) -- dipakai utk cek ulang eligibility
+    // promo saat penjamin (ifirm_id) berubah
+    function sub_get_eligible_promo_plids($base, $regpid, $ifirm_id) /*{{{*/
+    {
+        $sql_reg = "SELECT a.pid, a.reg_date, extract(dow from a.reg_date) as dow_reg, a.current_dept_nr
+                    FROM regpatient a
+                    WHERE a.regpid = ".intval($regpid);
+        $rs_reg = $base->dbquery($sql_reg);
+
+        $pid = $rs_reg->fields['pid'];
+        $reg_date = $rs_reg->fields['reg_date'];
+        $dow_reg = $rs_reg->fields['dow_reg'];
+        $current_dept_nr = $rs_reg->fields['current_dept_nr'];
+
+        $sql_filter = "";
+
+        $cek_pegawai = $base->dbgetone("SELECT count(a.erid)
+                                        FROM emp_relation a, emp b, person c
+                                        WHERE a.empid = b.empid AND a.pid = c.pid AND
+                                                b.is_discharged IS NOT TRUE AND
+                                                a.pid = ".$pid);
+        if($cek_pegawai == 0 || $cek_pegawai == '')
+            $sql_filter .= " AND pgid <> 3 ";
+        else
+        {
+            $plid_peg = $base->dbgetone("SELECT b.plid
+                                        FROM emp_relation a, emp b, person c
+                                        WHERE a.empid = b.empid AND a.pid = c.pid AND
+                                                b.is_discharged IS NOT TRUE AND
+                                                a.pid = ".$pid);
+            if($plid_peg=='') $plid_peg = 0;
+            $sql_filter .= " AND (CASE WHEN pgid = 3 THEN plid = ".$plid_peg." ELSE TRUE END)";
+        }
+
+        if($ifirm_id == '' || $ifirm_id == 0)
+            $sql_filter .= " AND (CASE WHEN pgid = 2 THEN FALSE ELSE TRUE END)";
+        else
+        {
+            $sql_filter .= " AND COALESCE(pl_jaminan,2) <> 1  ";
+
+            if($cek_pegawai > 0)
+                $sql_filter .= " AND ((CASE WHEN pgid = 2 THEN
+                                            ".$ifirm_id." IN (SELECT ifirm_id FROM promo_list_firm WHERE plid = a.plid)
+                                        ELSE
+                                            TRUE
+                                        END) OR pgid = 3)";
+            else
+                $sql_filter .= " AND (CASE WHEN pgid = 2 THEN
+                                            ".$ifirm_id." IN (SELECT ifirm_id FROM promo_list_firm WHERE plid = a.plid)
+                                        ELSE
+                                            TRUE
+                                        END)";
+        }
+
+        $did_ranap 	= 5;
+        $did_igd 	= $base->dbGetOne("SELECT did FROM department WHERE dept_code='ugd'");
+        $did_odc 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'odc'");
+        $did_lab 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'lab'");
+        $did_rad 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rad'");
+        $did_rehab	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'rehab'");
+        $did_mcu 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'mcu'");
+        $did_hemo 	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'hemodialisa'");
+        $did_apotik	= $base->dbgetOne("SELECT did FROM department WHERE dept_code = 'apotik'");
+
+        if($current_dept_nr==$did_ranap)
+            $sql_filter .= " AND pl_layanan LIKE '%RI%' ";
+        elseif($current_dept_nr==$did_igd)
+            $sql_filter .= " AND pl_layanan LIKE '%IGD%' ";
+        elseif($current_dept_nr==$did_odc)
+            $sql_filter .= " AND pl_layanan LIKE '%ODC%' ";
+        elseif($current_dept_nr==$did_lab)
+            $sql_filter .= " AND pl_layanan LIKE '%LAB%' ";
+        elseif($current_dept_nr==$did_rad)
+            $sql_filter .= " AND pl_layanan LIKE '%RAD%' ";
+        elseif($current_dept_nr==$did_rehab)
+            $sql_filter .= " AND pl_layanan LIKE '%REHAB%' ";
+        elseif($current_dept_nr==$did_mcu)
+            $sql_filter .= " AND pl_layanan LIKE '%MCU%' ";
+        elseif($current_dept_nr==$did_hemo)
+            $sql_filter .= " AND pl_layanan LIKE '%HEMO%' ";
+        elseif($current_dept_nr==$did_apotik)
+            $sql_filter .= " AND pl_layanan LIKE '%OTC_APOTIK%' ";
+        else
+            $sql_filter .= " AND pl_layanan LIKE '%RJ%' ";
+
+        $sql_cb = "SELECT plid
+                    FROM promo_list a
+                    WHERE is_valid IS TRUE AND DATE('".$reg_date."') BETWEEN period_from AND period_to
+                            AND pl_day LIKE '%".$dow_reg."%'
+                            ".$sql_filter."
+                    ORDER BY pgid, plname";
+
+        $rs_cb = $base->dbquery($sql_cb);
+
+        $plids = array();
+        while (!$rs_cb->EOF)
+        {
+            $plids[] = $rs_cb->fields['plid'];
+            $rs_cb->movenext();
+        }
+
+        return $plids;
+    } /*}}}*/
+    // FT-227527-TC92142-Discount_Bertingkat[AI] END
+
     function sub_popup_cari_promo($base) /*{{{*/
     {
 		//$base->db->debug= true; 
@@ -6230,15 +6585,14 @@ class view_bill extends kasir
     }/*}}}*/
 
     function sub_get_diskon_promo($base, $myplid, $mybphid, $mydid, $mybase_id, $myprice) /*{{{*/
-    {	
-		$obat_list = array(16,40);
-	
+    {
     //if( $mydid == '')  $mydid = 'NULL';
 
 		if($myplid=='') $myplid = 'NULL';
-		
-		if(in_array($mybphid,$obat_list)) $mybphid = 16;
-				
+
+		// FT-233654-TC93303-CR_2422_-_Perbaikan_Settingan_Setup_Diskon_dan_Promo_All_teraMedik_SMHG[AI] START
+		// bphid 40 (Biaya Pemakaian Obat Ruangan) tidak lagi di-remap ke bphid 16 (Biaya Obat-Obatan) — dipisah total sesuai rule masing-masing bphid
+		// FT-233654-TC93303-CR_2422_-_Perbaikan_Settingan_Setup_Diskon_dan_Promo_All_teraMedik_SMHG[AI] END
 		if($mybphid!=3) $mydid = 'NULL';
 		
 		if($mybase_id=='') $mybase_id = 'NULL';
@@ -6479,6 +6833,7 @@ class view_bill extends kasir
                     'UNIT'      => 1,
                     'THARGA'       => $value,
                     'DISCOUNT_TYPE' => $bill_type,
+                    'OPT_DISC_CAMPURAN' => '', // BG-245872-TC105634-jurnal_diskon_campuran[AI] baris tambahan sistem, tidak pernah diskon campuran
                     'DISCOUNT_P'    => $discount_p,
                     'DISCOUNT_RP'   => $discount,
                     'DISCOUNT_RP_ORIG'   => $discount,

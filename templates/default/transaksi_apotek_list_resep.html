@@ -112,7 +112,7 @@ function otorisasi(id){
 	return false;
 }
 
-function set_val(id){
+function set_val(id,keterangan){
 	var id = id;
 	var datasplit = id.split("_");
 
@@ -125,19 +125,19 @@ function set_val(id){
     var kode_gk = datasplit[4];
     var userlog = datasplit[5];
     if(id !=''){
-        cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk);
+        cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk,keterangan);
     }else{
         alert('Data tidak dapat di hapus !');
     }
 }
 
-function cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk)
+function cancelResep(gltid,kode,no_reg,tipe_rawat,kode_gk,keterangan)
 {
 	let check = '{OTORISASI_DEL}' == 't' ? true : confirm('{cancel resep}');
 	if(check)
 	{
 		mode = 'edit_resep';
-		$.post("?mod=resep_pasien&cmd=cancelResep&{SID}", {kode:kode,gltid:gltid,mode:mode,no_reg:no_reg,tipe_rawat:tipe_rawat,kode_gk:kode_gk}, 
+		$.post("?mod=resep_pasien&cmd=cancelResep&{SID}", {kode:kode,gltid:gltid,mode:mode,no_reg:no_reg,tipe_rawat:tipe_rawat,kode_gk:kode_gk,keterangan:keterangan},
 		function(data){//return true;
 			hasil = explode(';', data);
 			if(hasil[0]==1)
@@ -272,6 +272,16 @@ function pPreview(){
 					{cb_723}
 				</div>
 			</fieldset>
+			<fieldset class="sxt">
+                                <div>
+                                        <label>Tanggapan Kuesioner</label>
+                                        <select name="tgk" id="tgk">
+                                                <option value="" {select1_tgk}>[ALL]</option>
+                                                <option value="sudah" {select2_tgk}>Sudah Terisi</option>
+                                                <option value="terisi" {select3_tgk}>Belum Terisi</option>
+                                        </select>
+                                </div>
+                        </fieldset>
 		</div>
 		<footer>
 			<div class="left">

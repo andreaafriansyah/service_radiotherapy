@@ -30,29 +30,46 @@
         <span>{PERIODE} : {VBLN} {VTHN}</span>
 		<span>{ROOM} : {VROOM}</span>
     </h2>
-
-    <table width="100%" class="bdr1 pad">
-		<thead>
-			<tr>
-				<th rowspan="2" width="10%">{TGL}</th>
-				<th rowspan="2">{RM}</th>
-				<th rowspan="2">{NAMA}</th>
-				{HEAD}
-			</tr>
-			<tr>
-				{HEAD2}
-			</tr>
-		</thead>
-		<tbody>
-			<!-- BEGIN DYNAMIC BLOCK: row -->
-			{TR_TGL}
-			<!-- END DYNAMIC BLOCK: row -->
-		</tbody>
-		<tfoot>
-			{TR_TOT}
-			{TR_SUB}
-		</tfoot>
-	</table>
+<table width="100%" class="typ1 strp">
+                <thead>
+                        <tr> 
+                                <th rowspan="2" width="5%">{TGL}</th>
+                                <th rowspan="2">{RM}</th>
+                                <th rowspan="2">{NAMA}</th>
+                                <th colspan="13" style="text-align: center;">JENIS ALAT KESEHATAN & KEJADIAN INFEKSI</th>
+                                <th colspan="4" style="text-align: center;">Keterangan</th>
+                        </tr>
+                        <tr>
+                                <th>IVL</th>
+                                <th>Pleb</th>
+                                <th>CVL</th>
+                                <th>IAD</th>
+                                <th>UC</th>
+                                <th>ISK</th>
+                                <th>Vent</th>
+                                <th>VAP</th>
+                                <th>OP</th>
+                                <th>IDO</th>
+                                <th>Tirah Baring</th>
+                                <th>HAP</th>
+                                <th>Dekub</th>
+                                <th>AB</th>
+                                <th>Hasil Kultur</th>
+                                <th>ICD10</th>
+                                <th>ICD10 Freetext</th>
+                        </tr>
+                </thead>
+                <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        {TR_TGL}
+                        <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+                <tfoot>
+                        {TR_TOT}
+                        {TR_SUB}
+                        {TR_CALC}
+                </tfoot>
+        </table>
 </div>
 
 <!-- END: mutu_list_ppi_sh_prn.html -->

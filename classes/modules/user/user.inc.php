@@ -226,6 +226,33 @@ class User extends Modules
         if ($this->_do_login($base) == true)
         {
 
+	    # FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik
+            $asmid_monitoring = $base->dbGetOne("SELECT asmid FROM appsubmodule WHERE modname = 'penjamin' AND varname = 'cmd' AND varvalue = 'cmd=penjamin_verifikasi_list'");
+            if($this->_has_akses_asmid($base, $asmid_monitoring)){
+                $count = $base->dbGetOne("
+			SELECT count(*)
+			FROM perujuk_luar a
+			JOIN referrer_dept b ON b.rdid = a.tipe_perujuk
+			LEFT JOIN perujuk_luar_perusahaan_relasi c ON c.plid = a.plid
+			LEFT JOIN mst_coorporate_insurance d ON d.mcid = c.mcid
+			WHERE b.code IN ('CORPORATE_INSURANCE', 'PERUSAHAAN')
+			AND d.mcid IS NULL
+                        ");
+                if($count > 0){
+                        echo "
+			<script>
+			var w = 480, h = 250;
+			var winl = (screen.width - w) / 2;
+			var wint = (screen.height - h) / 2;
+			window.open('index.php?mod=popup_penjamin_unmapped_alert&cmd=notif_unmapped_penjamin&count=$count&{SID}',
+                        'notif_unmapped_penjamin',
+                        'height=250,width=480,top=' + wint + ',left=' + winl + ',scrollbars=no,resize=no');
+                        </script>
+                        ";
+                }
+            }
+            # FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik
+
           /* update dulu log */
           if ( !$cek->EOF ) $updateLog = $base->dbQuery("UPDATE web_user_log SET try = 0, block_time = NULL, last_try = NOW(), last_ip = '$last_ip' WHERE login_name = '$login_name'");
 
@@ -837,8 +864,12 @@ class User extends Modules
 	function update_user($base,$login_id, $tipe="")/*{{{*/
 	{
 	    if($tipe=="NULL"){
-	        $recvd["last_action"] = NULL;
-            $recvd["last_ip"]     = NULL; 
+	        //$recvd["last_action"] = NULL;
+		    //$recvd["last_ip"]     = NULL; 
+		    $now = date('d-m-Y H:i:s');
+		    $ip  = $_SERVER['REMOTE_ADDR'];
+		    $recvd["last_action"] = $now;
+		    $recvd["last_ip"]     = $ip;
 	    }else{
             $now = date('d-m-Y H:i:s');
             $ip  = $_SERVER['REMOTE_ADDR'];
@@ -1005,6 +1036,28 @@ class User extends Modules
             exit;
         }
     }
+
+    //-- Cek apakah user (langsung atau lewat group) punya akses ke asmid tertentu, dipakai buat notifikasi post-login --//
+        //-- pola sama dengan yang dipakai mainmenu.inc.php buat filter menu berdasar permission user --//
+        function _has_akses_asmid($base, $asmid)/*{{{*/
+        {
+                if(!$asmid) return false;
+                if($_SESSION['userdata']->is_admin == 't') return true;
+
+                if(is_array($_SESSION['userdata']->group_permission)){
+                        foreach($_SESSION['userdata']->group_permission as $v){
+                                if(is_array($v) && in_array($asmid, $v)) return true;
+                        }
+                }
+
+                if(is_array($_SESSION['userdata']->permission)){
+                        foreach($_SESSION['userdata']->permission as $v){
+                                if(is_array($v) && in_array($asmid, $v)) return true;
+                        }
+                }
+
+                return false;
+        }/*}}}*/
     
 }
 ?>

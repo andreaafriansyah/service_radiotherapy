@@ -2163,7 +2163,7 @@ class retur_resep extends transaksi_farmasi
 
 	function sub_hapus_retur ($base) /*{{{*/
 	{
-		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		# if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$gltid = $this->get_var('gltid');
 		$regpid = $this->get_var('regpid');
@@ -2304,8 +2304,8 @@ class retur_resep extends transaksi_farmasi
           if ($ok)
           {
             # $base->dbGetOne("SELECT * FROM mst_otoritas_d FOR UPDATE");
-            $base->dbGetOne("SELECT * FROM mst_otoritas_d_lock FOR UPDATE");
-            $sql = "SELECT refresh_inventory_daily(DATE('{$rec['trans_date']}'), DATE(NOW()))";
+            # $base->dbGetOne("SELECT * FROM mst_otoritas_d_lock FOR UPDATE");
+            $sql = "SELECT refresh_inventory_daily(DATE('{$rec['trans_date']}'), DATE(NOW()),'$kode_gk')";
             $ok = $base->dbquery($sql);
           }
 

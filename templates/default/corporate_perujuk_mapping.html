@@ -1,0 +1,98 @@
+<!-- start corporate_perujuk_mapping.html -->
+<!-- FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START -->
+<div class="popwrap">
+
+    <form name="filterform" method="GET" class="forms">
+        <input type="hidden" name="mod" value="penjamin_noheader" />
+        <input type="hidden" name="cmd" value="corporate_perujuk_mapping" />
+        <input type="hidden" name="mcid" value="{VMCID}" />
+        <header>{TITLE}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{NAMA_CORPORATE}</label>
+                    <span>{VNAMA_CORPORATE}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{PERUJUK_MAPPING}</label>
+                    <span>{VPERUJUK_MAPPING}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{CARI_PERUJUK}</label>
+                    <input type="text" size="25" name="nama_perujuk" value="{VNAMA_PERUJUK}">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Tipe}</label>
+                    {CBTIPE}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{FIND}">
+        </footer>
+    </form>
+
+    <form name="mappingform" method="post" action="?mod=penjamin_noheader&cmd=corporate_perujuk_mapping_act&{SID}" class="forms clear" onsubmit="return cekMappingPerujuk(this);">
+        <input type="hidden" name="mcid" value="{VMCID}">
+        <input type="hidden" name="aksi" value="">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="4%">No</th>
+                    <th>{Nama}</th>
+                    <th width="20%">{Tipe}</th>
+                    <th width="30%">{Keterangan}</th>
+                    <th width="10%">Mapping</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{VNO}</td>
+                    <td>{NAMA}</td>
+                    <td align="center">{VTIPE}</td>
+                    <td>{VKETERANGAN}</td>
+                    <td align="center">
+                        <input type="radio" name="plid" value="{VPLID}" {CHECK} {DISABLED}>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="cancel" value="{Tutup}" onClick="window.close();">
+            </div>
+            <input class="btn btn-default" type="button" name="lepas" value="{LEPAS_MAPPING}" style="display:{DISPLAY_LEPAS}" onclick="lepasMappingPerujuk(this.form);">
+            <input class="btn btn-primary" type="submit" name="add" value="{SUBMIT}">
+        </footer>
+    </form>
+
+</div>
+
+<script language="javascript">
+function cekMappingPerujuk(frm)
+{
+    var pilihanPerujuk = frm.querySelectorAll('input[name="plid"]');
+    for (var i = 0; i < pilihanPerujuk.length; i++) {
+        if (pilihanPerujuk[i].checked) return true;
+    }
+    alert('Harap memilih Perujuk!');
+    return false;
+}
+
+function lepasMappingPerujuk(frm)
+{
+    if (!confirm('Lepas mapping perujuk dari corporate ini?')) return false;
+    frm.aksi.value = 'lepas';
+    frm.submit();
+}
+</script>
+<!-- FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END -->
+<!-- end corporate_perujuk_mapping.html -->

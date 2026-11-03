@@ -301,6 +301,12 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
     if(mygrid.cells(rId,idxChecked).getValue() == 0 && cInd != idxChecked)
         return false;
     
+    // BG-245872-TC105634-jurnal_diskon_campuran[AI] START
+    // baris diskon campuran ('c') diatur dari modul pasien, tipe & nilai diskon tidak bisa diubah dari kasir
+    if((cInd == idxDiscType || cInd == idxDiscPersen || cInd == idxDisc) && (mygrid.cells(rId,idxDiscType).getValue() == 'c' || (cInd == idxDiscType && oValue == 'c')))
+        return false;
+    // BG-245872-TC105634-jurnal_diskon_campuran[AI] END
+
     $("#stageId").val(stage); //untuk handle save pada saat edit cell. karena menghasilkan nilai 16 
     
     if(stage == 2 && ((oValue != nValue) || (oValue=='' && nValue == '0')))
@@ -519,7 +525,9 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
         mygrid.callEvent("onGridReconstructed",[]);
         if(rId != 0 && rId != -1) 
 		{
-			insertAdmRanap();
+			setTimeout(function(){
+					insertAdmRanap();
+			},0);
 		}
 		
         if(rId != -1) 
@@ -664,7 +672,7 @@ function insertMaterai(plusNO)
 function insertAdmJasa(plusNO,tot_adm,tot_adm_dijamin)
 {   
     allow_insert = {INSERT_ADM_JASA};
-    is_aktif_config_jasa = {IS_AKTIF_JASA};
+    is_aktif_config_jasa = '{IS_AKTIF_JASA}';
     cb_bphid = parseInt($("#cb_bphid").val());
         
     if(mygrid.doesRowExist(-2))
@@ -1129,33 +1137,49 @@ $(document).ready(function(){
         {PLAFONLEBIH}
 
         <header>
-            <div class="search-toggle text-danger">
-                <strong>REG#{VNOREG}</strong>
-            </div>
-            <style>
-            .btnx {
-              background-color: #d54848;
-              border: none;
-              color: white;
-              padding: 8px 7px;
-              font-size: 11px;
-              font-weight: bold;
-              cursor: pointer;
-              margin-left: -10px;
-              border-top-right-radius: 10px;
-              border-bottom-right-radius: 10px;
-            }
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding-bottom: 5px;">
+                
 
-            /* Darker background on mouse-over */
-            .btnx:hover {
-              background-color: #8e3535;
-              color: white;
-            }
-            </style>
-            <a class="btnx" id="detail_pasien"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL PEMBAYARAN</a>
-            <!-- <a class="far fa-address-book"  style="cursor: pointer;"></a> --> 
-            Tagihan Pasien : <span style="font-weight: normal;" class="text-danger">{VNORM} - <strong>{VNAMA}</strong></span>
-	    {KET_PLAFON}
+            <div style="display: flex; align-items: center;">
+                <style>
+                .btnx {
+                background-color: #d54848;
+                border: none;
+                color: white;
+                padding: 8px 7px;
+                font-size: 11px;
+                font-weight: bold;
+                cursor: pointer;
+                margin-left: -10px;
+                border-top-right-radius: 10px;
+                border-bottom-right-radius: 10px;
+                margin-right: 10px;
+                }
+
+                /* Darker background on mouse-over */
+                .btnx:hover {
+                background-color: #8e3535;
+                color: white;
+                }
+                </style>
+                <a class="btnx" id="detail_pasien"><i class="fas fa-info-circle"></i> LIHAT / SEMBUNYIKAN DETAIL PEMBAYARAN</a>
+                <!-- <a class="far fa-address-book"  style="cursor: pointer;"></a> --> 
+                Tagihan Pasien : <span style="font-weight: normal;" class="text-danger">{VNORM} - <strong>{VNAMA}</strong></span>
+                {KET_PLAFON}
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="display: {VDISP_SEP}; margin: 0;">
+                        <button type="button" class="btn btn-default btn-sm" style="cursor:pointer; border: 1px solid #2F70A8; color: #2F70A8; background: white; padding: 4px 10px; font-size: 13px; border-radius: 4px;" onclick="NewWindow('cetak.php?mod=print_sep&cmd=print_bpjs&pid={PID}&regpid={REGPID}', 'cetak_sep', '800', '600', 'yes');" title="Cetak SEP">
+                            SEP#{VSEP}
+                        </button>
+                    </div>
+
+                    <div class="search-toggle text-danger" style="margin: 0; font-size: 14px;">
+                        <strong>REG#{VNOREG}</strong>
+                    </div>
+                </div>
+            </div>
         </header>
         <div class="padding-10 form-bg" id="pinfo" style="display: none;">
             <!-- <div class="messages danger"><span>PERHATIAN</span>{TITLE}</div> -->
@@ -1279,7 +1303,7 @@ $(document).ready(function(){
         </div>
 
     	<!-- BEGIN DYNAMIC BLOCK: block_tabmenu -->
-    	<ul class="pages-tab four"> 
+    	<ul class="pages-tab three"> 
     		<li><a href="?mod=view_bill_controller&pid={PID}&regpid={REGPID}&{SID}" class="current">{TAGIHAN}</a></li>
     		<li><a href="?mod=kasir_payment{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}">{PEMBAYARAN}</a></li>
     		<li><a href="?mod=kasir_down_payment{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></li>
@@ -1303,7 +1327,7 @@ $(document).ready(function(){
             <fieldset class="tsx">
                 <div style="padding: 2px; text-align: right;">
 {UBAH_KELAS}{DISCHRG}{BILL_PATIENT_TMP}{BILL_PATIENT}{EDIT_PENJAMIN}{EDIT_PRIORITAS}
-                    <button class="btn btn-small {BTN_REG_MERGE}" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;" hidden>Merge Registrasi</button>
+                    <button class="btn btn-small btn-default" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;" hidden>Merge Registrasi</button>
                     <button class="btn btn-small btn-default" onclick="NewWindow('?mod=patient_list_notes{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}','Notes','800','400','yes');return false;" style="background: {BG_NOTE}">{NOTES}</button>
                 </div>
             </fieldset>

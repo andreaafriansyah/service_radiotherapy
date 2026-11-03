@@ -93,67 +93,37 @@ var AskepForm =
 
     if (typeof myjson !== 'undefined')
     {
-      var mydata = JSON.parse(myjson);
+      let mydata = myjson;
+      if (typeof myjson === 'string')
+        mydata = JSON.parse(myjson);
 
-      $.each(mydata, function (idx, val)
-      {
-        if (jQuery.isArray(val))
-        {
-          $.each(val, function (idx2, val2)
-          {
-            // console.log('   inside idx:'+idx+' '+'val:'+val2);
-            // console.log('[name="['+idx+']"][value="'+val2+'"]');
-            $('[name="'+idx+'[]"][value="'+val2+'"]').prop('checked', true).trigger('change');
-          });
+      // AskepForm.applyDataset_old(mydata);
+      AskepForm.applyDataset(mydata);
 
-          // continue;
-        }
-        else
-        {
-          if (val != '')
-          {
-            val = val.replace(/<br\s*\/?>/mg, "\n");
-            var obj = $('[name="'+idx+'"]');
-            // console.log(idx + ' = ' + obj.attr('type'));
-            // console.log(idx + ' = ' + val);
-            if (obj.length) {
-              if (obj.attr('type').toLowerCase() == 'radio' || obj.attr('type').toLowerCase() == 'checkbox')
-                $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
-              else if (obj.attr('type').toLowerCase() == 'text')
-                $('[name="'+idx+'"]').attr('value', val).trigger('change');
-              else if (obj.attr('type').toLowerCase() == 'hidden')
-                $('[name="'+idx+'"]').attr('value', val);
-              else if (obj.attr('type').toLowerCase() == 'textarea')
-                $('[name="'+idx+'"]').val(val);
-              else if (obj.attr('type').toLowerCase() == 'select')
-              {
-                $('[name="' + idx + '"]').attr("selected", "selected").val(val);
+      /* myTask : ICD 9 CM di Laporan Operasi */
+      if ( typeof is_read_only === 'undefined' || is_read_only != 't' ) {
+        var val_1 = $('#tindakan_bedah_1').val(),
+            val_2 = $('#tindakan_bedah_2').val(),
+            val_3 = $('#tindakan_bedah_3').val(),
+            val_4 = $('#tindakan_bedah_4').val();
 
-                arr_select.push({
-                  obj: idx,
-                  nilai: val
-                });
-              }
-            }
-          }
+        if ( val_1 != '' ) { $('#clear_tdk_1').removeClass('hidden'); }
+        if ( val_2 != '' ) { $('#clear_tdk_2').removeClass('hidden'); }
+        if ( val_3 != '' ) { $('#clear_tdk_3').removeClass('hidden'); }
+        if ( val_4 != '' ) { $('#clear_tdk_4').removeClass('hidden'); }
+      }
 
-          /* myTask : ICD 9 CM di Laporan Operasi */
-          if ( is_read_only != 't' ) {
-            var val_1 = $('#tindakan_bedah_1').val(),
-                val_2 = $('#tindakan_bedah_2').val(),
-                val_3 = $('#tindakan_bedah_3').val(),
-                val_4 = $('#tindakan_bedah_4').val();
-
-            if ( val_1 != '' ) { $('#clear_tdk_1').removeClass('hidden'); }
-            if ( val_2 != '' ) { $('#clear_tdk_2').removeClass('hidden'); }
-            if ( val_3 != '' ) { $('#clear_tdk_3').removeClass('hidden'); }
-            if ( val_4 != '' ) { $('#clear_tdk_4').removeClass('hidden'); }
-          }
-          
-        }
-
-        // console.log('idx:'+idx+' '+'val:'+val);
-      });
+      // Panggil fungsi triase setelah semua field terisi (deteksi tab anak, toggle visibility, dll)
+      setTimeout(function() {
+        if (typeof detectAndSwitchTab      === 'function') detectAndSwitchTab();
+        if (typeof toggleDOA               === 'function') toggleDOA();
+        if (typeof toggleLainnya           === 'function') toggleLainnya();
+        if (typeof toggleSkriningPsikiatri === 'function') toggleSkriningPsikiatri();
+        if (typeof makeATSLabelReadonly    === 'function') makeATSLabelReadonly();
+        if (typeof setupAutoFillListeners  === 'function') setupAutoFillListeners();
+        var formTriase = document.getElementById('form_triase_main');
+        if (formTriase && typeof setupUncheckableRadios === 'function') setupUncheckableRadios(formTriase);
+      }, 100);
     }
     else
     {
@@ -247,11 +217,7 @@ var AskepForm =
 
     });
 
-/*    $('input[mtype=pukul]').timepicker({
-        minuteStep: 1,
-        showMeridian: false
-    });
-*/
+
     $('input[mtype=pukul]').on('change', function(){
       var timePicked = $(this).val();
       if(timePicked.length < 5) {
@@ -272,12 +238,211 @@ var AskepForm =
         .attr('title', 'Dokumen Sudah Dilakukan Request E-Sign')
     }
     $('#request_esign').on('click', AskepForm.SelectSigner);
-
+    
     if ($('#is_use_esign_configs').val() == 't' && $('[name="adlid"]').val() != '') {
       AskepForm.initTableEsignInfo();
     } else {
       $('#row-signer-container').hide();
     }
+    
+  },
+
+   /**
+   * cara lama untuk apply nilai ke setiap input yang digunakan
+   * @param {object} mydata
+   */
+  applyDataset_old(mydata) {
+    $.each(mydata, function (idx, val) {
+
+	    if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+        if (val.hasOwnProperty('value')) {
+            val = val.value; // ambil hanya value-nya
+        }
+      }
+
+      if (jQuery.isArray(val))
+      {
+        $.each(val, function (idx2, val2)
+        {
+          // console.log('   inside idx:'+idx+' '+'val:'+val2);
+          // console.log('[name="['+idx+']"][value="'+val2+'"]');
+          $('[name="'+idx+'[]"][value="'+val2+'"]').prop('checked', true).trigger('change');
+        });
+
+        // continue;
+      }
+      else
+      {
+        if (val != '')
+        {
+          val = val.replace(/<br\s*\/?>/mg, "\n");
+          var obj = $('[name="'+idx+'"]');
+          // console.log(idx + ' = ' + obj.attr('type'));
+          // console.log(idx + ' = ' + val);
+          if (obj.length) {
+            var fieldType = (obj.attr('type') || obj.prop('tagName') || '').toLowerCase();
+            if (fieldType == 'radio' || fieldType == 'checkbox')
+              $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
+            else if (fieldType == 'text')
+              $('[name="'+idx+'"]').attr('value', val).trigger('change');
+            else if (fieldType == 'hidden') {
+              $('[name="'+idx+'"]').attr('value', val);
+              // Tampilkan gambar TTD jika field adalah paraf_employee
+              if (idx === 'paraf_employee' && val) {
+                var $backImg = $('#back_img_employee');
+                var $sigImg  = $('#image_paraf_0');
+                if ($backImg.length) $backImg.hide();
+                if ($sigImg.length)  { $sigImg.attr('src', val).show(); }
+              }
+            }
+            else if (fieldType == 'textarea')
+              $('[name="'+idx+'"]').val(val);
+            else if (fieldType == 'date' || fieldType == 'time')
+              $('[name="'+idx+'"]').val(val);
+            else if (fieldType == 'select' || fieldType == 'select-one' || fieldType == 'select-multiple')
+            {
+              $('[name="' + idx + '"]').val(val).trigger('change');
+
+              arr_select.push({
+                obj: idx,
+                nilai: val
+              });
+            }
+          }
+        }
+      }
+      // console.log('idx:'+idx+' '+'val:'+val);
+    });
+  },
+
+  /**
+   * apply key-pair secara recursive
+   * sedikit pembaharuan untuk mengsupport input key seperti:
+   * ```html
+   * <input name="apgar[m1][fetus][0]" myid="check_cara" />
+   * ```
+   * @param {object} mydata
+   */
+  applyDataset(mydata) {
+    const apply_recursive = function (key, val, parentKey = '', depth = 0) {
+      let name = parentKey ? `${parentKey}[${key}]` : key;
+
+      // console.log('[%d] depth set -> %s', depth, name, val);
+
+      if (Array.isArray(val)) {
+        name += "[]";
+        const $targets = $(`[name="${name}"]`);
+
+        // console.log('[%d] array targets -> %s', depth, name, $targets.length);
+
+        if ($targets.length > 1) {
+          // BG-250122-TC109323-value_berubah_menjadi_sama_ketika_sudah_simpan_draft[AI] START
+          if ($targets.is(':checkbox, :radio') || val.some(v => v !== null && typeof v === 'object')) {
+            $.each(val, (_, item) => apply_recursive(name, item, null, depth + 1));
+          } else {
+            // input name[] banyak baris: isi per index agar tiap baris tidak tertimpa item terakhir
+            $targets.each(function (idx) {
+              const itemValue = val[idx];
+              if (AskepForm.isDefined(itemValue) && itemValue !== '') $(this).val(itemValue).trigger("change");
+            });
+          }
+          // BG-250122-TC109323-value_berubah_menjadi_sama_ketika_sudah_simpan_draft[AI] END
+        } else if ($targets.length == 1) {
+          if ($targets.hasClass("select2")) {
+            $targets.val(val).trigger("change");
+          } else {
+            $targets.val(val.join(",")).trigger("change");
+          }
+        } else {
+            // asumsi:
+            // input name index key-nya ada yang numeric
+            //
+            // e.g => apgar[0][m1][appreance]
+            // jika dijadikan json akan menjadi:
+            // {
+            //    "apgar": [
+            //        { ---> index key 0
+            //            "m1": {
+            //                "appreance": nilai
+            //            }
+            //        }
+            //    ]
+            // }
+            //
+            // karena "data" jenisnya array, loop lagi
+          $.each(val, (i, item) => apply_recursive(String(i), item, name, depth + 1));
+        }
+      }
+      else if (typeof val == 'object') {
+        if ("value" in val) {
+          apply_recursive(name, val.value, null, depth + 1);
+        } else {
+          // loop key-pair
+          $.each(val, (subkey, subval) => apply_recursive(subkey, subval, name, depth + 1));
+        }
+      }
+      else if (AskepForm.isDefined(val)) {
+        if (typeof val === 'string' && !val) return;
+        
+        $(`[name="${name}"]`).each(function(_, elm) {
+          const $elm = $(elm);
+
+          if (key === "paraf_employee") {
+            const $backImg = $('#back_img_employee');
+            const $sigImg  = $('#image_paraf_0');
+
+            if ($backImg.length)
+              $backImg.hide();
+
+            if ($sigImg.length)
+              $sigImg.attr('src', val).show();
+            return;
+          }
+
+          if (elm instanceof HTMLTextAreaElement) {
+            // textarea element
+
+            $elm.val(val).trigger("change");
+          } else if (elm instanceof HTMLSelectElement) {
+            if ($elm.hasClass("select2")) return;
+
+            // select element tanpa class select2
+
+            $elm.val(val).trigger("change");
+          } else if (elm instanceof HTMLInputElement) {
+            if (elm.type == 'undefined') return;
+
+            if (["radio", "checkbox"].includes(elm.type)) {
+              const elmvalue = elm.value?.trim();
+              if (elmvalue) {
+                if (val.trim() == elmvalue) {
+                  $(elm).prop('checked', true).trigger('change');
+                }
+              } else if (val == "on") {
+                $(elm).prop('checked', true).trigger('change');
+              }
+            } else if (elm.type == 'textarea') {
+              // jenis textarea (custom)
+              $elm.val(val);
+            } else if (['select', 'select-one', 'select-multi'].includes(elm.type)) {
+              // jenis select (custom)
+              $elm.attr('selected', 'selected').val(val);
+
+              arr_select.push({
+                obj: key,
+                nilai: val
+              });
+            } else {
+              // support sisa jenis native input
+              $elm.val(val).trigger('change');
+            }
+          }
+        });
+      }
+    };
+
+    for(const key in mydata)
+      apply_recursive(key, mydata[key]);
   },
 
   initTemplates: function() {
@@ -285,18 +450,18 @@ var AskepForm =
     var tplAllDataSoapFromDocument, tplPatientNotesFromDocument, tplPatientNotes, tplSelectSigner, tplSelectSignerRow, tplModalLoading;
   },
 
-  saveAskep: function (tipe)
+  saveAskep: function (tipe,caller,closeAfterSave="no",printAfterSave="no")
   {
-		if(alid == 5){
-					var diag = document.getElementById("diagnosa_utama").value;
-					diag = diag.trim();
+	if(alid == 5){
+		var diag = document.getElementById("diagnosa_utama").value;
+		diag = diag.trim();
       if (diag == '') {
           $.bigBox({
           title : "Konten Mandatory Belum di isi!",
           content : "Silahkan Isi Diagnosa Utama Terlebih dahulu",
           color : "#E43C3A",
           icon : "fa fa-warning shake animated",
-					timeout : 3000,
+	timeout : 3000,
         });
         return false;
       }
@@ -304,8 +469,28 @@ var AskepForm =
 		
     if (tipe == 'final')
     {
-      if (confirm('Save Final ?'))
-      {
+       var isDocNeedAccess = $('#is_doc_need_access').val() === 't';
+       var dpjp_id = $("#dpjp_id").val();
+       var login_pid = $("#user_id").val();
+	var isDoc = $("#is_doc").val() === 't';
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+      var isResumeRajalFix = alid == my_alid;
+      var isSuperadmin = is_superadmin === 't';
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
+       if (isDocNeedAccess && !isDoc && !(isResumeRajalFix && isSuperadmin)) {
+        $.bigBox({
+          title   : "Akses Ditolak",
+          content : "Hanya Dokter yang dapat melakukan Save Final.",
+          color   : "#E43C3A",
+          icon    : "fa fa-warning shake animated",
+          timeout : 3000
+        });
+        return false;
+      }
+
+      //if (confirm('Save Final ?'))
+      //{
         var s = $("[myid='check_cara']");
         var butuh_verif = $("#butuh_verif").is(":checked");
        
@@ -327,63 +512,165 @@ var AskepForm =
 					return false;
 				}
 
+	      if(iform == 'RESUME_RANAP_FIX'){
+		if ($('[name="icd10_icdid[]"]').length === 0 && mandatory_for_icd10 === 't') {
+			alert('ICD 10 tidak boleh kosong');
+			return false;
+		}
+	      }
+
+        if(alid == 479){
+          // ===== VALIDASI IMPLAN =====
+          let pakaiImplan = $("input[name=pakai_implan]:checked").val();
+
+          if (!pakaiImplan) {
+            alert("Pilihan Implan wajib dipilih");
+            return false;
+          }
+
+          if (pakaiImplan === "Y") {
+            let valid = true;
+
+            $("#tabel-implan tbody tr").each(function () {
+              let jenis    = $(this).find("textarea[name^=jenis_]").val()?.trim();
+              let produsen = $(this).find("input[name^=produsen_]").val()?.trim();
+              let nobatch  = $(this).find("input[name^=nobatch_]").val()?.trim();
+              let kedaluarsa   = $(this).find("input[name^=kedaluarsa_]").val()?.trim();
+
+              if (!jenis || !produsen || !nobatch || !kedaluarsa) {
+                valid = false;
+                $(this).find("textarea, input").addClass("is-invalid");
+              }
+            });
+
+            if (!valid) {
+              alert("Data Jenis, Produsen, Batch / Lot Number, dan Tanggal Kadaluarsa belum Diisi!");
+              return false;
+            }
+          }
+       }
+
         let formData = new URLSearchParams(s.serialize());
         formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
 
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        if (isResumeRajalFix) {
+          AskepForm.SaveAskepRequest(formData, true);
+          return false;
+        }
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
         if ($('[class^="teraesign-placeholder"]').length > 0 && $('#is_use_esign_configs').val() == 't') {
           AskepForm.SelectSigner();
           return false;
         } else {
-          AskepForm.SaveAskepRequest(formData, true);
+          AskepForm.SaveAskepRequest(formData, true, closeAfterSave, printAfterSave);
           return false;
         }
-      }
+      //}
     } 
     else
     {
-      if (confirm('Save Draft ?'))
-      {
+
+       var isDocNeedAccess = $('#is_doc_need_access').val() === 't';
+       var isDoc = $("#is_doc").val() === 't';
+       // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+       var isResumeRajalFixDraft = alid == my_alid;
+       var isSuperadminDraft = is_superadmin === 't';
+       // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+
+       if (isDocNeedAccess && !isDoc && !(isResumeRajalFixDraft && isSuperadminDraft)) {
+        $.bigBox({
+          title   : "Akses Ditolak",
+          content : "Dokumen ini hanya dapat dibuat oleh Dokter.",
+          color   : "#E43C3A",
+          icon    : "fa fa-warning shake animated",
+          timeout : 3000
+        });
+        return false;
+      }
+
+      //if (confirm('Save Draft ?'))
+      //{
         var s = $("[myid='check_cara']");
         var butuh_verif = $("#butuh_verif").is(":checked");
 
         let formData = new URLSearchParams(s.serialize());
         formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
 
-        AskepForm.SaveAskepRequest(formData, false);
+        if(alid == 479){
+          // ===== VALIDASI IMPLAN =====
+          let pakaiImplan = $("input[name=pakai_implan]:checked").val();
+
+          if (!pakaiImplan) {
+            alert("Pilihan Implan wajib dipilih");
+            return false;
+          }
+
+          if (pakaiImplan === "Y") {
+            let valid = true;
+
+            $("#tabel-implan tbody tr").each(function () {
+              let jenis    = $(this).find("textarea[name^=jenis_]").val()?.trim();
+              let produsen = $(this).find("input[name^=produsen_]").val()?.trim();
+              let nobatch  = $(this).find("input[name^=nobatch_]").val()?.trim();
+              let kedaluarsa   = $(this).find("input[name^=kedaluarsa_]").val()?.trim();
+
+              if (!jenis || !produsen || !nobatch || !kedaluarsa) {
+                valid = false;
+                $(this).find("textarea, input").addClass("is-invalid");
+              }
+            });
+
+            if (!valid) {
+              alert("Data Jenis, Produsen, Batch / Lot Number, dan Tanggal Kadaluarsa belum Diisi!");
+              return false;
+            }
+          }
+       }
+
+        AskepForm.SaveAskepRequest(formData, false, closeAfterSave, printAfterSave);
         return false;
-      }
+      //}
     }
 
     return false;
   },
 
-  showCombo: function (obj, param, regpid)
+  showCombo: function (obj, param, regpid, params = {})
   {
     regpid = typeof regpid !== 'undefined' ? regpid : regpid;
-    $.ajax({
+
+    return $.ajax({
       url         : _PATH + '/modules/patient/patient_medical_document/',
-      data        : { cmd: 'getCombo', param: param, regpid: regpid },
+      data        : { cmd: 'getCombo', param: param, regpid: regpid, ...params },
       dataType    : 'JSON',
 
-      success     : function (data)
-                  {
-                    for (var i = 0; i < data.length; i++)
-                      $(obj).append($("<option></option>").attr("value", data[i].pid).text(data[i].nama));
+      success     : function (data) {
+                      for (var i = 0; i < data.length; i++) {
+                        var $option = $("<option></option>")
+                          .attr("value", data[i].pid)
+                          .text(data[i].nama);
+                        
+                        // Assign other keys as data attributes
+                        $.each(data[i], function (key, value) {
+                          if (key !== "pid" && key !== "nama" && isNaN(key)) {
+                            $option.attr("data-" + key, value);
+                          }
+                        });
+                        
+                        $(obj).append($option);
+                      }
+                    
+                      $.each(arr_select, function () {
+                        $('[name="' + this.obj + '"]')
+                          .attr("selected", "selected")
+                          .val(this.nilai);
+                      });
+                    },
 
-                    $.each(arr_select, function ()
-                    {
-                      // $('[name="'+this.obj+'"]').val(this.nilai);
-                      $('[name="' + this.obj + '"]').attr("selected", "selected").val(this.nilai);
-                      
-
-                    }); 
-                  },
-
-      error       : function (req, stat, err)
-                  {
-                  }
+      error       : function (req, stat, err) {}
     });
-  },
+  }, 
 
   //Japar: buat ambil data otomatis, ini buat fungsi deteksi dulu
   detectFunction: function() {
@@ -533,7 +820,7 @@ var AskepForm =
 		}
 	},
 
-  SaveAskepRequest: function (formData, is_final) {
+  SaveAskepRequest: function (formData, is_final, closeAfterSave="no",printAfterSave="no") {
     $('#myModal').modal('hide');
     formData.set('final', (is_final) ? 'yes' : '');
     let ss = formData.toString();
@@ -550,8 +837,23 @@ var AskepForm =
             $('#save_draft').attr('style', 'display: none;');
 
             alert('Data Tersimpan !');
-            window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
-            window.location.reload();
+	
+	    if(closeAfterSave == 'yes'){
+        	window.close();
+            } else if(printAfterSave == 'yes'){
+             	window.href = 'index5.php#m/patient/patient_medical_document/?cmd=printAskepForm&pid='+$('[name="pid"]').val()+'&regpid='+$('[name="regpid"]').val()+'&adlid='+data.adlid+'&darimana=info_regis';
+               	return;
+            } else {
+            	// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+            	if (is_final && alid == my_alid) {
+            		var adlid = data.adlid || $('[name="adlid"]').val();
+            		window.location.assign('index5.php#m/patient/patient_medical_document/?cmd=viewAskepForm&pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val()+'&adlid='+adlid+'&scroll=bottom');
+            	} else {
+            		window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+            	}
+            	// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+            	window.location.reload();
+	    }
             break;
 
           default:
@@ -597,6 +899,17 @@ var AskepForm =
         option.find(`option`).attr('selected', false);
         option.find(`option[value="${data_signer[src.signatureName]['signer_id']}"]`).attr('selected', true);
       }
+
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+      var alreadySelected = (optionVal && optionVal != '') || (data_signer && data_signer[src.signatureName] && data_signer[src.signatureName]['signer_id']);
+      if (!alreadySelected && src.signatureName && src.signatureName.toUpperCase() === 'DPJP') {
+        var dpjp_id = $('[name="dpjp_id"]').val();
+        if (dpjp_id) {
+          option.find('option').attr('selected', false);
+          option.find(`option[value="${dpjp_id}"]`).attr('selected', true);
+        }
+      }
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
 
       row.find('.signer-label').html(src.name);
       row.find('.signer-option').prepend(option);
@@ -706,6 +1019,14 @@ var AskepForm =
       allowEscapeKey: true,
       timer: 2000,
     }).then(function () {
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+      if (success && alid == my_alid) {
+        var currentHash = window.location.hash;
+        if (currentHash.indexOf('auto_sign=1') === -1) {
+          window.location.hash = currentHash + (currentHash.indexOf('?') !== -1 ? '&' : '?') + 'auto_sign=1';
+        }
+      }
+      // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
       window.location.reload();
     });
 
@@ -835,15 +1156,20 @@ var AskepForm =
       }
     });
   },
-
   initTableEsignInfo: function () {
     try {
       let data_signer = JSON.parse($('#data_signer').html());
       if (Object.keys(data_signer).length == 0) {
           $('#row-signer-container').hide();
       } else {
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        let isResumeRajalFix = alid == my_alid;
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
         Object.keys(data_signer).forEach(function (v, i) {
           let disp_esign = data_signer[v]['edid'] ? '' : 'hidden';
+          // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+          let dispOtpBtn = isResumeRajalFix ? 'hidden' : disp_esign;
+          // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
           $('#row-signer').append(`
             <tr>
               <td align="center">${i+1}.</td>
@@ -860,29 +1186,78 @@ var AskepForm =
                 <label class="btn btn-primary badge disp-privy btn-esign-sign-this-document ${disp_esign}" title="Tanda Tangani Dokumen Ini">
                   Tanda Tangani
                 </label>
-                <label class="btn btn-primary badge btn-esign-input-otp-today ${disp_esign}" title="Input OTP Hari Ini">
+                <label class="btn btn-primary badge btn-esign-input-otp-today ${dispOtpBtn}" title="Input OTP Hari Ini">
                   Input OTP
                 </label>
               </td>
             </tr>
           `);
         });
-        $('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        if (isResumeRajalFix) {
+          $('.btn-esign-sign-this-document').off('click').on('click', function() {
+            let sign_url = $(this).siblings('#sign_url').val();
+            NewWindow(sign_url, 'sign-this-document', 800, 700);
+          });
+        } else {
+          $('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+        }
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
         $('.btn-esign-input-otp-today').off('click').on('click', EsignModule.esignInputOTPToday);
         $('.btn-esign-check-status').off('click').on('click', EsignModule.checkStatusDocument);
         $('.disp-privy').toggle($('#esign_driver').val() == 'privy');
+
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+        if (isResumeRajalFix) {
+          (function() {
+            var hash = window.location.hash;
+            var queryStart = hash.indexOf('?');
+            if (queryStart === -1) return;
+            var params = new URLSearchParams(hash.substring(queryStart + 1));
+            if (params.get('auto_sign') === '1') {
+              setTimeout(function() {
+                var firstSignBtn = $('.btn-esign-sign-this-document').first();
+                if (firstSignBtn.length) {
+                  var sign_url = firstSignBtn.siblings('#sign_url').val();
+                  if (sign_url) {
+                    NewWindow(sign_url, 'sign-this-document', 800, 700);
+                  }
+                }
+              }, 800);
+            }
+          })();
+        }
+        // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
       }
     } catch (e) {
       $('#row-signer-container').hide();
       console.error(e);
     }
   },
+  
+  isDefined(v) {
+    return typeof v !== 'undefined' && ({}).toString.call(v) !== '[object Null]';
+  }
 };
 
 
 $(document).ready(function()
 {
   AskepForm.init();
+
+  // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+  (function() {
+    var hash = window.location.hash;
+    var queryStart = hash.indexOf('?');
+    if (queryStart === -1) return;
+    var params = new URLSearchParams(hash.substring(queryStart + 1));
+    if (params.get('scroll') === 'bottom') {
+      setTimeout(function() {
+        $('html, body').animate({ scrollTop: $(document).height() }, 600);
+      }, 800);
+    }
+  })();
+  // PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
   var alid_v = $('input[name="alid"]').val();
   var is_ttd = $('form[class="smart-form"]').attr('data-ttd');
 

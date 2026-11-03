@@ -2350,14 +2350,14 @@ class report_company_bill extends report_keuangan
 		if (!empty($list_bank_ar)) {
 			$sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
 				UNION ALL
-				(SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
+				(SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar) AND b.is_valid IS TRUE AND b.is_del IS NOT TRUE)
 				UNION ALL
-				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281) AND is_valid IS TRUE AND is_del IS NOT TRUE)
 				ORDER BY coaid ASC, coname";
 		} else {
 			$sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
 				UNION ALL
-				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+				(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281) AND is_valid IS TRUE AND is_del IS NOT TRUE)
 				ORDER BY coaid ASC, coname";
 		}
 		$rsb = $base->dbquery($sql);
@@ -2594,8 +2594,75 @@ class report_company_bill extends report_keuangan
 		$no_head = 1;
 		$gaaid_lama = '';
 		$idx =0;
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$arr_gaaid_esign = array();
+		while (!$rs->EOF) {
+			$arr_gaaid_esign[] = $rs->fields['gaaid'];
+			$rs->moveNext();
+		}
+		$rs->moveFirst();
+
+		// status esign dicek terpisah per dokumen: kwitansi (esign-saja), kwitansi (esign+e-meterai), surat pengantar klaim
+		$esign_by_gaaid = array();
+		if (!empty($arr_gaaid_esign)) {
+			$sql_esign_list = "SELECT
+					ax.reff_id AS gaaid
+				  , ax.source AS esign_source
+				  , (CASE
+					  WHEN bool_and(ay.signer_status = 1) THEN 2
+					  WHEN bool_or(ay.signer_status = 1) THEN 1
+					  ELSE 0
+					END) AS esign_status
+				FROM esign_document ax
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				WHERE ax.source IN ('print_invoice_kwitansi', 'print_invoice_kwitansi_meterai', 'print_invoice_cover_letter')
+				  AND ax.reff_id IN (".implode(',', $arr_gaaid_esign).")
+				GROUP BY ax.reff_id, ax.source";
+			$rs_esign_list = $base->dbQuery($sql_esign_list);
+			while (!$rs_esign_list->EOF) {
+				$esign_by_gaaid[$rs_esign_list->fields['gaaid']][$rs_esign_list->fields['esign_source']] = $rs_esign_list->fields['esign_status'];
+				$rs_esign_list->moveNext();
+			}
+		}
+		loadClass('modules.e_sign');
+		$e_s_list = new e_sign($base, '_dummy');
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
+		// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] START
+		// Query combo COA & dept cost center identik untuk semua invoice (tidak difilter per gaaid),
+		// dipindah ke luar loop supaya hanya dijalankan sekali, bukan berulang per baris invoice.
+		if (!$rs->EOF) {
+			$sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
+			$sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
+
+			$sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN ($sql_config_diskon)
+					ORDER BY coacode";
+			$rsdiscount = $base->dbQuery($sqldiscount);
+
+			$sqladmin = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN('802010102','802010301')
+					ORDER BY coacode";
+			$rsadmin = $base->dbQuery($sqladmin);
+
+			$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
+					FROM gl_coa
+					WHERE coacode IN('101070103')
+					ORDER BY coacode";
+			$rspph = $base->dbQuery($sqlpph);
+
+			$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
+			$rs_other = $base->dbQuery($sql_other);
+
+			$rspend = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+		}
+		// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] END
+
 		while(!$rs->EOF)
-		{	
+		{
 			//echo"<pre>";
 			//print_r($rs->fields);			
 			//echo"</pre>";
@@ -2819,61 +2886,33 @@ class report_company_bill extends report_keuangan
 			//E: kondisi invoice AR di rekap/tidak
 			
 			//cmb coa doscount
+			// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] START
+			// $rsdiscount/$rsadmin/$rspph/$rs_other/$rdcc/$rspend sudah di-query sekali sebelum loop --
+			// di sini cuma di-reset pointernya via MoveFirst() lalu di-render ulang jadi combo per invoice.
 			$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-      # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
-      # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('49000100','49000200','49000300') ORDER BY coacode");
-	  
-	  $sql_config_diskon = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'setting_coa_diskon_ppp';");
-	  $sql_config_diskon = "'" . str_replace(",", "','", $sql_config_diskon) . "'";
-
-	//   var_dump($sql_config_diskon);exit;		
-      $sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN ($sql_config_diskon)
-              ORDER BY coacode";
-      $rsdiscount = $base->dbQuery($sqldiscount);
+			$rsdiscount->MoveFirst();
 			$cm_discount = $rsdiscount->getmenu2('coaid_disc['.$rs->fields['gaaid'].']',$default,true,false,0,'class="cb_disc" style="width:250" onChange="show_cc(this)"  id="coaid_disc_'.$rs->fields['gaaid'].'" ');
 
-			  $sqladmin = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN('802010102','802010301')
-              ORDER BY coacode";
+			$rsadmin->MoveFirst();
+			$cm_admin = $rsadmin->getmenu2('coaid_admin['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
+			$rspph->MoveFirst();
+			$cm_pph = $rspph->getmenu2('coaid_pph['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
-                $rsadmin = $base->dbQuery($sqladmin);
-                $cm_admin = $rsadmin->getmenu2('coaid_admin['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
-				$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
-              FROM gl_coa
-              WHERE coacode IN('101070103')
-              ORDER BY coacode";
-
-
-                $rspph = $base->dbQuery($sqlpph);
-                $cm_pph = $rspph->getmenu2('coaid_pph['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
-
-
-				$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
-                        $rs_other = $base->dbQuery($sql_other);
-
-                        $cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
-
+			$rs_other->MoveFirst();
+			$cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
 
 			$arr_gaaid[] = $rs->fields['gaaid'];
-			
+
 			$set_cs = $rs->fields['ddcid'];
-			$sql_dcc = "
-			SELECT '',NULL
-			UNION ALL
-			SELECT dccname, dccid FROM dept_cost_center";
-			$rdcc = $base->dbQuery($sql_dcc);
+			$rdcc->MoveFirst();
 			$cb_dcc = $rdcc->getMenu2('dccid['.$rs->fields['gaaid'].']',$set_cs,false,false,0,'class="dccid" id="dccid_'.$rs->fields['gaaid'].'" style="width:250px" ');
 
 			//cmb coa pend
-			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027; 
-			$rspend = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+			$default = ($rs->fields['coid'] != $ifirm_bpjs) ? ($rs->fields['coid'] != 7018) ? 4907 : 5038 : 5027;
+			$rspend->MoveFirst();
 			$cm_pend = $rspend->getmenu2('coaid_pend['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
+			// Optimalisasi_Halaman_Pembayaran_Piutang_penjamin[AI] END
 			// $this->myprint_r($arr_regpid);
 			
 			//B: kondisi invoice AR di rekap/tidak
@@ -2919,8 +2958,12 @@ class report_company_bill extends report_keuangan
 			}
 			//by sfii
 			//E: kondisi invoice AR di rekap/tidak
-				
-			$tpl->assignDynamic('grp',array(
+
+			// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+			$esign_kw = $this->esign_kwitansi_merged($e_s_list, $esign_by_gaaid, $rs->fields['gaaid']);
+			// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
+			$tpl->assignDynamic('grp',array_merge($esign_kw, array(
 				'VNAMA'         	=> $res->fields['nama_ar'],
 		        'VTGL1'         	=> $res->fields['tgl_ar'],
 		        'VNOTES'              => $res->fields['notes'],
@@ -2955,6 +2998,11 @@ class report_company_bill extends report_keuangan
                 'idx'			=> $idx++,
                 'gaaida'		=> $rs->fields['gaaid'],
 		'VDISP_KPS'		=> (!in_array($rs->fields['coid'], $arr_ifirm_jaspel_bpjs)) ? 'style="display:none;"' : '',
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		'VESIGN_CL_LABEL'		=> $this->esign_status_label($e_s_list, $esign_by_gaaid, $rs->fields['gaaid'], 'print_invoice_cover_letter'),
+		'VESIGN_CL_CHECK_DISP'	=> $this->esign_disp_check($esign_by_gaaid, $rs->fields['gaaid'], 'print_invoice_cover_letter'),
+		'VESIGN_CL_DOC_DISP'	=> $this->esign_disp_doc($esign_by_gaaid, $rs->fields['gaaid'], 'print_invoice_cover_letter'),
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
                 //'bpid'			=> $base->dbGetOne('SELECT bpid from bill_patient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['bpid'],
                 //'noreg'			=> $base->dbGetOne('SELECT no_reg from regpatient WHERE regpid="'.$rs->fields['regpid'].'"'),//$rs->fields['no_reg'],
 				'VKETERANGAN_AR' => ($invoice_num != '') ? $rs->fields['keterangan_ar'] : '',
@@ -2962,9 +3010,9 @@ class report_company_bill extends report_keuangan
 				'INV_AMT_REKAP'     => $rs->fields['sisa'],
 				'INV_AMT_REKAP_RP'	=> $this->format_money($base,$rs->fields['sisa']),
 				'jenis_ar' => $rs->fields['jenis_ar'],
-				'status_gll' => ($status_gl == 'menunggu') ? "style='display:none'" : '' 
-			));				
-			$no_head++;			
+				'status_gll' => ($status_gl == 'menunggu') ? "style='display:none'" : ''
+			)));
+			$no_head++;
 			$gajid_new_all = '';
 			$allgajid = '';
 			$tpl->parseConcatDynamic('grp');
@@ -15024,6 +15072,14 @@ if($is_inpatient=='a'){
 		$ifirm_name = $base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
 		$sqli = array();
 
+		$ada_diskon = false;
+                foreach ($discount_rp as $gaaid => $disc_val) {
+                        if ($disc_val > 0) {
+                                $ada_diskon = true;
+                                break;
+                        }
+                }
+
 		//$mytot = 0;
 		$base->db->beginTrans();
 
@@ -15052,6 +15108,9 @@ if($is_inpatient=='a'){
 																			insurance_firm b
 																	 WHERE a.coid = b.ifirm_id AND
 																			a.gaaid = ".$get_gaaid);
+		// Tentukan status berdasarkan ada/tidaknya diskon
+    		$status = $ada_diskon ? 3 : 4; // 3: Tobe Approved, 4: Approved
+    		$is_posted = $ada_diskon ? 'f' : 't';
 
 		$sqli[] = "INSERT INTO gl_trans (gttid,trans_date,description,create_id,modify_id,reff_id) 
 							 VALUES (21,'".$format_cbidate."','AR Receipt From Guarantor {$comp_names}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},{$ifirm_id})";
@@ -15175,7 +15234,7 @@ if($is_inpatient=='a'){
 		// $cek = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_group='accounting' AND setup_name='auto_posting'");
 		// if ($cek == 't')
 		// {
-			$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
+			$sqli[] = "UPDATE gl_trans SET is_posted='$is_posted' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
 		// }
 
 		#print_r($sqli);die();
@@ -17553,7 +17612,9 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$inifax = $base->dbGetOne($sql);
 		$sql = "SELECT data FROM configs_rs WHERE confname='ar_jabatan_finance'";
 		$jabfin = $base->dbGetOne($sql);
-		
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ass_staff_ketua_keuangan'";
+		$kadiv_keuangan = $base->dbGetOne($sql);
 				
 		$tpl->assign(array(
 			'STAF' => $staf,
@@ -17561,6 +17622,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,
 			'JABFIN' => $jabfin,
+			'VKADIV' => $kadiv_keuangan,
 		));
 		
 		$is_excel = $this->get_var('is_excel');
@@ -17588,6 +17650,30 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$fax   =  $base->dbGetOne("select data from configs where confname='company_fax'");
 		$city    =  $base->dbGetOne("select data from configs where confname='city'");
 		$provinsi=  $base->dbGetOne("select data from configs where confname='provinsi'");
+		$direktur=  $base->dbGetOne("select data from configs where confname='nama_direktur'");
+
+		$sql = "SELECT data FROM configs_rs WHERE confname='ifirm_kadiv_ttd_ar'";
+		$ifirm_kadiv_ttd_ar = $base->dbGetOne($sql);
+		$arr_kadiv_ttd_ar = explode(',', $ifirm_kadiv_ttd_ar);
+
+		$is_kadiv_format = ($ifirm_kadiv_ttd_ar == '0') || in_array($coid, $arr_kadiv_ttd_ar);
+
+		if ($is_kadiv_format) {
+			$vttd_block = '
+				<u><b>'.$kadiv_keuangan.'</b></u><br>
+				KaDiv Keuangan<br>
+				<i style="font-size: 0.9em;">'.$direktur.' (Direktur RS)</i>
+			';
+		} else {
+			$vttd_block = '
+				<u><b>'.$direktur.'</b></u><br>
+				Direktur RS<br>
+			';
+		}
+
+		$tpl->assign(array(
+			'VTTD_BLOCK' => $vttd_block,
+		));
 	
         if($isinp=='t'){
             $tnama      = 'Pasien';
@@ -17606,13 +17692,130 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		  'VFAX'    => $fax,
 		  'VCITY'     => $city,
           'NAMAT'     => $tnama,
-		  'VPROV'     => $base->getLang($provinsi)
+		  'VPROV'     => $base->getLang($provinsi),
+		  'VDIREKTUR' => $direktur
 		));
-		
+
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] START
+		$source_esign = 'print_invoice_kwitansi';
+		$sql_esign = "SELECT
+		    json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+		  , (CASE
+		      WHEN bool_and(ay.signer_status = 1) THEN 2
+		      WHEN bool_or(ay.signer_status = 1) THEN 1
+		      WHEN ax.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status
+		  , json_agg(DISTINCT jsonb_build_object('signer_id', aym.pid, 'signer_name_real', azm.name_real, 'sign_url', aym.sign_url)) AS data_signer_meterai
+		  , (CASE
+		      WHEN bool_and(aym.signer_status = 1) THEN 2
+		      WHEN bool_or(aym.signer_status = 1) THEN 1
+		      WHEN axm.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status_meterai
+		  FROM (SELECT {$gaaid}::int AS gaaid) base
+		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+		  LEFT JOIN person az ON ay.pid = az.pid
+		  LEFT JOIN esign_document axm ON axm.reff_id = base.gaaid AND axm.source = '{$source_esign}_meterai'
+		  -- FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] source e-meterai dipisah pakai suffix _meterai agar status esign & e-meterai tidak tercampur
+		  LEFT JOIN esign_document_signer aym ON axm.edid = aym.edid
+		  LEFT JOIN person azm ON aym.pid = azm.pid
+		  GROUP BY ax.edid, axm.edid";
+		$rs_esign = $base->dbQuery($sql_esign);
+		loadClass('modules.e_sign');
+		$e_s = new e_sign($base, '_dummy');
+		$esign_print = $this->get_var('esign_print', 'f', 'txt');
+		$tpl->assign(array(
+		  'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		  'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs_esign->fields['esign_status']] ?: '-',
+		  'VDATA_ESIGN' => $rs_esign->fields['esign_status'].'||'.$rs_esign->fields['data_signer'],
+		  'VSTATUS_ESIGN_METERAI' => $e_s->status_req_disp[$rs_esign->fields['esign_status_meterai']] ?: '-',
+		  'VDATA_ESIGN_METERAI' => $rs_esign->fields['esign_status_meterai'].'||'.$rs_esign->fields['data_signer_meterai'],
+		  'VREFF_ID' => $gaaid,
+		  'VSOURCE_ESIGN' => $source_esign,
+		  'RANDOM_ID' => uniqid('',true),
+		));
+		// FT-228544-TC94032-CR_2434_-_Aktivasi_fitur_e-meterai_di_kasir_dan_AR[AI] END
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$tpl->assign($this->get_esign_kadiv_data($base));
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		$this->tpl =& $tpl;
-	}/*}}}*/  	
+	}/*}}}*/
 	//---------------------------------------------------------------------------ss
-	
+
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+	function get_esign_kadiv_data($base) /*{{{*/
+	{
+		$kadiv_pid = (int) $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ass_staff_ketua_keuangan_pid'");
+		$is_kadiv_keuangan = ($kadiv_pid && $this->S['userdata']->pid == $kadiv_pid || $this->S['userdata']->pid==1);
+
+		$kadiv_esign_name = '';
+		$kadiv_name_real = '';
+		if ($kadiv_pid) {
+			$rs_kadiv = $base->dbQuery("SELECT name_real, esign_name FROM person WHERE pid = $kadiv_pid");
+			$kadiv_name_real = $rs_kadiv->fields['name_real'];
+			$kadiv_esign_name = $rs_kadiv->fields['esign_name'] ?: $rs_kadiv->fields['name_real'];
+		}
+
+		return array(
+			'VKADIV_PID' => $kadiv_pid,
+			'VKADIV_NAME_REAL' => $kadiv_name_real,
+			'VKADIV_ESIGN_NAME' => $kadiv_esign_name,
+			'VESIGN_DISABLED_ATTR' => $is_kadiv_keuangan ? '' : 'style="pointer-events:none;opacity:0.5;cursor:not-allowed;" title="Khusus Kadiv Keuangan"',
+		);
+	} /*}}}*/
+
+	// Label status (Waiting/Partial/Finished/-) untuk 1 gaaid + 1 source esign_document
+	function esign_status_label($e_s, $esign_by_gaaid, $gaaid, $source) /*{{{*/
+	{
+		if (!isset($esign_by_gaaid[$gaaid][$source])) return '-';
+		$status = $esign_by_gaaid[$gaaid][$source];
+		return isset($e_s->status_req_disp[$status]) ? $e_s->status_req_disp[$status] : '-';
+	} /*}}}*/
+
+	// Tampilkan tombol "Check Status" selama dokumen masih diproses (sudah direquest, belum Finished)
+	function esign_disp_check($esign_by_gaaid, $gaaid, $source) /*{{{*/
+	{
+		return (isset($esign_by_gaaid[$gaaid][$source]) && $esign_by_gaaid[$gaaid][$source] != 2) ? '' : 'style="display:none;"';
+	} /*}}}*/
+
+	// Tampilkan tombol "Dokumen E-Sign" hanya jika dokumen untuk source ini sudah selesai (status 2)
+	function esign_disp_doc($esign_by_gaaid, $gaaid, $source) /*{{{*/
+	{
+		return (isset($esign_by_gaaid[$gaaid][$source]) && $esign_by_gaaid[$gaaid][$source] == 2) ? '' : 'style="display:none;"';
+	} /*}}}*/
+
+	// Kuitansi AR seharusnya cuma pilih salah satu: esign-saja ATAU esign+e-meterai (bukan keduanya).
+	// Fungsi ini merge status kedua kemungkinan source jadi satu baris tampilan.
+	function esign_kwitansi_merged($e_s, $esign_by_gaaid, $gaaid) /*{{{*/
+	{
+		$has_meterai = isset($esign_by_gaaid[$gaaid]['print_invoice_kwitansi_meterai']);
+		$has_esign   = isset($esign_by_gaaid[$gaaid]['print_invoice_kwitansi']);
+
+		if ($has_meterai) {
+			$source = 'print_invoice_kwitansi_meterai';
+			$mode   = 'E-Sign + e-Meterai';
+		} else if ($has_esign) {
+			$source = 'print_invoice_kwitansi';
+			$mode   = 'E-Sign';
+		} else {
+			$source = 'print_invoice_kwitansi';
+			$mode   = '-';
+		}
+
+		return array(
+			'VESIGN_KW_MODE'       => $mode,
+			'VESIGN_KW_SOURCE'     => $source,
+			'VESIGN_KW_LABEL'      => $this->esign_status_label($e_s, $esign_by_gaaid, $gaaid, $source),
+			'VESIGN_KW_CHECK_DISP' => $this->esign_disp_check($esign_by_gaaid, $gaaid, $source),
+			'VESIGN_KW_DOC_DISP'   => $this->esign_disp_doc($esign_by_gaaid, $gaaid, $source),
+		);
+	} /*}}}*/
+	// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		function sub_ajax_update_bank($base) {
 				$base->db->debug =true;
 				$glid   = $this->get_var("glid", "", "int");
@@ -18116,10 +18319,39 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		  'VCITY'     => ucfirst(strtolower($city)),
 		  'VPROV'     => $base->getLang($provinsi)
 		));
-		
+
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] START
+		$source_esign = 'print_invoice_cover_letter';
+		$sql_esign = "SELECT
+		    json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+		  , (CASE
+		      WHEN bool_and(ay.signer_status = 1) THEN 2
+		      WHEN bool_or(ay.signer_status = 1) THEN 1
+		      WHEN ax.edid IS NOT NULL THEN 0
+		      ELSE -1
+		    END) AS esign_status
+		  FROM (SELECT {$gaaid}::int AS gaaid) base
+		  LEFT JOIN esign_document ax ON ax.reff_id = base.gaaid AND ax.source = '{$source_esign}'
+		  LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+		  LEFT JOIN person az ON ay.pid = az.pid
+		  GROUP BY ax.edid";
+		$rs_esign = $base->dbQuery($sql_esign);
+		loadClass('modules.e_sign');
+		$e_s = new e_sign($base, '_dummy');
+		$tpl->assign(array(
+		  'VUSERID_ESIGN' => $this->S['userdata']->pid,
+		  'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs_esign->fields['esign_status']] ?: '-',
+		  'VDATA_ESIGN' => $rs_esign->fields['esign_status'].'||'.$rs_esign->fields['data_signer'],
+		  'VREFF_ID' => $gaaid,
+		  'VSOURCE_ESIGN' => $source_esign,
+		  'RANDOM_ID' => uniqid('',true),
+		));
+		$tpl->assign($this->get_esign_kadiv_data($base));
+		// FT-231437-TC95713-CR_2445_-_Penambahan_fitur_esign_dan_emateraidi_modul_kwitansi_AR_jaminan_BPJS_TK[AI] END
+
 		$this->tpl =& $tpl;
-	}/*}}}*/  	
-	
+	}/*}}}*/
+
 	//---------------------------------------------------------------------------
 
 	function sub_print_invoice_cover_letter_manual_ar($base) //////*{{{*/
@@ -18220,7 +18452,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         $rs->moveNext();
     }
 
-		$tot_all = 'Rp.'.$this->format_money($base,$tot_amount+($rs_ppn->fields['credit'] - $rs_pph->fields['debet']));
+	    $tot_all = 'Rp.'.$this->format_money($base, ceil($tot_amount + ($rs_ppn->fields['credit'] - $rs_pph->fields['debet'])));	
 
 	    $sql_rs="select data from configs where confname='company_name'";
 	    $rs_name=$base->dbGetOne($sql_rs);
@@ -18230,8 +18462,8 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			'VTOT_AMOUNT' => 'Rp.'.$this->format_money($base,$tot_amount),
 			'VPELANGGAN' => $pelanggan,
 			'VINV' => $invoice,
-			'VPPN' => 'Rp. '.$this->format_money($base,$rs_ppn->fields['credit']),
-			'VPPH' => 'Rp. '.$this->format_money($base,$rs_pph->fields['debet']),
+			'VPPN' => 'Rp. '.$this->format_money($base, ceil($rs_ppn->fields['credit'])),
+			'VPPH' => 'Rp. '.$this->format_money($base, ceil($rs_pph->fields['debet'])),
 			'VTOT_ALL' => $tot_all,
 
 			'VGAAID' 	=> $gaaid,
@@ -20599,6 +20831,22 @@ function sub_ar_report_list($base)/*{{{*/
 function sub_ar_company_report($base)/*{{{*/
 {
 	#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	#
+
+
+	set_time_limit(0);
+	$sql = "set statement_timeout=0";
+	$base->dbquery($sql);
+
+	//B: use_db_mirror
+	$this->_check_use_db_mirror($base);
+	if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	$base->dbQuery("set statement_timeout=0"); // no timeout
+	$base->dbQuery("set work_mem to '1GB'"); // set work memory
+	}
+	//E: use_db_mirror
 
 	$is_excel = $this->get_var('is_excel');
 	$is_print = $this->get_var('is_print');
@@ -20638,6 +20886,13 @@ function sub_ar_company_report($base)/*{{{*/
       $tipe = $rt->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 	  $tpl->assign(array('TIPE' =>  $tipe));
 	// end hendri 10-05-2018
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+          'header_print' => ($is_print == 1) ?  $header_print : '',
+	  'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
 
   $tpl->assign(array(
     'sdate' => $sdate,
@@ -20721,6 +20976,8 @@ function sub_ar_company_report($base)/*{{{*/
 			GROUP BY ins.ifirm_id, m.gaaid, ins.ifirm_name, m.duedate, m.myamount, m.invoice_num, m.mydate, m.mynote, ins.addr,
 			    ins.contact_person, ins.city_main, ins.zip_main, ins.phone_main
 			ORDER BY ifirm_id";
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' || empty($is_excel) || empty($is_print)) {
   $rs = $base->dbQuery($sql);
   if($rs->EOF)
     $tpl->assign('row', '');
@@ -20824,7 +21081,12 @@ function sub_ar_company_report($base)/*{{{*/
 		)); 
 		$tpl->parseConcatDynamic('row');
  	}
+  }
+
  }
+else {
+    $tpl->assign('row', '');
+}
               
   
   
@@ -20864,8 +21126,15 @@ function sub_ar_company_report($base)/*{{{*/
   	 'VDISKONALL'   => ($is_excel == 1) ? $disc_all : $this->format_money($base, $disc_all),
 
   ));
+
+  if($this->use_db_mirror == 't') {
+          $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+          $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+          $base->db = $db; // kembalikan variabel $base->db ke state awal
+  }
           
   $this->tpl = $tpl;
+
 }/*}}}*/
 
 function sub_ar_company_report_lama($base)/*{{{*/
@@ -21208,6 +21477,14 @@ function sub_ar_pegawai_report($base)/*{{{*/
 	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
   $dates = $this->getDateRange();
+
+	$header_print = $this->temp_kop_surat($base);
+      	$header_excel = $this->temp_kop_excel($base);
+    	$tpl->assign(array(
+    		'header_print' => ($is_excel != 1) ? $header_print : '',
+		'header_excel' => ($is_excel == 1) ? $header_excel : '',
+		'PERIODE' => 'Periode : '.date('d-m-Y',strtotime($dates['start'])).' s/d '.date('d-m-Y',strtotime($dates['end'])),
+   	));
         
   $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
         "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-01'));
@@ -21542,6 +21819,11 @@ function sub_cancel_ar_company_bill_list($base)
 		$this->no_format_money = true;
 	}
 	else $tpl = &$base->_get_tpl('cancel_ar_company_bill_list.html');	       	        
+
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_excel' => ($is_excel == 1) ? $header_excel : '',
+        ));
 		  
 	$tpl1 = & $tpl->defineDynamicBlock('grp');
 	$tpl2 = & $tpl1->defineDynamicBlock('row');
@@ -21690,8 +21972,8 @@ function sub_cancel_ar_company_bill_list($base)
 		'Description'=> $base->getLang('Keterangan'),
 		'VDESCRIPTION'=> $description,
 		'IFIRM_ID' => $ifirm_id,
-		'DATE_START' => $dates['start2'],
-		'DATE_END' => $dates['end2'],
+		'DATE_START' => date('d-m-Y',strtotime($dates['start'])),
+		'DATE_END' => date('d-m-Y',strtotime($dates['end'])),
 		'VNAMA_PERUSAHAAN' => $nm_perusahaan,
 	));
 				
@@ -21837,10 +22119,10 @@ function sub_cancel_ar_company_bill_list($base)
 					'VCOUNT'    => $row['numcount'],
 					'CHK_PAID'  => $chk_paid,	                    	
 					//'VCANCEL_DATE'  => $dp->dbtstamp2europedate($row['cancel_date']),
-					'VCANCEL_DATE'  => $row['cancel_date'],
+					'VCANCEL_DATE'  => date('d/m/Y H:i', strtotime($row['cancel_date'])),
 					'VCANCEL_BY'  => $row['cancel_by'],
-					'VPAYMENT_DATE'  => $row['mydate'],
-					'VDUE_DATE'  => $dp->dbtstamp2europedate($row['duedate']),
+					'VPAYMENT_DATE'  => date('d/m/Y H:i', strtotime($row['mydate'])),
+					'VDUE_DATE'  => date('d/m/Y', strtotime($row['duedate'])),
 					'SID'  	    => MYSID,
 					'VAMOUNT' => $row['total_bill'],
 					'GAJID' => $row['gajid'],
@@ -21902,6 +22184,13 @@ function sub_cancel_ar_receive_payment_list ($base)/*{{{*/
 		$this->no_format_money = true;
 	}
 	else $tpl = &$base->_get_tpl('cancel_ar_receive_payment_list.html');
+
+	$header_print = $this->temp_kop_surat($base);
+        $header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+                'header_print' => ($is_excel != 'yes') ? $header_print : '',
+                'header_excel' => ($is_excel == 'yes') ? $header_excel : '',
+        ));
 	
 	$tpl->defineDynamicBlock('row');
 	
@@ -22967,7 +23256,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
             (a.parent_coaid = 4341 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 4341 ))
             ORDER BY a.coacode";
             */
-    $sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid IN (5236,4427,6172,4397,5221,5137,5223,5463) ORDER BY a.coacode";        
+    $sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid IN (5236,4427,6172,4397,5221,5137,5223,5463,4348) ORDER BY a.coacode";        
     $rst = $base->dbQuery($sql);
     $cbcap = $rst->getMenu2('coaid_aptax',$coaid_aptax,true,0,true,' id="coaid_aptax" style="width:300px" ');
 
@@ -23505,7 +23794,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       }
 
       $tpl->defineDynamicBlock('row');
-      if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+     if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
       $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
       $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
       $kode_costumer = $this->get_var('kode_costumer');
@@ -23564,7 +23853,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     {
     $sql = "SELECT DISTINCT a.gaaid, a.coid, TO_CHAR(mydate, 'DD-MM-yyyy') AS mydate, TO_CHAR(duedate, 'DD-MM-yyyy') AS duedate
                     , format_inv(ref_id,mydate) AS apcode ,a.mynote , co.nama_costumer||' --'||co.kode_costumer AS coname,
-                    format_money(a.myamount+a.ppn_amount) AS original, format_money((a.myamount+a.ppn_amount)-a.total_payment) AS myamount,
+                    format_money(CEILING(a.myamount+a.ppn_amount)) AS original, format_money(CEILING((a.myamount+a.ppn_amount)-a.total_payment)) AS myamount,
                     CASE WHEN a.gcid=0 AND a.total_payment<a.myamount   THEN
                       --'<input type=\"button\" name=\"Out\" value=\"Create Payment\" class=\"btn btn-primary\" onClick=''location.replace(\"$urladd2&gaaid='||a.gaaid||'&coid='||a.coid||'&".MYSID."\") ''>' || '&nbsp;'
                         ''
@@ -24008,7 +24297,9 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                 $rs_other = $base->dbQuery($sql_other);
 
                 /* AMBIL COA DISKON DARI CONTROL PANEL BY REZON 19 OKT 2020 */
-                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105','201020202') ORDER BY coacode";
+		$config_sql_coa_diskon = $base->dbgetone("select data from configs_rs where confname = 'coa_potong_payment_manual_ar'");
+		$coa_list = "'" . str_replace(",", "','", $config_sql_coa_diskon) . "'";
+                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ($coa_list) ORDER BY coacode";
 
                 $sql_admin = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN('802010102','802010301') ORDER BY coacode";
 
@@ -24351,6 +24642,36 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
 
                 }
+		
+
+		if($total_deb == 0 && $total_denda > 0){
+			if ( $this->get_var('is_pribadi') == 't' ) { // REPLACE COA BANK JADI COA PIUTANG PASIEN PRIBADI
+                                $coaid_bank = $base->dbgetone("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT'");
+                        }else{
+                                $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
+                                $coaid_bank = $base->dbGetOne($sql);
+
+                                if(!$coaid_bank){
+                                        $coaid_bank = $bank_id;
+                                }
+                        }
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via DISKON# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+                        $sql_input[] = "INSERT INTO gl_transdetail (gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id, curr_rate)
+                        VALUES(CURRVAL('gl_trans_gltid_seq'),{$coaid_bank},0,{$total_deb},0,".$total_deb.",'{$desc} ".$cek."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",1)";
+
+                        $paytype = 3;
+                        $form_id = $base->dbGetOne("SELECT coalesce(count(a.form_id),0)+1 from cashbank_inout a where a.cbitype=2 and (to_char(a.cbidate,'YY')=to_char(CURRENT_DATE,'YY'))");
+
+                        $sql_input[0] = "INSERT INTO cashbank_inout (form_id,coid,payket,paycode,paydate,paytype,cbitype,cbistatus,cbinote,cbidate,is_valid,modify_id,create_id,bank_id,gcid,pph,pot, curr_rate, gcrid)
+                        VALUES ($form_id,{$coid},'".$description."','".$cek."','".$trans_date."',$paytype,2,4,'Pembayaran AR Costumer: {$costumer_name} ".$description."','".$trans_date."','t',".
+                        $_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",{$bank_id},1,$total_pph,$total_denda,1,89)";
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via DISKON# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+
+                        $sql_input[1] = "INSERT INTO gl_trans(gttid,description,trans_date,modify_id,create_id,cbiid, gcid, curr_rate)  VALUES(65,'{$desc}','$trans_date'
+                        ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
+		}
 
                 $sqqq     = "select a.setup_value from global_setup a
                 where a.setup_group='accounting' and a.setup_name='auto_posting'";
@@ -24370,6 +24691,10 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         die('DEBUG ZONS');
 
                 } else {
+
+			if($sql_input[1] == "SEMENTARA"){
+	                        die('<script language="javascript">alert(\''.$base->getLang('Gagal Save!!').'\');window.history.back(-1);</script>');
+        	        }
 
                         $base->db->commitTrans();
 
@@ -24611,13 +24936,17 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
         
       $sql = "SELECT *
               FROM cashbank_inout WHERE cbiid=$cbiid";
-      $rs = $base->dbquery($sql);
-      //echo $sql;
+      $rs = $base->dbquery($sql); 
 
-      $type_payment = $base->dbgetOne('SELECT gttid FROM gl_trans WHERE cbiid='.$cbiid);
-      $gltid = $base->dbgetOne('SELECT gltid FROM gl_trans WHERE cbiid='.$cbiid);
-      
-      $gltdid= $base->dbgetOne("SELECT gltdid FROM gl_transdetail WHERE gltid =$gltid ORDER BY gltdid DESC");
+      $rs_gl = $base->dbQuery("SELECT a.gttid, a.gltid, b.gltdid FROM gl_trans a 
+	      			JOIN gl_transdetail b ON a.gltid = b.gltid 
+				WHERE a.cbiid = $cbiid
+				ORDER BY b.gltdid DESC
+				LIMIT 1");
+	
+      $type_payment = $rs_gl->fields['gttid']; 
+      $gltid = $rs_gl->fields['gltid']; 
+      $gltdid= $rs_gl->fields['gltdid']; 
          
       $gltdid_fix = intval($gltdid)-1;
            
@@ -28050,7 +28379,7 @@ if($val['gcid']<>0)
 									$count_gagal += 1;
 								}
 
-								if ($rsawal->fields['sep_created'] != '') {
+								if ($data_sep['sep_created']) {
 									$berhasil = false;
 									$curr_berhasil = false;
 									$status = "No SEP sudah di Buat Pengakuan";
@@ -28460,39 +28789,17 @@ if($val['gcid']<>0)
 		$sql = "SELECT count(*) FROM ap_medical_service WHERE bpid=$bpid AND noreg=$noreg ";
 		$res = $base->dbgetone($sql);*/
 		$gaaid = $this->get_var('gaaid');
-		$sql = "SELECT bpid from gl_ar_ap_jo where gaaid = '".$gaaid."'";
+		$sql = "SELECT b.noreg FROM gl_ar_ap_jo a
+			LEFT JOIN ap_medical_service b ON b.bpid = a.bpid
+			WHERE a.gaaid = '$gaaid' AND b.bpid IS NOT NULL";
 		$rs = $base->dbQuery($sql);
 
-		//echo $rs->fields['bpid'].'<BR>';
-		
-			//echo $jumlah;
-		
-		if($rs->EOF)
-		{
-			$total = 0;
+		if($rs->EOF){
+			die(json_encode(array('founded' => 0, 'noreg' => '')));
+		} else {
+			$noreg = $rs->fields['noreg'];
+			die(json_encode(array('founded' => 1, 'noreg' => $noreg)));
 		}
-		else
-		{
-			while(!$rs->EOF)
-			{
-				
-				$sql2 = "SELECT count(*) from ap_medical_service where bpid = '".$rs->fields['bpid']."'";
-				$jumlah = $base->dbGetOne($sql2);
-				$total += $jumlah;
-				$rs->movenext();
-			}
-		}
-
-		//$result = $total;
-		if($total > 0)
-		{
-			die('1');
-		}
-		else
-		{
-			die('0');
-		}
-		
 	}
 
 	function sub_patient_edit_nik_keterangan ($base) /*{{{*/
@@ -28865,9 +29172,23 @@ if($val['gcid']<>0)
     $corporate = $this->get_var('corporate');
     $invoice_no = $this->get_var('invoice_no');
     $invoice_amount = $this->get_var('invoice_amount');
-    $notes =  $base->dbGetOne("SELECT notes FROM gl_ap_ar WHERE gaaid=".$chg_gaaid);
-    $nama1 =  $base->dbGetOne("SELECT nama_ar FROM gl_ap_ar WHERE gaaid=".$chg_gaaid);
-    $tgl1 =  $base->dbGetOne("SELECT to_char(tgl_ar, 'DD-MM-YYYY') FROM gl_ap_ar WHERE gaaid=".$chg_gaaid);
+    // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+    $rs_ar = $base->dbQuery("SELECT a.notes, a.nama_ar,
+                                to_char(a.tgl_ar, 'DD-MM-YYYY') AS tgl_terima,
+                                -- acuan tgl billing = tutup billing pasien paling akhir dalam invoice ini,
+                                -- AR manual/migrasi tidak punya bill_patient jadi jatuh ke tanggal invoice
+                                to_char(COALESCE(MAX(DATE(bp.bill_date)), DATE(a.mydate)), 'YYYY-MM-DD') AS tgl_billing
+                            FROM gl_ap_ar a
+                            LEFT JOIN gl_ar_ap_jo go ON (go.gaaid = a.gaaid)
+                            LEFT JOIN bill_patient bp ON (bp.bpid = go.bpid)
+                            WHERE a.gaaid=".$chg_gaaid."
+                            GROUP BY a.notes, a.nama_ar, a.tgl_ar, a.mydate");
+    $notes = $rs_ar->fields['notes'];
+    $nama1 = $rs_ar->fields['nama_ar'];
+    $tgl1  = $rs_ar->fields['tgl_terima'];
+
+    $batas = $this->act_rentang_tgl_tanda_terima();
+    // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
     
     # SHOW data invoice notes
     $tpl->assign(array(
@@ -28879,6 +29200,11 @@ if($val['gcid']<>0)
 	    'VNOTES'          => $notes,
 	    'VNAMA'           => $nama1,
 	    'VTGL1'           => $tgl1,
+	    // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+	    'VTGL_BILLING'    => ($rs_ar->fields['tgl_billing'] != '') ? date('d-m-Y', strtotime($rs_ar->fields['tgl_billing'])) : '',
+	    'VBATAS_MIN'      => date('d-m-Y', strtotime($batas['min'])),
+	    'VBATAS_MAX'      => date('d-m-Y', strtotime($batas['max'])),
+	    // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
     ));
 
     $this->tpl = $tpl;
@@ -28888,27 +29214,521 @@ if($val['gcid']<>0)
     {
       #$base->db->debug = true;
 
-      $chg_gaaid = $this->get_var('chg_gaaid');
-      $txt_notes = $this->get_var('txt_notes');
-      $tgl1 = $this->get_var('tgl1');
-      $vnamap = $this->get_var('vnamap');
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+      $chg_gaaid = $this->get_var('chg_gaaid', 0, 'int');
+      $txt_notes = $this->get_var('txt_notes', '', 'txt');
+      $tgl1 = $this->get_var('tgl1', '', 'txt');
+      $vnamap = $this->get_var('vnamap', '', 'txt');
 
-      $sql = "SELECT EXTRACT (DAY FROM (CAST(duedate AS TIMESTAMP)) - (CAST(DATE(COALESCE(tgl_ar, mydate)) AS TIMESTAMP)))
-        FROM gl_ap_ar
-        WHERE gaaid = ".$chg_gaaid;
-      $hari_dd = $base->dbGetone($sql);
+      // gaaid kosong bikin "WHERE a.gaaid = " jadi SQL error
+      if (intval($chg_gaaid) <= 0) die('E:'.$base->getLang('Invoice tidak dikenali'));
+
+      $tgl_db = $this->act_parse_tgl_tanda_terima($tgl1);
+      // tgl terima wajib ada: UPDATE di bawah memakai DATE('$tgl_db'),
+      // string kosong bikin query error dan dbquery() langsung htmldie()
+      if ($tgl_db == '')
+      {
+        die('E:'.$base->getLang($tgl1 == '' ? 'Tgl. Terima wajib diisi' : 'Format Tgl. Terima tidak valid'));
+      }
+
+      $sql = "SELECT EXTRACT (DAY FROM (CAST(a.duedate AS TIMESTAMP)) - (CAST(DATE(COALESCE(a.tgl_ar, a.mydate)) AS TIMESTAMP))) AS hari_dd,
+                to_char(COALESCE(MAX(DATE(bp.bill_date)), DATE(a.mydate)), 'YYYY-MM-DD') AS tgl_billing
+        FROM gl_ap_ar a
+        LEFT JOIN gl_ar_ap_jo go ON (go.gaaid = a.gaaid)
+        LEFT JOIN bill_patient bp ON (bp.bpid = go.bpid)
+        WHERE a.gaaid = ".$chg_gaaid."
+        GROUP BY a.duedate, a.tgl_ar, a.mydate";
+      $rs_ar = $base->dbQuery($sql);
+
+      // tanpa cek ini, gaaid yang tidak ada tetap lolos sampai UPDATE,
+      // kena 0 baris, lalu dilaporkan sukses padahal tidak ada yang tersimpan
+      if ($rs_ar->EOF) die('E:'.$base->getLang('Data invoice tidak ditemukan'));
+
+      $hari_dd = intval($rs_ar->fields['hari_dd']);
+
+      $alasan = $this->act_cek_tgl_tanda_terima($base, $tgl_db, $rs_ar->fields['tgl_billing']);
+      if ($alasan != '') die('E:'.$alasan);
 
       $sql = "UPDATE gl_ap_ar
           SET notes = '$txt_notes',
-            tgl_ar = DATE('$tgl1'),
+            tgl_ar = DATE('$tgl_db'),
             nama_ar = '$vnamap',
-            duedate = (DATE('$tgl1') + INTERVAL '$hari_dd DAY')
+            duedate = (DATE('$tgl_db') + INTERVAL '$hari_dd DAY')
           WHERE gaaid = ".$chg_gaaid;
       $ok = $base->dbQuery($sql);
 
       if ($ok) die('1');
       else die('0');
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 		} /*}}}*/
+
+	// FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+	/** Batas mundur/maju (hari) tgl terima dihitung dari tanggal input hari ini. */
+	const BATAS_HARI_TANDA_TERIMA = 5;
+
+	/**
+	 * Form upload tanda terima massal (tgl terima + nomor resi + nama penerima).
+	 * Sekaligus menangani download template .xls berisi daftar invoice sesuai periode.
+	 * Penjamin tidak difilter di halaman ini karena satu file boleh memuat banyak penjamin.
+	 */
+	public function sub_upload_tanda_terima(&$base) /*{{{*/
+	{
+		$tgl1     = $this->get_var('tgl1', date('d-m-Y', strtotime(date('Y-m-01'))), 'txt');
+		$tgl2     = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+		$download = $this->get_var('download', '', 'txt');
+
+		if ($download == 't')
+		{
+			$this->act_download_template_tanda_terima($base, $tgl1, $tgl2);
+		}
+
+		$tpl =& $base->_get_tpl('upload_tanda_terima.html');
+		$tpl->defineDynamicBlock('row');
+		$tpl->assign('row', '');
+
+		$this->act_assign_form_tanda_terima($base, $tpl, $tgl1, $tgl2);
+
+		$tpl->assign(array(
+			'DISP_HASIL' => 'none',
+			'VRINGKASAN' => '',
+		));
+
+		$this->tpl =& $tpl;
+	} /*}}}*/
+
+	/**
+	 * Assign komponen form (periode + rentang tgl terima yang diizinkan) ke template upload.
+	 */
+	public function act_assign_form_tanda_terima(&$base, &$tpl, $tgl1, $tgl2) /*{{{*/
+	{
+		$batas = $this->act_rentang_tgl_tanda_terima();
+
+		$tpl->assign(array(
+			'TITLE'      => $base->getLang('UPLOAD TANDA TERIMA INVOICE'),
+			'VTGL1'      => $tgl1,
+			'VTGL2'      => $tgl2,
+			'VBATAS_MIN' => date('d-m-Y', strtotime($batas['min'])),
+			'VBATAS_MAX' => date('d-m-Y', strtotime($batas['max'])),
+			'SID'        => MYSID,
+		));
+	} /*}}}*/
+
+	/**
+	 * Rentang tgl terima yang boleh diinput: H-5 s/d H+5 dari tanggal input hari ini.
+	 */
+	public function act_rentang_tgl_tanda_terima() /*{{{*/
+	{
+		$batas_hari = self::BATAS_HARI_TANDA_TERIMA;
+
+		return array(
+			'min' => date('Y-m-d', strtotime('-'.$batas_hari.' days')),
+			'max' => date('Y-m-d', strtotime('+'.$batas_hari.' days')),
+		);
+	} /*}}}*/
+
+	/**
+	 * Generate file .xls berisi daftar invoice penjamin sesuai periode,
+	 * untuk diisi tgl terima / nomor resi / nama penerima lalu diupload kembali.
+	 */
+	public function act_download_template_tanda_terima(&$base, $tgl1, $tgl2) /*{{{*/
+	{
+		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+
+		$tgla = date('Y-m-d', strtotime($tgl1));
+		$tglb = date('Y-m-d', strtotime($tgl2));
+
+		$sql = "SELECT a.invoice_num, COALESCE(f.ifirm_name, '-') AS ifirm_name,
+					TO_CHAR(a.tgl_ar, 'DD-MM-YYYY') AS tgl_terima, a.notes, a.nama_ar
+				FROM gl_ap_ar a
+				LEFT JOIN insurance_firm f ON (f.ifirm_id = a.coid)
+				WHERE a.mytype IN (101,105)
+					AND COALESCE(a.invoice_num, '') <> ''
+					AND DATE(a.mydate) BETWEEN DATE('$tgla') AND DATE('$tglb')
+				ORDER BY COALESCE(f.ifirm_name, '-'), a.invoice_num";
+		$rs = $base->dbQuery($sql);
+
+		ob_end_clean();
+
+		$objPHPExcel = new PHPExcel();
+		$sheet = $objPHPExcel->setActiveSheetIndex(0);
+		$sheet->setCellValue('A1', 'No Invoice')
+			->setCellValue('B1', 'Penjamin')
+			->setCellValue('C1', 'Tgl Terima')
+			->setCellValue('D1', 'No Resi')
+			->setCellValue('E1', 'Nama Penerima');
+
+		$row = 2;
+		while (!$rs->EOF)
+		{
+			$sheet->setCellValueExplicit('A'.$row, $rs->fields['invoice_num'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValue('B'.$row, $rs->fields['ifirm_name']);
+			$sheet->setCellValueExplicit('C'.$row, $rs->fields['tgl_terima'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValueExplicit('D'.$row, $rs->fields['notes'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValue('E'.$row, $rs->fields['nama_ar']);
+
+			$row++;
+			$rs->moveNext();
+		}
+
+		foreach (array('A', 'B', 'C', 'D', 'E') as $kolom)
+		{
+			$sheet->getColumnDimension($kolom)->setAutoSize(true);
+		}
+		$sheet->setTitle('Tanda Terima');
+
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename="template_tanda_terima.xls"');
+		header('Cache-Control: max-age=0');
+
+		$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+		$objWriter->save('php://output');
+		exit;
+	} /*}}}*/
+
+	/**
+	 * Ubah teks tanggal dari file upload menjadi format Y-m-d.
+	 * Menerima dd-mm-yyyy, dd/mm/yyyy, dan yyyy-mm-dd. Return '' bila tidak valid.
+	 */
+	public function act_parse_tgl_tanda_terima($tgl) /*{{{*/
+	{
+		$tgl = trim($tgl);
+		if ($tgl == '') return '';
+
+		if (preg_match('/^([0-9]{1,2})[-\/]([0-9]{1,2})[-\/]([0-9]{4})$/', $tgl, $bagian))
+		{
+			$hari  = $bagian[1];
+			$bulan = $bagian[2];
+			$tahun = $bagian[3];
+		}
+		elseif (preg_match('/^([0-9]{4})[-\/]([0-9]{1,2})[-\/]([0-9]{1,2})$/', $tgl, $bagian))
+		{
+			$hari  = $bagian[3];
+			$bulan = $bagian[2];
+			$tahun = $bagian[1];
+		}
+		else
+		{
+			return '';
+		}
+
+		if (!checkdate(intval($bulan), intval($hari), intval($tahun))) return '';
+
+		return sprintf('%04d-%02d-%02d', $tahun, $bulan, $hari);
+	} /*}}}*/
+
+	/**
+	 * Cek tgl terima terhadap dua aturan: rentang H-5/H+5 dari hari ini,
+	 * dan tidak boleh lebih awal dari tanggal billing invoice-nya.
+	 * Return '' bila lolos, atau teks alasan bila ditolak.
+	 */
+	public function act_cek_tgl_tanda_terima(&$base, $tgl_db, $tgl_billing) /*{{{*/
+	{
+		$batas = $this->act_rentang_tgl_tanda_terima();
+
+		if ($tgl_db < $batas['min'] || $tgl_db > $batas['max'])
+		{
+			return $base->getLang('Tgl. Terima harus antara').' '.date('d-m-Y', strtotime($batas['min']))
+				.' s/d '.date('d-m-Y', strtotime($batas['max']));
+		}
+
+		if ($tgl_billing != '' && $tgl_db < $tgl_billing)
+		{
+			return $base->getLang('Tgl. Terima tidak boleh sebelum tanggal tutup billing').' ('.date('d-m-Y', strtotime($tgl_billing)).')';
+		}
+
+		return '';
+	} /*}}}*/
+
+	/**
+	 * Proses file upload tanda terima: cocokkan per No. Invoice + Penjamin lalu simpan
+	 * tgl terima, nomor resi, dan nama penerima ke gl_ap_ar.
+	 */
+	public function sub_save_upload_tanda_terima(&$base) /*{{{*/
+	{
+		set_time_limit(0);
+
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y', strtotime(date('Y-m-01'))), 'txt');
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+
+		$tpl =& $base->_get_tpl('upload_tanda_terima.html');
+		$tpl->defineDynamicBlock('row');
+		$this->act_assign_form_tanda_terima($base, $tpl, $tgl1, $tgl2);
+		$tpl->assign('DISP_HASIL', '');
+
+		if (!isset($_FILES['file']) || $_FILES['file']['error'] != UPLOAD_ERR_OK)
+		{
+			$tpl->assign('row', '<tr><td colspan="7" align="center">'.$base->getLang('File tidak berhasil diupload').'</td></tr>');
+			$tpl->assign('VRINGKASAN', '');
+			$this->tpl =& $tpl;
+			return;
+		}
+
+		loadClass('Spreadsheet_Excel_Reader');
+		$xls = new Spreadsheet_Excel_Reader;
+		$xls->setOutputEncoding('UTF-8');
+		$xls->read($_FILES['file']['tmp_name']);
+		$data = $xls->sheets[0]['cells'];
+		// cellsInfo menyimpan tipe + nilai mentah tiap sel, dipakai untuk sel bertipe date
+		$info = isset($xls->sheets[0]['cellsInfo']) ? $xls->sheets[0]['cellsInfo'] : array();
+
+		# B: baca isi file jadi daftar baris yang akan diproses
+		$daftar  = array();
+		$inv_key = array();
+		foreach ($data as $nobaris => $baris)
+		{
+			if ($nobaris <= 1) continue; # baris 1 = judul kolom
+
+			$invoice_num   = $this->act_bersihkan_sel_tanda_terima($baris, 1);
+			$penjamin      = $this->act_bersihkan_sel_tanda_terima($baris, 2);
+			$tgl_terima    = $this->act_tgl_sel_tanda_terima($baris, isset($info[$nobaris]) ? $info[$nobaris] : array(), 3);
+			$no_resi       = $this->act_bersihkan_sel_tanda_terima($baris, 4);
+			$nama_penerima = $this->act_bersihkan_sel_tanda_terima($baris, 5);
+
+			if ($invoice_num == '' && $penjamin == '' && $tgl_terima == '' && $no_resi == '' && $nama_penerima == '') continue;
+
+			$status = '';
+			if ($invoice_num == '')
+			{
+				$status = $base->getLang('Gagal').' - '.$base->getLang('No. Invoice wajib diisi');
+			}
+			elseif ($penjamin == '')
+			{
+				$status = $base->getLang('Gagal').' - '.$base->getLang('Penjamin wajib diisi');
+			}
+
+			$daftar[] = array(
+				'invoice_num'   => $invoice_num,
+				'penjamin'      => $penjamin,
+				'tgl_terima'    => $tgl_terima,
+				'tgl_db'        => $this->act_parse_tgl_tanda_terima($tgl_terima),
+				'no_resi'       => $no_resi,
+				'nama_penerima' => $nama_penerima,
+				'status'        => $status,
+			);
+
+			if ($invoice_num != '') $inv_key[strtoupper($invoice_num)] = true;
+		}
+		# E: baca isi file jadi daftar baris yang akan diproses
+
+		# B: ambil sekaligus data invoice yang dipakai (hindari query di dalam loop)
+		$peta_invoice = array();
+		if (count($inv_key) > 0)
+		{
+			$in_invoice = '';
+			foreach ($inv_key as $key => $dipakai)
+			{
+				$in_invoice .= ($in_invoice == '' ? '' : ',')."'".$this->safe_sql($key, 'txt')."'";
+			}
+
+			$sql = "SELECT a.gaaid,
+						UPPER(a.invoice_num)                      AS inv_key,
+						UPPER(TRIM(COALESCE(f.ifirm_name, '')))   AS firm_key,
+						COALESCE(f.ifirm_name, '-')               AS ifirm_name,
+						-- acuan tgl billing = tutup billing pasien paling akhir dalam invoice ini,
+						-- AR manual/migrasi tidak punya bill_patient jadi jatuh ke tanggal invoice
+						TO_CHAR(COALESCE(MAX(DATE(bp.bill_date)), DATE(a.mydate)), 'YYYY-MM-DD') AS tgl_billing,
+						TO_CHAR(a.tgl_ar, 'DD-MM-YYYY')           AS tgl_terima_lama,
+						EXTRACT(DAY FROM (CAST(a.duedate AS TIMESTAMP) - CAST(DATE(COALESCE(a.tgl_ar, a.mydate)) AS TIMESTAMP))) AS hari_dd
+					FROM gl_ap_ar a
+					LEFT JOIN insurance_firm f ON (f.ifirm_id = a.coid)
+					LEFT JOIN gl_ar_ap_jo go ON (go.gaaid = a.gaaid)
+					LEFT JOIN bill_patient bp ON (bp.bpid = go.bpid)
+					WHERE a.mytype IN (101,105) AND UPPER(a.invoice_num) IN ($in_invoice)
+					GROUP BY a.gaaid, a.invoice_num, f.ifirm_name, a.mydate, a.duedate, a.tgl_ar";
+			$rs = $base->dbQuery($sql);
+
+			while (!$rs->EOF)
+			{
+				$peta_invoice[$rs->fields['inv_key']] = array(
+					'gaaid'           => $rs->fields['gaaid'],
+					'firm_key'        => $rs->fields['firm_key'],
+					'ifirm_name'      => $rs->fields['ifirm_name'],
+					'tgl_billing'     => $rs->fields['tgl_billing'],
+					'tgl_terima_lama' => $rs->fields['tgl_terima_lama'],
+					'hari_dd'         => intval($rs->fields['hari_dd']),
+				);
+				$rs->moveNext();
+			}
+		}
+		# E: ambil sekaligus data invoice yang dipakai
+
+		$jml_ok    = 0;
+		$jml_gagal = 0;
+		$pesan_db  = '';
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+
+		foreach ($daftar as $urutan => $item)
+		{
+			if ($item['status'] != '')
+			{
+				$jml_gagal++;
+				continue;
+			}
+
+			$key = strtoupper($item['invoice_num']);
+			if (!isset($peta_invoice[$key]))
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '.$base->getLang('No. Invoice tidak ditemukan');
+				$jml_gagal++;
+				continue;
+			}
+
+			$invoice = $peta_invoice[$key];
+
+			# penjamin di file harus sama dengan penjamin milik invoice tersebut
+			if (strtoupper(trim($item['penjamin'])) != $invoice['firm_key'])
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '
+					.$base->getLang('Penjamin tidak sesuai dengan No. Invoice').' ('.$base->getLang('seharusnya').' : '.$invoice['ifirm_name'].')';
+				$jml_gagal++;
+				continue;
+			}
+
+			# tanda terima yang sudah pernah diisi tidak ditimpa lewat upload,
+			# perubahannya lewat form per invoice supaya terkontrol
+			if ($invoice['tgl_terima_lama'] != '')
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Dilewati').' - '
+					.$base->getLang('tanda terima sudah diisi').' ('.$invoice['tgl_terima_lama'].')';
+				$jml_gagal++;
+				continue;
+			}
+
+			if ($item['tgl_terima'] == '' && $item['no_resi'] == '' && $item['nama_penerima'] == '')
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Dilewati').' - '.$base->getLang('tidak ada data tanda terima');
+				$jml_gagal++;
+				continue;
+			}
+
+			if ($item['tgl_terima'] != '' && $item['tgl_db'] == '')
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '.$base->getLang('format Tgl. Terima tidak valid (dd-mm-yyyy)');
+				$jml_gagal++;
+				continue;
+			}
+
+			if ($item['tgl_db'] != '')
+			{
+				$alasan = $this->act_cek_tgl_tanda_terima($base, $item['tgl_db'], $invoice['tgl_billing']);
+				if ($alasan != '')
+				{
+					$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '.$alasan;
+					$jml_gagal++;
+					continue;
+				}
+			}
+
+			$record = array();
+			if ($item['tgl_db'] != '')
+			{
+				# jarak hari antara tgl terima dan jatuh tempo dipertahankan,
+				# sama seperti perubahan tanda terima per invoice
+				$record['tgl_ar']  = $item['tgl_db'];
+				$record['duedate'] = date('Y-m-d', strtotime($item['tgl_db']) + ($invoice['hari_dd'] * 86400));
+			}
+			if ($item['no_resi'] != '')       $record['notes']   = $item['no_resi'];
+			if ($item['nama_penerima'] != '') $record['nama_ar'] = $item['nama_penerima'];
+
+			$record['modify_time'] = date('Y-m-d H:i:s');
+			$record['modify_id']   = $_SESSION['userdata']->pid;
+
+			$rsrow = $base->dbQuery("SELECT * FROM gl_ap_ar WHERE gaaid = ".$invoice['gaaid']);
+			$sqlu  = $base->db->GetUpdateSQL($rsrow, $record);
+			$ok    = ($sqlu == '') ? true : $base->dbQuery($sqlu);
+
+			if (!$ok)
+			{
+				$pesan_db = $base->db->errormsg();
+				break;
+			}
+
+			$daftar[$urutan]['status'] = $base->getLang('Berhasil disimpan');
+			$jml_ok++;
+		}
+
+		if ($pesan_db != '')
+		{
+			$base->db->rollBackTrans();
+		}
+		else
+		{
+			$base->db->commitTrans();
+		}
+		$base->kcfg['soft_error'] = false;
+
+		if ($pesan_db != '')
+		{
+			$jml_ok    = 0;
+			$jml_gagal = count($daftar);
+			foreach ($daftar as $urutan => $item)
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Gagal').' - '.$base->getLang('proses dibatalkan').' : '.$pesan_db;
+			}
+		}
+
+		if (count($daftar) == 0)
+		{
+			$tpl->assign('row', '<tr><td colspan="7" align="center">'.$base->getLang('Tidak ada data yang bisa diproses dari file ini').'</td></tr>');
+		}
+		else
+		{
+			$no = 1;
+			foreach ($daftar as $item)
+			{
+				$tpl->assignDynamic('row', array(
+					'VNO'            => $no++,
+					'VINVOICE_NUM'   => htmlspecialchars($item['invoice_num']),
+					'VPENJAMIN'      => htmlspecialchars($item['penjamin']),
+					'VTGL_TERIMA'    => htmlspecialchars($item['tgl_terima']),
+					'VNO_RESI'       => htmlspecialchars($item['no_resi']),
+					'VNAMA_PENERIMA' => htmlspecialchars($item['nama_penerima']),
+					'VSTATUS'        => htmlspecialchars($item['status']),
+				));
+				$tpl->parseConcatDynamic('row');
+			}
+		}
+
+		$tpl->assign('VRINGKASAN', $base->getLang('Total baris').' : '.count($daftar).' | '
+			.$base->getLang('Berhasil').' : '.$jml_ok.' | '
+			.$base->getLang('Gagal/Dilewati').' : '.$jml_gagal);
+
+		$this->tpl =& $tpl;
+	} /*}}}*/
+
+	/**
+	 * Ambil satu sel dari baris hasil baca .xls, buang karakter kontrol lalu trim.
+	 */
+	public function act_bersihkan_sel_tanda_terima($baris, $kolom) /*{{{*/
+	{
+		if (!isset($baris[$kolom])) return '';
+
+		return trim(preg_replace('/[\x00-\x1F\x7F]/', '', $baris[$kolom]));
+	} /*}}}*/
+
+	/**
+	 * Ambil tgl terima dari sel Excel sebagai teks dd-mm-yyyy.
+	 *
+	 * Sel yang diketik sebagai tanggal (bukan teks) tidak boleh dibaca dari string hasil
+	 * Spreadsheet_Excel_Reader: createDate() di library itu menghitung
+	 * round(($utcDays + 1) * 86400), padahal offset 25569 sudah pas untuk epoch 30-12-1899,
+	 * jadi hasilnya selalu maju satu hari. Library itu dipakai 25 modul lain, jadi
+	 * koreksinya dilakukan di sini saja: nilai mentah dikurangi satu hari lalu
+	 * diformat pakai gmdate() supaya tidak ikut tergeser timezone server.
+	 */
+	public function act_tgl_sel_tanda_terima($baris, $info_baris, $kolom) /*{{{*/
+	{
+		if (isset($info_baris[$kolom]['type']) && $info_baris[$kolom]['type'] == 'date'
+			&& isset($info_baris[$kolom]['raw']) && $info_baris[$kolom]['raw'] > 86400)
+		{
+			return gmdate('d-m-Y', $info_baris[$kolom]['raw'] - 86400);
+		}
+
+		return $this->act_bersihkan_sel_tanda_terima($baris, $kolom);
+	} /*}}}*/
+	// FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 		
 	// start hendri 30-04-2019 #pembayaran piutang bpjs
 	function sub_ar_company_bill_list_bpjs($base) {
@@ -29051,6 +29871,10 @@ if($val['gcid']<>0)
 		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105', '802010102') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
+		// PF-247034-Payment_AR_BPJS[AI] START
+		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(create_time),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
+		// PF-247034-Payment_AR_BPJS[AI] END
+
 		$tpl->assign(array(
 			'sid'		=> MYSID,
 			'CMBCOADISC'	=> $cm_discount,
@@ -29058,6 +29882,9 @@ if($val['gcid']<>0)
 			'CBA' 		=> $rsb->getMenu2('coaid', '', false,false, 0, 'class=textbox id="coaid"'),
 			'TOT'		=> $this->format_money($base,$total),
 			'GAAID'		=> $gaaid,
+			// PF-247034-Payment_AR_BPJS[AI] START
+			'TGLUPLOAD'	=> $tgl_upload_ar,
+			// PF-247034-Payment_AR_BPJS[AI] END
 		));
 
 		$this->tpl =& $tpl;
@@ -29122,12 +29949,30 @@ if($val['gcid']<>0)
 		$cbid = explode("-",$cbidate);
 		$format_cbidate = $cbid[2]."-".$cbid[1]."-".$cbid[0];
 		$ifirm_bpjs = $base->dbGetOne("select data from configs_rs where confname='ifirm_bpjs'");
-		
+
 		$coaid_ar_company = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='C_RECEIVABLE_ACCT_COMPANY'");
 		$ifirm_name = $base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
 
 		$gaaid= $this->get_var('gaaid');
-	
+
+		// PF-247034-Payment_AR_BPJS[AI] START
+		// Tanggal payment (cbidate) tidak boleh kurang dari tanggal upload AR (upload_ar.create_time)
+		if (!preg_match('/^\d{2}-\d{2}-\d{4}$/', $cbidate)) {
+			die("<script language='javascript'>
+					alert('Format tanggal payment tidak valid!');
+					history.back();
+				</script>");
+		}
+		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(create_time),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
+		$tgl_upload_ymd = ($tgl_upload_ar != '') ? implode('-', array_reverse(explode('-', $tgl_upload_ar))) : '';
+		if ($tgl_upload_ymd != '' && $format_cbidate < $tgl_upload_ymd) {
+			die("<script language='javascript'>
+					alert('Tanggal payment tidak boleh kurang dari tanggal upload AR (".$tgl_upload_ar.")!');
+					history.back();
+				</script>");
+		}
+		// PF-247034-Payment_AR_BPJS[AI] END
+
 		//TRANS
 		$base->db->beginTrans();	
 			
@@ -29182,10 +30027,11 @@ if($val['gcid']<>0)
 		}
 	
 	
-		$sqli[] = "INSERT INTO gl_trans (gttid,trans_date,description,create_id,modify_id,reff_id) 
-		VALUES (21,'".$format_cbidate."','AR Receipt From Guarantor {$keterangan_ar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},{$ifirm_id})";
+		$gltidna = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
+		$sqli[] = "INSERT INTO gl_trans (gltid,gttid,trans_date,description,create_id,modify_id,reff_id) 
+		VALUES (".$gltidna.",21,'".$format_cbidate."','AR Receipt From Guarantor {$keterangan_ar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},{$ifirm_id})";
 
-			$sqli[] = "UPDATE upload_ar SET status_payment='t',gltid= CURRVAL('gl_trans_gltid_seq') WHERE gaaid=$gaaid";
+			$sqli[] = "UPDATE upload_ar SET status_payment='t',gltid= $gltidna WHERE gaaid=$gaaid";
 
 		//if (is_array($paid))
 		//foreach ($paid AS $k=>$v)
@@ -29221,7 +30067,7 @@ if($val['gcid']<>0)
 			$sqli[] = "INSERT INTO gl_transdetail 
 									(gltid,reff_id,coaid,debet,credit,detailnote,modify_id,create_id, regpid, other_id, gttid_type) 
 													VALUES 
-									(CURRVAL('gl_trans_gltid_seq'),$gajid,$coaid_ar_company,0,{$dp_reversed},'AR Guarantor Payment BPJS {$kodebill} {$format_inv[$k]}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},".$myregpid.",".$myifirm_id.",1)";
+									($gltidna,$gajid,$coaid_ar_company,0,{$dp_reversed},'AR Guarantor Payment BPJS {$kodebill} {$format_inv[$k]}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},".$myregpid.",".$myifirm_id.",1)";
 //			$tot 	+= $rs_other->fields['invoice_value'];
 			$tot 	+= $dp_reversed;
 			$sqli[] = "UPDATE gl_ar_ap_jo SET dp_reversed={$dp_reversed} WHERE gajid=$gajid";
@@ -29242,17 +30088,17 @@ if($val['gcid']<>0)
 			$disc_coaid = $coaid_disc;
 			
 			$sqli[] = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,modify_id,create_id,gttid_type) 
-							VALUES (CURRVAL('gl_trans_gltid_seq'),$disc_coaid,".$discount_rp.",0,'AR Guarantor Payment # Discount #".$comp_name."',{$this->S['userdata']->pid},{$this->S['userdata']->pid},2)";
+							VALUES ($gltidna,$disc_coaid,".$discount_rp.",0,'AR Guarantor Payment # Discount #".$comp_name."',{$this->S['userdata']->pid},{$this->S['userdata']->pid},2)";
 		}
 	
 		$sqli[] = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,modify_id,create_id,gttid_type) 
-					VALUES (CURRVAL('gl_trans_gltid_seq'),$coaid,{$tot},0,'AR Guarantor Payment { {$ketar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},3)";
+					VALUES ($gltidna,$coaid,{$tot},0,'AR Guarantor Payment { {$ketar}',{$this->S['userdata']->pid},{$this->S['userdata']->pid},3)";
 	
 		//posting
 		$cek = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_group='accounting' AND setup_name='auto_posting'");
 		if ($cek == 't')
 		{
-			$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=CURRVAL('gl_trans_gltid_seq')";
+			$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gltid=$gltidna";
 		}
 	
 		#print_r($sqli);die();
@@ -29359,6 +30205,7 @@ if($val['gcid']<>0)
 
 	function sub_cancel_ar_receive_payment_bpjs($base)/*{{{*/
 	{
+		#$base->db->debug = 1;
 		$gaaid = $this->get_var('gaaid');
 
 		$total_deb = $sqlu = $posted_gltid = array();
@@ -29430,7 +30277,7 @@ if($val['gcid']<>0)
 			}      
 		}
 			
-		$ret = $base->array_trans_execute($sqlu,false);
+		$ret = $base->array_trans_execute($sqlu,$base->db->debug);
 		if ($ret != '')
 		{
 			die($ret);
@@ -29446,9 +30293,10 @@ if($val['gcid']<>0)
 
 	function sub_report_outstanding_cc($base){ /*}}}*/
 
-//    if($this->S['userdata']->pid=='1' AND  $this->get_var('xls')!=1)$base->db->debug = true;
+    if($this->S['userdata']->pid=='1' AND  $this->get_var('xls')!=1)$base->db->debug = true;
 	    $is_excel       = $this->get_var('xls');
-	    $ifirm_id = $this->get_var('ifirm_id');
+      	    $ifirm_id = $this->get_var('ifirm_id');
+	    $act = $this->get_var('show');
 	    $d = new dateparse;
 	    if ($is_excel == 1)
 	    {
@@ -29481,98 +30329,98 @@ if($val['gcid']<>0)
 	    }
 
 	    if($ifirm_id !='')
-	    	$add_filter = " AND bb.assurance_id =".$ifirm_id;
-	      $sql = "SELECT aa.no_reg, aa.pid,aa.nama_pasien,aa.nama_kasir
-	                , aa.cc_number
-	                    , aa.batch_num
-	                    , aa.auth_num
-	                ,aa.ket --, aa.bpayid
-	                    , aa.pay_date, aa.bank_cc
-	                    ,sum(aa.sisa) as sisa, format_rm(aa.pid) as no_rm
-	            FROM (
-	                SELECT aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,
-	                    CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END as nama_pasien
-	                    
-	                        --, bb.cc_number, bb.batch_num, bb.auth_num
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                              (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                                    THEN '' ELSE bb.cc_number END) as cc_number
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                              THEN '' ELSE bb.batch_num END) as batch_num
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                                    THEN '' ELSE bb.auth_num END) as auth_num
-	                        ,CASE WHEN cc.bpid NOTNULL THEN 'Payment Pasien CC'
-	                          WHEN dd.bpdid NOTNULL THEN 'Pasien Deposit'
-	                            WHEN ee.bppid NOTNULL THEN 'Pasien Payback'
-	                            ELSE '' END as ket
-	                            
-	                        , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                                    THEN NULL ELSE bb.pay_date END) as pay_date
-	        				, (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND 
-	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
-	                              THEN '' ELSE hh.ifirm_name  END) as bank_cc
-	            
-	                      ,SUM(aa.amount_gl) AS sisa , ii.name_real as nama_kasir
-	                      
-	              FROM (
-	                SELECT CASE WHEN a.gttid = 18 THEN g.bpayid 
-	                          WHEN a.gttid = 8 THEN h.bpayid 
-	                            ELSE d.bpayid END as bpayid,
-															CASE WHEN a.gttid = 18 THEN g.create_id
-	                          WHEN a.gttid = 8 THEN h.create_id
-	                            ELSE d.create_id END as id_kasir,
-	                    f.bpdid,h.bppid,
-	                      (b.debet-b.credit) AS amount_gl
-	                      ,coalesce(e.regpid,a.regpid) as myregpid
-	                    ,a.gttid,f.pid,a.gltid,d.assurance_id --,d.batch_num,d.auth_num
-	                               
-	                    ,DATE(e.bill_date) AS bill_date
-	                 FROM (SELECT gltid,gttid,a.regpid,a.reff_id FROM gl_trans a WHERE DATE(a.trans_date)  <= '$tgl1'  AND a.is_posted='t' ) a
-	                 JOIN  gl_transdetail b ON a.gltid = b.gltid
-	                 
-	                 LEFT JOIN bill_patient_deposit f ON ((a.reff_id = f.bpdid AND a.gttid = 18))
-	                 LEFT JOIN bill_patient_payback h ON (a.reff_id = h.bppid AND a.gttid = 8)
-	                 LEFT JOIN bill_patient_payment d ON ((a.reff_id=d.bpayid AND a.gttid = 15) OR (b.reff_id = d.bpayid AND a.gttid in (16)))
-	                 LEFT JOIN bill_patient_payment g ON (f.bpdid = g.gmtid AND a.gttid = 18)
-	                 LEFT JOIN bill_patient e ON (d.bpid=e.bpid)
-	                    ,gl_coa c
-	                 WHERE b.coaid=c.coaid AND c.coaid = $coaid
-	                    --AND CASE WHEN a.gttid = 18 THEN g.bpayid WHEN a.gttid = 8 THEN h.bpayid ELSE d.bpayid END =626
-	                      --AND d.bpayid = 887879
-	                      --AND a.gltid = 14489869
-	                    --AND CASE WHEN a.gttid = 18 THEN g.bpayid ELSE d.bpayid END = 139810
-	                 --ORDER BY gltdid DESC
-	                 
-	                ) aa
-	                LEFT JOIN bill_patient_payment bb ON (aa.bpayid = bb.bpayid)
-	                LEFT JOIN bill_patient cc ON (bb.bpid = cc.bpid)
-	                LEFT JOIN bill_patient_deposit dd ON (bb.gmtid = dd.bpdid)
-	                LEFT JOIN bill_patient_payback ee ON (ee.bpayid = aa.bpayid)
-	                LEFT JOIN regpatient ff ON (cc.regpid = ff.regpid)
-	                LEFT JOIN person gg ON ((ff.pid = gg.pid) OR (dd.pid = gg.pid) OR (ee.pid = gg.pid))
-	                LEFT JOIN insurance_firm hh on hh.ifirm_id =bb.assurance_id  
-									LEFT JOIN person ii ON (aa.id_kasir = ii.pid)
-	                WHERE 1=1 $add_filter
-	                GROUP BY aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,gg.name_real,ff.nama_bebas
-	                    , bb.cc_number, bb.batch_num, bb.auth_num
-	                        ,aa.bpdid
-	                        , bb.pay_date,hh.ifirm_name,ii.name_real
-	                        
-	                HAVING SUM(aa.amount_gl)<>0
-	          ) aa
-	          GROUP BY aa.no_reg, aa.pid,aa.nama_pasien, aa.cc_number
-	                  , aa.batch_num
-	                  , aa.auth_num
-	              ,aa.ket --,aa.bpayid
-	                  , aa.pay_date,aa.bank_cc,aa.nama_kasir
-	                 
-	          HAVING SUM(aa.sisa) >0.5
-	      ";
+		    $add_filter = " AND bb.assurance_id =".$ifirm_id;
 
-//	      echo "<pre>$sql</pre>";
+	    	if($act!='yes') $add_filter = " AND 1=2 ";
+
+	      $sql = "SELECT aa.no_reg, aa.pid,aa.nama_pasien,aa.nama_kasir
+                        , aa.cc_number
+                            , aa.batch_num
+                            , aa.auth_num
+                        ,aa.ket
+                            , aa.pay_date, aa.bank_cc
+                            ,sum(aa.sisa) as sisa, format_rm(aa.pid) as no_rm
+                    FROM (
+                        SELECT aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,
+                            CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END as nama_pasien
+
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                      (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                            THEN '' ELSE bb.cc_number END) as cc_number
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                      THEN '' ELSE bb.batch_num END) as batch_num
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                            THEN '' ELSE bb.auth_num END) as auth_num
+                                ,CASE WHEN cc.bpid NOTNULL THEN 'Payment Pasien CC'
+                                  WHEN dd.bpdid NOTNULL THEN 'Pasien Deposit'
+                                    WHEN ee.bppid NOTNULL THEN 'Pasien Payback'
+                                    ELSE '' END as ket
+
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                            THEN NULL ELSE bb.pay_date END) as pay_date
+                                , (CASE WHEN ff.no_reg is NULL AND gg.pid is NULL AND
+                                        (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL
+                                      THEN '' ELSE hh.ifirm_name  END) as bank_cc
+
+                              ,SUM(aa.amount_gl) AS sisa , ii.name_real as nama_kasir
+FROM (
+                        SELECT CASE WHEN a.gttid = 18 THEN g.bpayid
+                                  WHEN a.gttid = 8 THEN h.bpayid
+                                    ELSE d.bpayid END as bpayid,
+                              CASE WHEN a.gttid = 18 THEN g.create_id
+                                  WHEN a.gttid = 8 THEN h.create_id
+                                    ELSE d.create_id END as id_kasir,
+                            f.bpdid,h.bppid,
+                              (b.debet-b.credit) AS amount_gl
+                              ,coalesce(e.regpid,a.regpid) as myregpid
+                            ,a.gttid,f.pid,a.gltid,d.assurance_id
+
+                            ,DATE(e.bill_date) AS bill_date
+                         FROM (
+                             SELECT gltid,gttid,a.regpid,a.reff_id
+                             FROM gl_trans a
+                             WHERE DATE(a.trans_date) <= DATE('$tgl1')  -- diubah dari DATE(a.trans_date) <= '$tgl1', supaya sargable & bisa pakai index pada trans_date
+                               AND a.is_posted='t'
+                         ) a
+                         JOIN  gl_transdetail b ON a.gltid = b.gltid
+
+                         LEFT JOIN bill_patient_deposit f ON ((a.reff_id = f.bpdid AND a.gttid = 18))
+                         LEFT JOIN bill_patient_payback h ON (a.reff_id = h.bppid AND a.gttid = 8)
+                         LEFT JOIN bill_patient_payment d
+                             ON d.bpayid = CASE WHEN a.gttid = 15 THEN a.reff_id
+                                                 WHEN a.gttid = 16 THEN b.reff_id
+                                                 ELSE NULL END
+                         LEFT JOIN bill_patient_payment g ON (f.bpdid = g.gmtid AND a.gttid = 18)
+                         LEFT JOIN bill_patient e ON (d.bpid=e.bpid)
+                         WHERE b.coaid = $coaid  -- diubah: join ke gl_coa dihapus karena tidak ada kolom c.* yang dipakai; cukup filter langsung di b.coaid
+
+                        ) aa
+                        LEFT JOIN bill_patient_payment bb ON (aa.bpayid = bb.bpayid)
+                        LEFT JOIN bill_patient cc ON (bb.bpid = cc.bpid)
+                        LEFT JOIN bill_patient_deposit dd ON (bb.gmtid = dd.bpdid)
+                        LEFT JOIN bill_patient_payback ee ON (ee.bpayid = aa.bpayid)
+                        LEFT JOIN regpatient ff ON (cc.regpid = ff.regpid)
+                        LEFT JOIN person gg ON gg.pid = COALESCE(ff.pid, dd.pid, ee.pid)
+                        LEFT JOIN insurance_firm hh on hh.ifirm_id =bb.assurance_id
+                        LEFT JOIN person ii ON (aa.id_kasir = ii.pid)
+WHERE 1=1 $add_filter
+                        GROUP BY aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,gg.name_real,ff.nama_bebas
+                            , bb.cc_number, bb.batch_num, bb.auth_num
+                                ,aa.bpdid
+                                , bb.pay_date,hh.ifirm_name,ii.name_real
+
+                        HAVING SUM(aa.amount_gl)<>0
+                  ) aa
+                  GROUP BY aa.no_reg, aa.pid,aa.nama_pasien, aa.cc_number
+                          , aa.batch_num
+                          , aa.auth_num
+                      ,aa.ket
+                          , aa.pay_date,aa.bank_cc,aa.nama_kasir
+
+                  HAVING SUM(aa.sisa) >0.5"; 
 	      $rs = $base->dbquery($sql);
 	      if($rs->EOF) $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
 
@@ -29634,6 +30482,14 @@ if($val['gcid']<>0)
 		}else{
 			$tpl			= $base->_get_tpl('ar_pegawai_report_new.html');
 		}
+
+		$header_print = $this->temp_kop_surat($base);
+                $header_excel = $this->temp_kop_excel($base);
+                $tpl->assign(array(
+                        'header_print' => ($is_excel != 1) ? $header_print : '',
+			'header_excel' => ($is_excel == 1) ? $header_excel : '',
+			'PERIODE' => 'Periode : sampai dengan '.$tgl1,
+                ));
 
 		$tpl->defineDynamicBlock('row');
 
@@ -29737,6 +30593,84 @@ if($val['gcid']<>0)
 
 		$this->tpl = $tpl;
 	}
+
+	function sub_ajax_update_approval_ar($base) {
+                // if($this->S['userdata']->pid == 1)$base->db->debug = true;
+                ob_clean(); // Bersihkan output buffer (penting!)
+                header('Content-Type: application/json');
+
+                $raw = file_get_contents("php://input");
+                parse_str($raw, $output);
+
+                $ids = json_decode($output['ids'], true);
+
+                $note = trim($output['note']);
+
+                $alstatus = $this->get_var('alstatus');
+
+
+                if (!is_array($ids) || $note === '') {
+                        echo json_encode(['status' => 'error', 'message' => 'Data tidak lengkap.', 'debug_ids' => $output['ids']]);
+                        exit;
+                }
+
+                $pid = $_SESSION['userdata']->pid;
+                $today = date('Y-m-d');
+                $cbistatus = 1; // status setelax approval (FINAL)
+
+                $base->db->soft_error = true;
+                $base->db->beginTrans();
+
+                foreach ($ids as $cbiid) {
+                        // Cek status existing
+                        $sqlc = "SELECT glstatus, is_posted FROM gl_trans WHERE gltid = $cbiid";
+                        $rsc = $base->dbquery($sqlc);
+
+                        if (!$rsc || $rsc->EOF) {
+                                $base->db->RollbackTrans();
+                                echo json_encode(['status' => 'error', 'message' => "Data ID $cbiid tidak ditemukan."]);
+                                exit;
+                        }
+
+                        //if ($rsc->fields['glstatus'] == $cbistatus) {
+                                //$base->db->RollbackTrans();
+                                //echo json_encode(['status' => 'error', 'message' => "Data ID $cbiid sudah berstatus FINAL."]);
+                                //exit;
+                        //}
+
+                        // Buat query approval & update
+                        $sql = [];
+                        $sql[] = "INSERT INTO approval_log (
+                                                altype, ref_id, alstatus, alnote, alby, aldate, create_id, modify_id, create_time, modify_time
+                                        ) VALUES (
+                                                25, $cbiid, '{$alstatus}', '{$note}', $pid, date('$today'), $pid, $pid, now(), now()
+                                        )";
+                        if($alstatus != 0){
+                        $sql[] = "UPDATE gl_trans SET  glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
+                        $sql[] = "UPDATE gl_transdetail SET is_posted = 't' WHERE gltid = $cbiid";
+                        $sql[] = "UPDATE gl_giro SET giro_status = 3 WHERE cbiid = $cbiid";
+                        }else{
+                                $sql[] = "UPDATE gl_trans SET is_posted = 'f' WHERE gltid = $cbiid ";
+                                $sql[] = "UPDATE gl_transdetail SET is_posted = 'f' WHERE gltid = $cbiid";
+                        }
+
+                        $ret = $base->array_execute($sql);
+
+                        if ($ret != '' && $base->db->debug == false) {
+                                $base->db->RollbackTrans();
+                                echo json_encode(['status' => 'error', 'message' => 'DB ERROR: ' . $ret]);
+                                exit;
+                        }
+                }
+
+                $base->db->CommitTrans();
+                if($alstatus != 0){
+                        echo json_encode(['status' => 'ok', 'message' => 'Data berhasil di-approve.']);
+                }else{
+                        echo json_encode(['status' => 'ok', 'message' => 'Data berhasil dibatal approve.']);
+                }
+                exit;
+        }
 
 	function sub_ar_pegawai_report_new_7nov2020($base){
 		// $base->db->debug = true;
@@ -29852,84 +30786,1051 @@ if($val['gcid']<>0)
 		$this->tpl = $tpl;
 	}
 
-		function sub_ajax_update_approval_ar($base) {
-		// if($this->S['userdata']->pid == 1)$base->db->debug = true;
-		ob_clean(); // Bersihkan output buffer (penting!)
-		header('Content-Type: application/json');
 
-		$raw = file_get_contents("php://input");
-		parse_str($raw, $output);
+	function sub_cron_send_ar_reminder($base)
+	{
+		/*error_reporting(-1);
+		ini_set('display_errors', 1);
+		error_reporting(E_ALL & ~E_NOTICE);
+		die("here");
+		$base->db->debug=true;*/
+		// HARD STOP kalau weekend
+		$dow = date('N'); // 6=Sat, 7=Sun
+		if ($dow >= 6) return;
 
-		$ids = json_decode($output['ids'], true);
+		$sql = "WITH ar_unpaid AS (
+			SELECT
+			ar.gaaid,
+			ar.invoice_num,
+			ar.coid,
+			f.mydate AS invoice_date,
+			f.duedate,
+			g.ifirm_name,
+			g.addr_email,
+			ar.tgl_ar,
+			ROUND(SUM(e.invoice_value) 
+			- SUM(e.diskon_amount) 
+			- SUM(COALESCE(e.dp_reversed,0))) AS os_ar,
+			(DATE(f.duedate) - CURRENT_DATE) AS diff_day,
+			g.bank_account,
+			g.nomor_rekening_a_r,
+			g.bank_account_atas_nama,
+			g.cabang
 
-		$note = trim($output['note']);
+			FROM gl_ap_ar ar
+			JOIN gl_ar_ap_jo e ON ar.gaaid = e.gaaid
+			JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE g.addr_email IS NOT NULL
+			AND g.addr_email <> ''
+			AND ar.tgl_ar IS NOT NULL
+			AND NOT EXISTS (
+				SELECT 1
+				FROM gl_transdetail td
+				JOIN gl_trans t 
+				ON t.gltid = td.gltid
+				WHERE td.reff_id = e.gajid
+				AND t.gttid = 21
+			)
+			GROUP BY
+			ar.gaaid,ar.invoice_num, ar.coid,f.mydate,f.duedate,g.ifirm_name,
+			g.addr_email,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
+		)
 
-		$alstatus = $this->get_var('alstatus');
+		SELECT *
+		FROM ar_unpaid
+		WHERE diff_day IN (10,5,2,-5,-19)
 
+		AND NOT EXISTS (
+			SELECT 1 
+			FROM ar_reminder_log l
+			WHERE l.gaaid = ar_unpaid.gaaid
+			AND l.invoice_num = ar_unpaid.invoice_num
+			AND l.status != 'FAILED'
+			AND l.reminder_type =
+			CASE
+			WHEN diff_day = 10 THEN 'H-7'
+			WHEN diff_day = 5 THEN 'H-3'
+			WHEN diff_day = 2 THEN 'H'
+			WHEN diff_day = -5 THEN 'H+5'
+			WHEN diff_day = -19 THEN 'H+19'
+			END
+		)";
 
-		if (!is_array($ids) || $note === '') {
-			echo json_encode(['status' => 'error', 'message' => 'Data tidak lengkap.', 'debug_ids' => $output['ids']]);
-			exit;
+		$sql_old = "WITH ar_unpaid AS (
+				SELECT
+					ar.gaaid,
+					ar.invoice_num,
+					ar.coid,
+					f.mydate as invoice_date,
+					f.duedate,
+					g.ifirm_name,
+					g.addr_email,
+					ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) AS os_ar,
+					(DATE(f.duedate) - CURRENT_DATE) AS diff_day
+					,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
+				FROM gl_ap_ar ar
+				JOIN gl_ar_ap_jo e ON ar.gaaid = e.gaaid
+				JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+				JOIN insurance_firm g ON g.ifirm_id = f.coid
+				LEFT JOIN gl_transdetail td ON td.reff_id = e.gajid
+				LEFT JOIN gl_trans t ON t.gltid = td.gltid AND t.gttid = 21
+				WHERE
+					t.gltid IS NULL
+					AND g.addr_email IS NOT NULL
+					AND g.addr_email <> ''
+					AND ar.tgl_ar IS NOT NULL
+				GROUP BY ar.gaaid, ar.invoice_num, e.invoice_value, e.diskon_amount, e.dp_reversed, ar.coid, f.mydate, f.duedate, g.ifirm_name, g.addr_email
+						,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
+			)
+			SELECT *
+			FROM ar_unpaid
+			WHERE diff_day IN (10,5,2,-5,-19)
+			AND NOT EXISTS (
+				SELECT 1 FROM ar_reminder_log l
+				WHERE l.gaaid = ar_unpaid.gaaid
+				AND l.invoice_num = ar_unpaid.invoice_num
+				AND l.status != 'FAILED'
+				AND l.reminder_type = 
+					CASE 
+						WHEN diff_day = 10 THEN 'H-7'
+						WHEN diff_day = 5 THEN 'H-3'
+						WHEN diff_day = 2 THEN 'H'
+						WHEN diff_day = -5 THEN 'H+5'
+						WHEN diff_day = -19 THEN 'H+19'
+					END)";
+
+		$rs = $base->dbQuery($sql);
+
+		while(!$rs->EOF) {
+			$this->sendReminderPerAR($base, $rs->fields);
+			$rs->MoveNext();
 		}
-
-		$pid = $_SESSION['userdata']->pid;
-		$today = date('Y-m-d');
-		$cbistatus = 1; // status setelax approval (FINAL)
-
-		$base->db->soft_error = true;
-		$base->db->beginTrans();
-
-		foreach ($ids as $cbiid) {
-			// Cek status existing
-			$sqlc = "SELECT glstatus, is_posted FROM gl_trans WHERE gltid = $cbiid";
-			$rsc = $base->dbquery($sqlc);
-
-			if (!$rsc || $rsc->EOF) {
-				$base->db->RollbackTrans();
-				echo json_encode(['status' => 'error', 'message' => "Data ID $cbiid tidak ditemukan."]);
-				exit;
-			}
-
-			//if ($rsc->fields['glstatus'] == $cbistatus) {
-				//$base->db->RollbackTrans();
-				//echo json_encode(['status' => 'error', 'message' => "Data ID $cbiid sudah berstatus FINAL."]);
-				//exit;
-			//}
-
-			// Buat query approval & update
-			$sql = [];
-			$sql[] = "INSERT INTO approval_log (
-						altype, ref_id, alstatus, alnote, alby, aldate, create_id, modify_id, create_time, modify_time
-					) VALUES (
-						25, $cbiid, '{$alstatus}', '{$note}', $pid, date('$today'), $pid, $pid, now(), now()
-					)";
-			if($alstatus != 0){
-			$sql[] = "UPDATE gl_trans SET  glstatus = $cbistatus, is_posted = 't' WHERE gltid = $cbiid";
-			$sql[] = "UPDATE gl_transdetail SET is_posted = 't' WHERE gltid = $cbiid";
-			$sql[] = "UPDATE gl_giro SET giro_status = 3 WHERE cbiid = $cbiid";
-			}else{
-				$sql[] = "UPDATE gl_trans SET is_posted = 'f' WHERE gltid = $cbiid ";
-				$sql[] = "UPDATE gl_transdetail SET is_posted = 'f' WHERE gltid = $cbiid";
-			}
-
-			$ret = $base->array_execute($sql);
-
-			if ($ret != '' && $base->db->debug == false) {
-				$base->db->RollbackTrans();
-				echo json_encode(['status' => 'error', 'message' => 'DB ERROR: ' . $ret]);
-				exit;
-			}
-		}
-
-		$base->db->CommitTrans();
-		if($alstatus != 0){
-			echo json_encode(['status' => 'ok', 'message' => 'Data berhasil di-approve.']);
-		}else{
-			echo json_encode(['status' => 'ok', 'message' => 'Data berhasil dibatal approve.']);
-		}
-///		echo json_encode(['status' => 'ok', 'message' => 'Data berhasil di-approve.']);
-		exit;
 	}
+
+	function sendReminderPerAR($base, $ar)
+	{
+		$base->db->debug=true;
+		$intro = $this->getReminderIntroText($ar['diff_day']);
+
+		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+		$direktur = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'direktur_keuangan'");
+		$namaKanit = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_kanit'");
+		$emailKanit = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_kanit'");
+		$telpKanit = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_telp_kanit'");
+
+		// Kontak Keuangan AR
+		$nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
+		$nomor_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_keuangan_ar'");
+		$email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
+
+		// Kebututan testing
+		//$testEmail = "ariyanto@teramedik.com";
+		//$sendTo = ($testEmail) ? $testEmail : $ar['addr_email'];
+
+		 // Split multiple emails jika ada (Hanya beberapa penjamin)
+		$emailList =  array_map('trim', explode(',', $ar['addr_email']));
+		
+		// Filter dan validasi email
+		$emailList = array_filter($emailList, function($email) {
+			return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+		});
+		
+		// Jika tidak ada email valid, return
+		if (empty($emailList)) {
+			return;
+		}
+
+		if ($ar['diff_day'] == 10 || $ar['diff_day'] == 5 || $ar['diff_day'] == 2 ) {
+			$body = "
+				<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+
+				<p>Dengan hormat,</p>
+
+				<p>
+				Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan pengingat pembayaran atas tagihan pelayanan kesehatan kepada 
+				<b>{$ar['ifirm_name']}</b> {$intro}, dengan rincian sebagai berikut:
+				</p>
+
+				<ul>
+					<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+					<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+					<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+					<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+				</ul>
+
+				<p>
+				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
+				</p>
+
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Bank : <b>{$ar['bank_account']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
+				</ul>
+
+				<p>Sehubungan dengan hal tersebut, kami mohon kesediaan Bapak/Ibu untuk dapat melakukan persiapan pembayaran sesuai dengan ketentuan yang telah disepakati, 
+				guna memastikan kelancaran administrasi dan kerja sama yang baik antara kedua belah pihak.</p>
+
+				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
+				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
+
+				<ul>
+                                        <li>Nama : <b>$nama_keu </b></li>
+                                        <li>Email : <b>$email_keu </b></li>
+                                        <li>No Telp : <b>$nomor_keu </b></li>
+                                </ul>
+
+
+				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+
+				<p>Hormat kami,<br>
+				<b>{$direktur}<br></b>
+				Direktur</p>
+				";
+
+		} else if ($ar['diff_day'] == -5) {
+
+			$body = "
+				<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+
+				<p>Dengan hormat,</p>
+
+				<p>
+				Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan adanya outstanding tagihan pelayanan kesehatan kepada 
+				<b>{$ar['ifirm_name']}</b> yang sudah memasuki tanggal jatuh tempo dengan rincian sebagai berikut:
+				</p>
+
+				<ul>
+					<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+					<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+					<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+					<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+				</ul>
+
+				<p>
+				Mengingat tagihan tersebut sudah lewat dari waktu jatuh tempo yang telah disepakati dalam perjanjian kerja sama, mohon kesediaan <b>{$ar['ifirm_name']}</b>
+				untuk melakukan pembayaran dalam batas waktu 14  hari dari tanggal terbitnya surat ini. Apabila pembayaran belum diterima pada tanggal tersebut, maka kami akan menerbitkan <b>Surat Kedua</b>
+				</p>
+
+				<p>
+				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
+				</p>
+
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Bank : <b>{$ar['bank_account']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
+				</ul>
+
+				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
+				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
+
+				<p>Keuangan :</p>
+				<ul>
+					<li>Nama : <b>$nama_keu </b></li>
+					<li>Email : <b>$email_keu </b></li>
+					<li>No Telp : <b>$nomor_keu </b></li>
+				</ul>
+
+				<p>Marketing :</p>
+				<ul>
+                    <li>Nama : <b>{$namaKanit}</b></li>
+                    <li>Email : <b>{$emailKanit}</b></li>
+                    <li>No Telp : <b>{$telpKanit}</b></li>
+                </ul>
+
+				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+
+				<p>Hormat kami,<br>
+				<b>{$direktur}<br></b>
+				Direktur</p>
+				";
+
+		} else if ($ar['diff_day'] == -19) {
+
+			$body = "
+				<p>Yth. Bapak/Ibu {$ar['ifirm_name']}<br>Di tempat</p>
+
+				<p>Dengan hormat,</p>
+
+				<p>
+				Melalui surat ini, kami dari <b>{$rs_name}</b> bermaksud menyampaikan adanya outstanding tagihan pelayanan kesehatan kepada 
+				<b>{$ar['ifirm_name']}</b> yang sudah memasuki tanggal jatuh tempo dengan rincian sebagai berikut:
+				</p>
+
+				<ul>
+					<li>Nomor Invoice : <b>{$ar['invoice_num']}</b></li>
+					<li>Tanggal Invoice : ".date('d-m-Y',strtotime($ar['invoice_date']))."</li>
+					<li>Tanggal Jatuh Tempo : ".date('d-m-Y',strtotime($ar['duedate']))."</li>
+					<li>Nilai Tagihan : <b>Rp ".number_format($ar['os_ar'],0,',','.')."</b></li>
+				</ul>
+
+				<p>
+				Mengingat tagihan tersebut sudah lewat dari waktu jatuh tempo yang telah disepakati dalam perjanjian kerja sama, dan Surat Pengingat Pertama sudah kami kirimkan tetapi belum kami terima pembayaran, 
+				mohon kesediaan <b>{$ar['ifirm_name']}</b> untuk melakukan pembayaran dalam batas waktu 7 (tujuh)  hari dari tanggal terbitnya surat ini. Apabila pembayaran belum diterima pada tanggal tersebut, 
+				maka kami akan memberlakukan lock system sehingga pasien atas <b>{$ar['ifirm_name']}</b> akan diberlakukan sebagai pasien tunai.
+				</p>
+
+				<p>
+				Pembayaran dapat di transfer melalui nomor rekening dibawah ini :
+				</p>
+
+				<ul>
+					<li>Atas Nama : <b>{$ar['bank_account_atas_nama']}</b></li>
+					<li>Bank : <b>{$ar['bank_account']}</b></li>
+					<li>Cabang : <b>{$ar['cabang']}</b></li>
+					<li>No Rekening : <b>{$ar['nomor_rekening_a_r']}</b></li>
+				</ul>
+
+				<p>Apabila pembayaran telah dilakukan sebelum jatuh tempo, kami mohon konfirmasi agar dapat kami lakukan pencatatan. 
+				Jika terdapat pertanyaan atau klarifikasi lebih lanjut terkait tagihan ini, silakan menghubungi kami melalui kontak di bawah ini.</p>
+
+				<p>Keuangan :</p>
+				<ul>
+					<li>Nama : <b>$nama_keu </b></li>
+					<li>Email : <b>$email_keu </b></li>
+					<li>No Telp : <b>$nomor_keu </b></li>
+				</ul>
+
+				<p>Marketing :</p>
+				<ul>
+                    <li>Nama : <b>{$namaKanit}</b></li>
+                    <li>Email : <b>{$emailKanit}</b></li>
+                    <li>No Telp : <b>{$telpKanit}</b></li>
+                </ul>
+
+				<p>Demikian kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+
+				<p>Hormat kami,<br>
+				<b>{$direktur}<br></b>
+				Direktur</p>
+				";
+		}
+
+		//$pdf = $this->generateARStatementPDF($base, $ar['gaaid']);
+		$pdf = null;
+
+		$code = $this->getReminderTypeByDiffDay($ar['diff_day']);
+
+		$subjectMap = [
+			'H-7'  => 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 7 Hari',
+			'H-3'  => 'Surat Pengingat Tagihan Akan Jatuh Tempo Dalam 3 Hari',
+			'H'    => 'Surat Pengingat Tagihan Akan Jatuh Tempo Pada Hari Ini',
+			'H+5'  => 'Surat Pengingat Tagihan Anda Telah Lewat Jatuh Tempo 5 Hari',
+			'H+19' => 'Surat Pengingat Tagihan Anda Telah Lewat Jatuh Tempo 19 Hari',
+		];
+
+		$subjectText = $subjectMap[$code] ? $subjectMap[$code] : null;	
+
+		$subject = "{$subjectText}";
+
+		foreach ($emailList as $sendTo) {
+			$sent = $this->send_simple_mail(
+				$base,
+				$sendTo,
+				$subject,
+				$body,
+				$pdf
+			);
+
+			// LOG
+			$base->db->Execute("
+				INSERT INTO ar_reminder_log
+				(gaaid, invoice_num, coid, reminder_type, sent_date, status, error_message)
+				VALUES (?, ?, ?, ?, CURRENT_DATE, ?, ?)
+			", [
+				$ar['gaaid'],
+				$ar['invoice_num'],
+				$ar['coid'],
+				$this->getReminderTypeByDiffDay($ar['diff_day']),
+				$sent ? 'SENT' : 'FAILED',
+				$errorMessage
+			]);
+		}
+
+	}
+
+	function getReminderTypeByDiffDay($diff_day)
+	{
+		if ($diff_day == 10) return 'H-7';
+		if ($diff_day == 5) return 'H-3';
+		if ($diff_day == 2) return 'H';
+		if ($diff_day == -5) return 'H+5';
+		if ($diff_day == -19) return 'H+19';
+		return 'UNKNOWN';
+	}
+
+	function getReminderIntroText($diff_day)
+	{
+		if ($diff_day == 10) {
+			return 'yang akan segera memasuki tanggal jatuh tempo dalam 7 (tujuh) hari ke depan';
+		}
+		if ($diff_day == 5) {
+			return 'yang akan segera memasuki tanggal jatuh tempo dalam 3 (tiga) hari ke depan';
+		}
+		if ($diff_day == 2) {
+			return 'yang jatuh tempo pada hari ini';
+		}
+	}
+
+	function sub_cron_send_ar_estatement($base)
+	{
+		//$base->db->debug=true;
+		$today      = date('Y-m-d');
+		$day        = date('j');
+		$dow        = date('N'); // 1=Mon ... 7=Sun
+		$hour       = date('G'); // 0-23
+
+		/* ===============================
+		* CEK JADWAL KIRIM
+		* =============================== */
+
+		//$sendToday = true; // kebutuhan testing
+
+		// Jika tanggal 8 & weekday
+		if ($day == 8 && $dow <= 5) {
+			$sendToday = true;
+		}
+
+		// Jika tgl 7 & Sabtu → maju
+		if ($day == 7 && $dow == 6) {
+			$sendToday = true;
+		}
+
+		// Jika tgl 6 & Minggu → maju
+		if ($day == 6 && $dow == 7) {
+			$sendToday = true;
+		}
+
+		/* ===============================
+		* PERIODE = BULAN LALU
+		* =============================== */
+		$periodStart = date('Y-m-01', strtotime('first day of last month'));
+		$periodEnd   = date('Y-m-t', strtotime('last day of last month'));
+
+		/* ===============================
+		* AMBIL PENJAMIN ADA OS
+		* =============================== */
+		$sql = "
+			SELECT 
+				f.coid,
+				g.ifirm_name,
+				g.addr_email
+			FROM gl_ap_ar f
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			LEFT JOIN gl_transdetail td ON td.reff_id = e.gajid
+			LEFT JOIN gl_trans t ON t.gltid = td.gltid AND t.gttid = 21
+			WHERE 
+				t.gltid IS NULL
+				AND f.mydate BETWEEN '$periodStart' AND '$periodEnd'
+				AND g.addr_email IS NOT NULL
+				AND g.addr_email <> ''
+			GROUP BY f.coid, g.ifirm_name, g.addr_email
+		";
+
+		$rs = $base->dbQuery($sql);
+
+		while(!$rs->EOF) {
+
+			$this->sendARStatementPerGuarantor(
+				$base,
+				$rs->fields,
+				$periodStart,
+				$periodEnd
+			);
+
+			$rs->MoveNext();
+		}
+	}
+
+	function sendARStatementPerGuarantor($base, $firm, $periodStart, $periodEnd)
+	{
+		$coid       = $firm['coid'];
+		$firmName   = $firm['ifirm_name'];
+		$emailTo    = $firm['addr_email'];
+		//$emailTo = 'umar.syahrifudin@teramedik.com'; // kebutuhan testing
+
+		// Jika ada beberapa email
+		$emailList = array_map('trim', explode(',', $emailTo));
+    
+		// Validasi email
+		$emailList = array_filter($emailList, function($email) {
+			return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+		});
+		
+		if (empty($emailList)) {
+			return;
+		}
+
+		// CEK SUDAH PERNAH KIRIM?
+		/*$cek = $base->dbGetOne("
+			SELECT COUNT(*) 
+			FROM ar_estatement_log
+			WHERE coid = $coid
+			AND period_start = '$periodStart'
+		");
+
+		if ($cek > 0) return;*/
+
+		/* ===============================
+		* GENERATE PDF (GROUP)
+		* =============================== */
+		$pdf = $this->generateARStatementPDF(
+			$base,
+			$coid
+		);
+
+		/* ===============================
+		* SUBJECT
+		* =============================== */
+		$periodText = date('F Y', strtotime($periodStart));
+
+		$subject = "
+		Receivable e-Statement Periode 
+		$periodText atas $firmName
+		";
+
+		/* ===============================
+		* BODY EMAIL
+		* =============================== */
+		$hospitalName = $base->dbGetOne("
+			SELECT data FROM configs 
+			WHERE confname='company_name'
+		");
+
+		$todayText = date('d/m/Y', strtotime($periodEnd));
+
+		// Kontak Keuangan AR
+		$nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
+		$nomor_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_keuangan_ar'");
+		$email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
+
+		//Kontak Marketing AR
+		$nama_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_marketing_ar'");
+		$nomor_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_marketing_ar'");
+		$email_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_marketing_ar'");
+
+		$body = "
+		Kepada Yth. Bapak/Ibu PIC $firmName,<br><br>
+
+		Terima kasih atas kerjasama yang terjalin baik dengan 
+		<b>$hospitalName</b>.<br><br>
+
+		Berikut ini kami kirimkan Receivable e-Statement periode 
+		<b>$periodText</b> atas invoice yang kami tagihkan tetapi 
+		belum kami terima pembayarannya sampai dengan 
+		<b>$todayText</b>.<br><br>
+
+		Apabila ada ketidaksesuaian antara Receivable e-Statement 
+		dengan pencatatan Bapak/Ibu mohon dapat disanggah melalui 
+		contact PIC kami :<br>
+		Keuangan : $nama_keu -  $email_keu | $nomor_keu <br>
+		Marketing : $nama_mark -  $email_mark | $nomor_mark <br><br>
+
+		Apabila tidak ada sanggahan maka Receivable e-Statement 
+		ini kami anggap sudah sesuai.<br><br>
+
+		Jika ada perubahan alamat penerima email/PIC dapat 
+		diinformasikan ke kami.<br><br>
+
+		Demikian informasi ini kami sampaikan.<br><br>
+
+		Terima kasih<br>
+		$hospitalName<br>
+		Part of Sentra Medika Hospital Group
+		";
+
+		/* ===============================
+		* SEND
+		* =============================== */
+		foreach ($emailList as $sendTo) {
+			$sent = $this->send_simple_mail(
+				$base,
+				$emailTo,
+				$subject,
+				$body,
+				$pdf
+			);
+
+			/* ===============================
+			* LOG
+			* =============================== */
+			$base->db->Execute("
+				INSERT INTO ar_estatement_log
+				(coid, period_start, period_end, sent_date, status)
+				VALUES (?, ?, ?, CURRENT_DATE, ?)
+			", [
+				$coid,
+				$periodStart,
+				$periodEnd,
+				$sent ? 'SENT' : 'FAILED'
+			]);
+		}
+	}
+
+
+
+	function generateARStatementPDF($base, $coid)
+	{
+		if (!$coid) {
+			return null;
+		}
+
+		/* =========================
+		 * SOURCE HTML URL
+		 * ========================= */
+		$url = $base->kcfg['url']
+		. 'print.php?mod=report_company_bill_noauth'
+		. '&cmd=ar_statement'
+		. '&coid=' . intval($coid)
+		. '&is_pdf=yes';
+
+		/* =========================
+		* CONVERTER URL
+		* ========================= */
+		$convert_pdf_url = $base->dbGetOne("
+		SELECT data FROM configs_rs WHERE confname = 'ppgos_link_convertpdf'
+		");
+		if (!$convert_pdf_url) {
+		return null;
+		}
+
+		/* =========================
+		* FILE OUTPUT
+		* ========================= */
+		$dir = $base->kcfg['basedir'] . 'esign/unsigned/';
+
+		$ifirm_name = $base->dbGetOne("SELECT g.ifirm_name FROM gl_ap_ar ar
+							JOIN gl_ap_ar f ON f.gaaid = ar.gaaid
+							JOIN insurance_firm g ON g.ifirm_id = f.coid
+							WHERE f.coid = $coid");
+
+					$filename = 'Receivable e-Statement_' . $ifirm_name . '.pdf';
+		$saveTo   = $dir . $filename;
+
+		/* =========================
+		* PAYLOAD
+		* ========================= */
+		$data = [];
+		$data['x1'] = [
+		'type'   => 'html',
+		'url'    => $url,
+		'urutan' => 1
+		];
+
+		$data_pdf = [
+		'files'    => $data,
+		'filename' => $saveTo
+		];
+
+		$payload = stripcslashes(json_encode($data_pdf));
+		if ($payload === false) {
+		return null;
+		}
+
+		/* =========================
+		* CURL REQUEST
+		* ========================= */
+		$curl = curl_init();
+		curl_setopt_array($curl, [
+		CURLOPT_URL            => $convert_pdf_url,
+		CURLOPT_CUSTOMREQUEST  => 'POST',
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_POSTFIELDS     => $payload,
+		CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+		CURLOPT_TIMEOUT        => 120,
+		]);
+
+		$result = curl_exec($curl);
+		$error  = curl_error($curl);
+		$info   = curl_getinfo($curl);
+		curl_close($curl);
+
+		/* =========================
+		* VALIDASI RESPONSE
+		* ========================= */
+		if ($error) {
+		error_log('AR PDF CURL ERROR: ' . $error);
+		return null;
+		}
+
+		if ($info['http_code'] != 200) {
+		error_log('AR PDF HTTP ERROR: ' . print_r($info, true));
+		return null;
+		}
+
+		error_log('AR PDF CONVERTER RESPONSE: ' . $result);
+
+		/* =========================
+		* VALIDASI FILE
+		* ========================= */
+		if (!file_exists($saveTo)) {
+		error_log('AR PDF FILE NOT CREATED');
+		return null;
+		}
+
+		if (filesize($saveTo) === 0) {
+		error_log('AR PDF FILE EMPTY');
+		return null;
+		}
+
+		chmod($saveTo, 0777);
+		return $saveTo;
+	}
+
+
+	function sub_ar_statement($base)
+	{
+	 //if($_SESSION['userdata']->pid==1)$base->db->debug=true;
+
+		$coid = intval($this->get_var('coid'));
+		if ($coid <= 0) {
+			die('Invalid COID');
+		}
+
+		$periodStart = date('j F Y', strtotime('first day of last month'));
+		$periodEnd   = date('j F Y', strtotime('last day of last month'));
+
+		$periode     = $periodStart . " - " . $periodEnd;
+
+		$startDate = date('Y-m-01', strtotime('first day of last month'));
+		$endDate   = date('Y-m-t', strtotime('last day of last month'));
+
+		$tpl = $base->_get_tpl('ar_estatement.html');
+		$tpl->defineDynamicBlock('row');
+
+		/* =========================
+		* HEADER (GUARANTOR)
+		* ========================= */
+		$sqlHeader = "
+			SELECT
+				g.ifirm_name AS guarantor_name,
+				COALESCE(g.addr_mail::text, '') AS guarantor_addr,
+				f.mydate,
+				f.duedate,
+				ROUND(SUM(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0))) AS total_tagihan
+			FROM gl_ap_ar f
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE f.coid = $coid
+			GROUP BY g.ifirm_name, g.addr_mail, f.mydate, f.duedate
+		";
+		$header = $base->dbQuery($sqlHeader);
+
+		if (!$header) {
+			$tpl->assign('ERRMSG', 'Data tidak ditemukan');
+			$this->tpl = $tpl;
+			return;
+		}
+
+		/* =========================
+		* DETAIL TAGIHAN
+		* ========================= */
+		$sqlDetail_Old = "
+			SELECT
+				f.mydate,
+				f.invoice_num
+				,SUM(ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0))) AS nilai
+				,g.bank_account,g.nomor_rekening_a_r,g.bank_account_atas_nama,g.cabang
+			FROM gl_ap_ar f
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE f.coid = $coid AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed,0)) <> 0
+			GROUP BY f.invoice_num, f.mydate, g.bank_account
+			, g.nomor_rekening_a_r, g.bank_account_atas_nama, g.cabang
+			ORDER BY f.mydate
+		";
+		
+		$sqlDetail_hide = "
+			-- BELUM BAYAR (nilai positif)
+			SELECT 
+				f.mydate,
+				f.invoice_num,
+				SUM(ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0))) AS nilai
+			FROM gl_ap_ar f
+			JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+			JOIN insurance_firm g ON g.ifirm_id = f.coid
+			WHERE f.coid = $coid 
+			AND DATE(f.mydate) BETWEEN DATE('$startDate') AND DATE('$endDate')
+			AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0)) <> 0
+			GROUP BY f.invoice_num, f.mydate, 
+					g.bank_account, g.nomor_rekening_a_r, g.bank_account_atas_nama, g.cabang
+
+			UNION ALL
+
+			-- SUDAH BAYAR (nilai negatif dan is_posted = true)
+			SELECT
+				DATE(aa.trans_date) AS mydate,
+				tes.ar_list         AS invoice_num,
+				-1 * aa.amount      AS nilai
+			FROM (
+				SELECT 
+					g.gltid,
+					DATE(g.trans_date) AS trans_date,
+					SUM(h.debet)       AS amount,
+					g.glcode,
+					(CASE WHEN g.reff_id = 0 THEN
+						(SELECT x.other_id FROM gl_transdetail x 
+						WHERE x.gltid = g.gltid AND x.reff_id IS NOT NULL LIMIT 1)
+					ELSE g.reff_id END) AS reff_id,
+					dis.debet,
+					h.detailnote,
+					g.is_posted
+				FROM v_gl_trans g
+				INNER JOIN gl_transdetail h 
+					ON (g.gltid = h.gltid AND h.credit = 0 AND h.gttid_type = 3)
+				LEFT JOIN (
+					SELECT ds.gltid, SUM(ds.debet) AS debet
+					FROM gl_transdetail ds
+					WHERE ds.credit = 0
+					AND ds.dccid IS NOT NULL
+					AND ds.gttid_type = 2
+					GROUP BY ds.gltid
+				) dis ON dis.gltid = g.gltid
+				WHERE g.gttid = 21
+				AND DATE(g.trans_date) BETWEEN DATE('$startDate') AND DATE('$endDate')
+				AND g.is_posted = TRUE
+				GROUP BY g.gltid, g.trans_date, g.glcode, g.reff_id,
+						dis.debet, g.create_id, h.detailnote, g.is_posted
+			) aa
+			INNER JOIN insurance_firm f ON aa.reff_id = f.ifirm_id
+			LEFT JOIN (
+				SELECT
+					gltid,
+					string_agg(DISTINCT ar, ',') AS ar_list
+				FROM (
+					SELECT gltid,
+						unnest(regexp_matches(
+							detailnote,
+							'(AR-[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]+)',
+							'g'
+						)) AS ar
+					FROM gl_transdetail
+					WHERE gttid_type = 1
+				) x
+				GROUP BY gltid
+			) tes ON tes.gltid = aa.gltid
+			WHERE f.ifirm_id = $coid
+			ORDER BY mydate
+		";
+
+		$sqlDetail = "SELECT 
+			x.mydate,
+			x.invoice_num,
+			x.nilai,
+			g.bank_account,
+			g.nomor_rekening_a_r,
+			g.bank_account_atas_nama,
+			g.cabang
+			FROM (
+
+				-- =========================
+				-- BELUM BAYAR
+				-- =========================
+				SELECT
+				f.mydate,
+				f.invoice_num,
+				SUM(ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0))) AS nilai,
+				f.coid
+				FROM gl_ap_ar f
+				JOIN gl_ar_ap_jo e ON e.gaaid = f.gaaid
+				WHERE f.coid = $coid
+				AND DATE(f.mydate) BETWEEN DATE('$startDate') AND DATE('$endDate')
+				AND ROUND(e.invoice_value - e.diskon_amount - COALESCE(e.dp_reversed, 0)) <> 0
+				GROUP BY f.invoice_num, f.mydate, f.coid
+
+				UNION ALL
+
+				-- =========================
+				-- SUDAH BAYAR
+				-- =========================
+				SELECT
+				DATE(g.trans_date) AS mydate,
+				inv.invoice_num,
+				-1 * d.credit AS nilai,
+				f.ifirm_id AS coid
+				FROM v_gl_trans g
+				JOIN gl_transdetail d 
+				ON g.gltid = d.gltid
+
+				JOIN LATERAL (
+					SELECT unnest(regexp_matches(
+						d.detailnote,
+						'(AR-[0-9]{4}/[0-9]{2}/[0-9]{2}/[0-9]+)'
+					)) AS invoice_num
+				) inv ON TRUE
+
+				JOIN insurance_firm f 
+				ON (
+					CASE 
+					WHEN g.reff_id = 0 THEN (
+						SELECT x.other_id 
+						FROM gl_transdetail x
+						WHERE x.gltid = g.gltid 
+						AND x.reff_id IS NOT NULL 
+						LIMIT 1
+					)
+					ELSE g.reff_id 
+					END
+				) = f.ifirm_id
+
+				WHERE g.gttid = 21
+				AND g.is_posted = TRUE
+				AND d.credit > 0
+				AND d.gttid_type = 1
+				AND DATE(g.trans_date) BETWEEN DATE('$startDate') AND DATE('$endDate')
+				AND f.ifirm_id = $coid
+
+			) x
+			JOIN insurance_firm g ON g.ifirm_id = x.coid
+			ORDER BY x.nilai,x.mydate, x.invoice_num ";
+
+		$rs = $base->dbQuery($sqlDetail);
+
+		$total = 0;
+		$no = 1;
+
+		if ($rs->EOF) {
+			$tpl->assignDynamic('row', [
+				'NO'           => '',
+				'TGL_TAGIHAN'  => '',
+				'NO_TAGIHAN'   => 'Data Tidak Ada',
+				'NILAI'        => ''
+			]);
+			$tpl->parseConcatDynamic('row');
+		}
+
+		while(!$rs->EOF) {
+			if ($rs->fields['nilai'] > 0) {
+				$total += $rs->fields['nilai'];
+			}
+
+			$tpl->assignDynamic('row', [
+				'NO'           => $no++,
+				'TGL_TAGIHAN'  => date('d-m-Y', strtotime($rs->fields['mydate'])),
+				'NO_TAGIHAN'   => $rs->fields['invoice_num'],
+				'NILAI'        => $this->format_money($base, $rs->fields['nilai'])
+			]);
+
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		/* =========================
+		* ASSIGN HEADER
+		* ========================= */
+
+		$nomor_marketing = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_marketing_email_ar'");
+		$nomor_keuangan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'no_keuangan_email_ar'");
+
+		// Kontak Keuangan AR
+        $nama_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_keuangan_ar'");
+    	$nomor_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_keuangan_ar'");
+        $email_keu = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_keuangan_ar'");
+
+        //Kontak Marketing AR
+        $nama_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_marketing_ar'");
+    	$nomor_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nomor_marketing_ar'");
+        $email_mark = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'email_marketing_ar'");
+
+		/*$rs_bank_account			=$rs->fields['bank_account'];
+		$rs_nomor_rekening_a_r		=$rs->fields['nomor_rekening_a_r'];
+		$rs_bank_account_atas_nama	=$rs->fields['bank_account_atas_nama'];
+		$rs_cabang					=$rs->fields['cabang'];
+		$nama_perusahaan 			= 'PT. SENTRA MEDIKA PERSADA';*/
+
+        $sqlBank = "SELECT bank_account, nomor_rekening_a_r, bank_account_atas_nama,cabang FROM insurance_firm WHERE ifirm_id = $coid";
+		$rsBank = $base->dbQuery($sqlBank);
+
+		$bank_account   = $rsBank->fields['bank_account'];
+		$account_num    = $rsBank->fields['nomor_rekening_a_r'];
+		$branch         = $rsBank->fields['cabang'];
+		$scomp_rek      = $rsBank->fields['bank_account_atas_nama'];
+        
+		$tpl->assign([
+			'TITLE'            => 'CLIENT e-STATEMENT',
+			'GUARANTOR_NAME'   => $header->fields['guarantor_name'],
+			'GUARANTOR_ADDR'   => $header->fields['guarantor_addr'],
+			'INVOICE_DATE'     => date('d-m-Y', strtotime($header->fields['invoice_date'])),
+			'DUE_DATE'         => date('d-m-Y', strtotime($header->fields['duedate'])),
+			'TOTAL_TAGIHAN'    => $this->format_money($base, $header->fields['total_tagihan']),
+			'TOTAL_DETAIL'     => $this->format_money($base, $total),
+			'NO_MARKETING'	   => $nomor_marketing,
+			'NO_KEUANGAN'	   => $nomor_keuangan,
+			'NAMA_BANK'		   => $bank_account,
+			'CABANG_BANK'	   => $branch,
+			'NOREK_BANK'	   => $account_num,
+			'AN_BANK'		   => $scomp_rek,
+			'PERIODE'		   => $periode,
+			'KEU_NAMA' 		   => $nama_keu,
+			'KEU_NOMOR' 	   => $nomor_keu,
+			'KEU_EMAIL' 	   => $email_keu,
+			'MAR_NAMA' 		   => $nama_mark,
+            'MAR_NOMOR' 	   => $nomor_mark,
+            'MAR_EMAIL' 	   => $email_mark,
+			'ERRMSG'           => ''
+		]);
+
+		$this->tpl = $tpl;
+	}
+
+
+	function send_simple_mail($base, $to, $subject, $bodyHtml, $attachment = null)
+	{
+		if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+			return false;
+		}
+
+		require_once $base->kcfg['basedir'] . 'classes/PHPMailer/PHPMailerAutoload.php';
+
+		$rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name_sort'");
+		$user_email = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'username_email_send_ar'");
+		$pass_email = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pass_email_send_ar'");
+
+		$mail = new PHPMailer;
+		$mail->isSMTP();
+		$mail->SMTPDebug  = 2;
+		$mail->Host       = 'mail.smhg.co.id';
+		$mail->Port       = 587;
+		$mail->SMTPSecure = 'tls';
+		//$mail->SMTPSecure = 'ssl';
+		//$mail->Port = 465;
+		$mail->SMTPAuth   = true;
+
+		$mail->Username   = $user_email;
+		$mail->Password   = $pass_email;
+
+		$mail->setFrom($mail->Username, $rs_name);
+		$mail->addReplyTo($mail->Username, $rs_name);
+		$mail->addAddress($to);
+
+		$mail->Subject = $subject;
+		$mail->msgHTML($bodyHtml);
+		$mail->AltBody = strip_tags($bodyHtml);
+		if ($attachment && file_exists($attachment)) {
+			$mail->addAttachment($attachment);
+		}
+
+		return $mail->send();
+		/*if (!$mail->send()) {
+			return [
+				'success' => false,
+				'error'   => $mail->ErrorInfo
+			];
+		}
+
+		return [
+			'success' => true,
+			'error'   => null
+		];*/
+
+	}
+
+
 }
 
 

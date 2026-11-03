@@ -328,7 +328,8 @@
                   b.pid, a.regpid, (CASE WHEN a.pid=0 THEN a.lahir_bebas ELSE b.date_birth END) as date_of_birth,
                   a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                   a.kode_provider, a.nama_provider, a.alamat_provider,a.ifirm_id,b.vip_position, b.is_blacklist, bs.bsname, bs.bscolor, f.map -- [TID: 57187]
-									, a.is_prioritas
+		              , a.is_prioritas, b.ihs_pasien, vb.prolanis_prb
+                  , a.eocid, a.eocno, mteoc.display AS eoc_display
             FROM person b
                 LEFT JOIN regpatient a ON b.pid=a.pid
                 LEFT JOIN department c ON c.did=a.current_dept_nr
@@ -338,6 +339,9 @@
                 -- LEFT JOIN general f ON f.regpid=a.regpid
                 LEFT JOIN (SELECT aa.* FROM patient_vital_signs aa WHERE aa.pid = ? ORDER BY aa.entry_time DESC LIMIT 1) f ON b.pid = f.pid
                 LEFT JOIN blacklist_status bs ON bs.bsid = b.bsid
+                LEFT JOIN verifikasi_bpjs vb ON vb.regpid = a.regpid
+                LEFT JOIN episodeofcare eoc ON eoc.eocid = a.eocid
+                LEFT JOIN mst_type_episodeofcare mteoc ON mteoc.mteocid = eoc.jenis
             WHERE {$where}=?";
     $base->dbsetMode(ADODB_FETCH_ASSOC);
     if($regpid > 0)
@@ -346,20 +350,46 @@
       $rs = $base->db->Execute($sql,array($pid, $pid));
 
 
+    // FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START
+    $vpenjamin_flags = '';
     if($rs->fields['ifirm_id']!='')
     {
-      $tipe_pasien = " Pasien Asuransi ".($base->dbGetone("SELECT ifirm_name FROM insurance_firm where ifirm_id = ".$rs->fields['ifirm_id']));
+      $rs_ifirm = $base->dbQuery("SELECT ifirm_name, is_gl, is_ba, is_pks FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']);
+      $tipe_pasien = " Pasien Asuransi ".$rs_ifirm->fields['ifirm_name'];
+
+      $penjamin_flag_colors = array('GL' => '#e74c3c', 'BA' => '#e67e22', 'PKS' => '#8e44ad');
+      $penjamin_flags = array();
+      if($rs_ifirm->fields['is_gl'] == 't') $penjamin_flags[] = 'GL';
+      if($rs_ifirm->fields['is_ba'] == 't') $penjamin_flags[] = 'BA';
+      if($rs_ifirm->fields['is_pks'] == 't') $penjamin_flags[] = 'PKS';
+
+      if(!empty($penjamin_flags))
+      {
+        $vpenjamin_flags_chips = '';
+        foreach($penjamin_flags as $pf)
+        {
+          $vpenjamin_flags_chips .= '<span style="background-color:'.$penjamin_flag_colors[$pf].'; color:#fff; font-weight:bold; font-size:10px; letter-spacing:.5px; padding:2px 8px; border-radius:10px; margin-right:4px; display:inline-block; box-shadow:0 1px 2px rgba(0,0,0,.25);">'.$pf.'</span>';
+        }
+        $vpenjamin_flags = '<p class="font-xs" style="margin: 3px 0 0;"><i class="fa fa-exclamation-triangle" style="color:#e67e22; margin-right:4px;"></i>' . $vpenjamin_flags_chips . '</p>';
+      }
     }
     else
     {
       $tipe_pasien = " Pasien Umum ";
     }
+    // FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END
 
 
 
     ## s : show data plafon bpjs 
 
     $ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+    if($rs->fields['ifirm_id'] == $ifirm_bpjs) {
+            $display_prb = '';
+    } else {
+            $display_prb = 'none';
+    }
 
     $display_bpjs = 'none';
 
@@ -425,22 +455,12 @@
               {
                  $display_bpjs = '';
               }
-
-
-              
-  
-
-
-
         }
         else
         {
-
-             $ket_plafon_bpjs = 0;
-             $ket_total_tag = 0;
+          $ket_plafon_bpjs = 0;
+          $ket_total_tag = 0;
         }
-
-      
     }
 
     ## e : show plafon bpjs
@@ -466,17 +486,32 @@
     $rsa = $base->db->Execute($sqla, array($pid));
 
     $patient_alergi = "";
-    while (!$rsa->EOF)
-    {
-      if ($mulai) $koma = ', ';
+    if($rsa->EOF){
+      $btn_alergi = 'btn-warning';
+    }else{
+      while (!$rsa->EOF)
+      {
+        if (strpos($rsa->fields['data'], 'Tidak Ada Alergi') !== false){
+          $btn_alergi = 'btn-success';
+        }else{
+          $btn_alergi = 'btn-danger';
+        }
 
-      $patient_alergi .= $koma.$rsa->fields['data'];
-      $mulai = true;
+        if ($mulai) $koma = ', ';
 
-      $rsa->MoveNext();
+        $patient_alergi .= $koma.$rsa->fields['data'];
+        $mulai = true;
+  
+        $rsa->MoveNext();
+      }
     }
 
     $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+    $jml_sbar_belum_verif = $regpid > 0 ? $base->dbGetOne("SELECT COUNT(*) FROM sbar WHERE regpid = $regpid AND tbak_konfirmasi IS NOT TRUE
+                                                              AND NOT EXISTS (SELECT 1 FROM sbar_log l WHERE l.sbarid = sbar.sbarid AND l.tipe = 'revisi')") : 0;
+    // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
 
     $tpl->assign(array(
       'ipnodejs' => $ipnodejs,
@@ -506,19 +541,31 @@
       'referrer_individu_perujuk' => $rs->fields['kode_provider'] ? $rs->fields['nama_provider'] : $rs->fields['referrer_individu_perujuk'],
       'referrer_address' => $rs->fields['kode_provider'] ? $rs->fields['alamat_provider'] : $rs->fields['referrer_address'],
       'tipe_pasien'=> $tipe_pasien,
+      'VPENJAMIN_FLAGS' => $vpenjamin_flags,
       'VNOMINAL_PLAFON'=> number_format($ket_plafon_bpjs,'0',',','.'),
       'VNOMINAL_TAGIHAN'=> number_format($ket_total_tag,'0',',','.'),
       // start hendri 13-05-2018
       'vip_position'=> $rs->fields['vip_position'],
       'VNONE_BPJS'=> $display_bpjs,
       // end hendri 13-05-2018
+      'BTN_ALERGI' => $btn_alergi,
       'VALERGI' => $patient_alergi,
       'bc_blacklist_status' => $rs->fields['is_blacklist'] == 't' ? '(BLACKLIST)' : '', // blacklist_status
       'VBLACKLIST_STATUS' => $rs->fields['bsname'],
       'blacklist_color' => $rs->fields['bscolor'],
       'map'   => $rs->fields['map'], //[TID: 57187]
-			'VIS_PRIORITAS' => $rs->fields['is_prioritas'] == 't' ? 'PRIORITAS' : 'REGULER',
-			'prioritas_color' => $rs->fields['is_prioritas'] == 't' ? 'orange' : 'black',
+      'VIS_PRIORITAS' => $rs->fields['is_prioritas'] == 't' ? 'PRIORITAS' : 'REGULER',
+      'prioritas_color' => $rs->fields['is_prioritas'] == 't' ? 'orange' : 'black',
+      'VIHS_PASIEN'	=> $rs->fields['ihs_pasien'] == '' ? 'BELUM TERISI' : $rs->fields['ihs_pasien'],
+      'VTEXT_IHS'	=> $rs->fields['ihs_pasien'] == '' ? 'text-danger' : 'text-success',
+      'KET_PRB'       => ($rs->fields['prolanis_prb'] != '' && strtoupper($rs->fields['prolanis_prb']) != 'NULL' ) ? "PASIEN POTENSI PRB" : "",
+      'VDISP_PRB'=> $display_prb,
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START
+      'VSBAR_NOTICE' => 'Ada SBAR yang perlu dilakukan verifikasi pada registrasi ini.',
+      'VDISP_SBAR_NOTICE' => $jml_sbar_belum_verif > 0 ? '' : 'none',
+      // FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END
+      'VEOC_LABEL' => $rs->fields['eocid'] ? $rs->fields['eoc_display'] . ' &mdash; Kunjungan ke-' . $rs->fields['eocno'] : '',
+      'VNONE_EOC'  => $rs->fields['eocid'] ? '' : 'none',
     ));
 
     $tpl->assign(array(

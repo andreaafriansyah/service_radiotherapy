@@ -66,8 +66,12 @@ class MasterData extends Modules
 				$base->getLang('Database')=>array('database.png',array( 
 					$base->getLang('Penjamin')=>array('insurance.png',array( 
 						$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+						$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
+						$base->getLang('Daftar Asuransi') => '?mod=penjamin&cmd=list_tpa_insurance&' . MYSID,
+						$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 						$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 			     	$base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
+						$base->getLang('Laporan Monitoring Perusahaan Dan Corporate Insurance') => '?mod=penjamin&cmd=penjamin_verifikasi_list&' . MYSID,
 					)),
 					//B: JKN Mobile 2.0
 					//$base->getLang('Departemen') => '?mod=poly_ctrl&cmd=poly_dept_list&' . MYSID,
@@ -97,6 +101,7 @@ class MasterData extends Modules
         				$base->getLang('Kelurahan') 						=> '?mod=region&cmd=daftar_kelurahan&' . MYSID,
         			)),
 						$base->getLang('Status Pulang Pasien') => '?mod=discharge_status&' . MYSID,
+						$base->getLang('Master Specialist') => '?mod=specialist&cmd=list_specialist&' . MYSID,
         	)),
         	$base->getLang('Master Tenaga Medis') 			=> '?mod=masterdata_tenaga_medis&' . MYSID,
         	$base->getLang('Master Grouping ina-CBG')		=> '?mod=masterdata_ruprak&cmd=list_mst_grouping_incbgs&' . MYSID,
@@ -158,6 +163,8 @@ class MasterData extends Modules
 				)),	
 				$base->getLang('Penjamin')=>array('insurance.png',array( 
 					$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+					$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
+					$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 					$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 		      $base->getLang('Setup Diskon & Promo')  					=> '?mod=promo_tarif&' . MYSID,
 				)),
@@ -348,6 +355,8 @@ class MasterData extends Modules
 			$base->getLang('Penjamin')=>array('insurance.png',
 			array( 
 				$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+				$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
+				$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 				$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 				// $base->getLang('Setup Piutang')=>array('insurance.png',array( 
 				// 	$base->getLang('Setup Piutang Rawat Jalan') => '?mod=penjamin&cmd=model_report_list&is_inpatient=f&' . MYSID,
@@ -558,6 +567,8 @@ class MasterData extends Modules
 			$base->getLang('Penjamin')=>array('insurance.png',
 			array( 
 				$base->getLang('Daftar Penjamin') => '?mod=penjamin&cmd=penjamin_list&' . MYSID,
+				$base->getLang('Daftar TPA') => '?mod=penjamin&cmd=list_tpa&' . MYSID,
+				$base->getLang('Daftar Perusahan') => '?mod=penjamin&cmd=list_corporate_insurance&' . MYSID,
 				$base->getLang('Setup COA Master Penjamin') => '?mod=penjamin&cmd=penjamin_setup_coa&' . MYSID,
 				// $base->getLang('Setup Piutang')=>array('insurance.png',array( 
 				// 	$base->getLang('Setup Piutang Rawat Jalan') => '?mod=penjamin&cmd=model_report_list&is_inpatient=f&' . MYSID,
@@ -3043,7 +3054,7 @@ class MasterData extends Modules
 
   	function sub_searchAlat ($base) /*{{{*/
 	{
-		// $base->db->debug = true;
+		 //$base->db->debug = true;
 
 		$q = $this->get_var('q');
 		$type_alat = $this->get_var('type_alat', 0);
@@ -4343,6 +4354,228 @@ class MasterData extends Modules
 	$this->tpl = $tpl;
 	
   }
+
+  function sub_list_specialist($base)/*{{{*/
+	{
+		//$base->db->debug = false;
+
+		$exc       = $this->get_var('exc');
+		$specialist  = $this->get_var('specialist_name');
+
+		// =========================
+		// TEMPLATE
+		// =========================
+		if ($exc) {
+
+			$tpl = $base->_get_tpl("tenaga_medis_excel.html");
+
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_harian_jalan_aminah.xls');
+
+			$filename = $base->kcfg['basedir']."/images/style.css";
+			$fd       = fopen($filename, "r");
+			$css      = fread($fd, filesize($filename));
+			fclose($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+
+		} else {
+
+			$tpl = $base->_get_tpl("list_specialist.html");
+		}
+
+		$tpl->defineDynamicBlock('row');
+
+		// =========================
+		// SEARCH
+		// =========================
+		if ($specialist != "") {
+			$add_sql = "WHERE LOWER(specialist_name) LIKE LOWER('%$specialist%')";
+		} else {
+			$add_sql = "ORDER BY msid ASC";
+		}
+
+		$sql = "SELECT * FROM mst_specialist $add_sql";
+		$rs  = $base->dbQuery($sql);
+
+		$no = 1;
+
+		if ($rs->EOF) {
+
+			$tpl->assign('row',
+				'<tr><td colspan="3">Tidak ada data</td></tr>');
+
+		} else {
+
+			while (!$rs->EOF) {
+
+				$mtid   = $rs->fields['msid'];
+				$status = $rs->fields['is_status'];
+
+				// tombol status
+				if ($status == 't') {
+					$btn = "
+						<a href='?mod=specialist&cmd=update_status_specialist&msid=$msid' style='text-decoration:none;'>
+							<input type='button' class='btn btn-default' value='NON-AKTIFKAN'/>
+						</a>
+					";
+				} else {
+					$btn = "
+						<a href='?mod=specialist&cmd=update_status_specialist&msid=$msid' style='text-decoration:none;'>
+							<input type='button' class='btn btn-default' value='AKTIFKAN'/>
+						</a>
+					";
+				}
+
+				$tpl->assignDynamic('row', array(
+					'vno'    => $no++,
+					'VK'     => $rs->fields['specialist_name'],
+					'FUNGSI' => $btn
+				));
+
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+		}
+
+		// =========================
+		// STATIC
+		// =========================
+		$tpl->assign(array(
+			'pekerjaan'  => $base->getLang('TPA'),
+			'LIST TITLE' => $base->getLang('Master Specialist'),
+			'no'         => $base->getLang('No'),
+			'aksi'       => $base->getLang('Aksi'),
+		));
+
+		$this->tpl = $tpl;
+
+	}/*}}}*/
+	
+	function sub_add_specialist($base)/*{{{*/
+	{
+		//$base->db->debug = false;
+
+		$exc       = $this->get_var('exc');
+		$specialist  = $this->get_var('specialist_name');
+
+		// =========================
+		// TEMPLATE
+		// =========================
+		if ($exc) {
+
+			$tpl = $base->_get_tpl("tenaga_medis_excel.html");
+
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_harian_jalan_aminah.xls');
+
+			$filename = $base->kcfg['basedir']."/images/style.css";
+			$fd       = fopen($filename, "r");
+			$css      = fread($fd, filesize($filename));
+			fclose($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+
+		} else {
+
+			$tpl = $base->_get_tpl("add_specialist.html");
+		}
+
+		// =========================
+		// GENERATE ID
+		// =========================
+		$sql_id  = "SELECT msid FROM mst_specialist ORDER BY msid DESC LIMIT 1";
+		$rs_id   = $base->dbQuery($sql_id);
+		$id_baru = $rs_id->fields['msid'] + 1;
+
+		$user = $this->S['userdata']->pid;
+
+		// =========================
+		// INSERT
+		// =========================
+		if ($this->get_var('aksi') == 'ok') {
+
+			$sql_insert = "
+				INSERT INTO mst_specialist (msid, specialist_name, create_id, modify_id)
+				VALUES ($id_baru, '$specialist', $user, $user)
+			";
+
+			$ok = $base->dbQuery($sql_insert);
+
+			if ($ok) {
+
+				$base->db->commitTrans();
+
+				echo "
+					<script>
+						window.alert('Specialist Berhasil Ditambahkan!');
+						location.replace('?mod=specialist&cmd=list_specialist');
+					</script>
+				";
+
+			} else {
+
+				$base->db->rollbackTrans();
+
+				echo "
+					<script>
+						window.alert('Specialist Menambah TPA!');
+						location.replace('?mod=specialist&cmd=list_specialist');
+					</script>
+				";
+			}
+		}
+
+		// =========================
+		// STATIC
+		// =========================
+		$tpl->assign(array(
+			'LIST TITLE' => $base->getLang('Master Specialist'),
+			'Tambah'     => $base->getLang('Tambah'),
+			'BATAL'      => $base->getLang('Batal'),
+			'SID'        => MYSID
+		));
+
+		$this->tpl = $tpl;
+
+	}/*}}}*/
+
+
+	function sub_update_status_spesialis($base)/*{{{*/
+	{
+		//$base->db->debug = true;
+
+		$msid = $this->get_var('msid');
+
+		$sql = "SELECT * FROM mst_specialist WHERE msid = '$msid'";
+		$rs  = $base->dbQuery($sql);
+
+		// =========================
+		// TOGGLE STATUS
+		// =========================
+		if ($rs->fields['is_status'] == 't') {
+			$status = 'f';
+		} else {
+			$status = 't';
+		}
+
+		$sql_update = "
+			UPDATE mst_specialist
+			SET is_status = '$status'
+			WHERE msid = '$msid'
+		";
+
+		$base->dbQuery($sql_update);
+
+		echo "
+			<script>
+				window.location.replace('?mod=specialist&cmd=list_specialist');
+			</script>
+		";
+
+		$this->tpl = $tpl;
+
+	}/*}}}*/
 	
   
   

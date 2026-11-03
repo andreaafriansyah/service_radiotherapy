@@ -129,6 +129,9 @@
 													<th>{{Tgl. Dilaksanakan}}</th>
 													<th>{{Konfirmasi UPJ}}</th>
                           <th>{{E-Sign}}</th>
+													<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+													<th>{{View PACS}}</th>
+													<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
 													<th>&nbsp;</th>
 												</tr>
 											</thead>
@@ -155,12 +158,22 @@
 												<tr>
 													<th>&nbsp;</th>
 													<th>{{Tanggal}}</th>
+													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+													<th>{{No. Order}}</th>
+													<!-- PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] START -->
+													<th>{{Realisasi Tindakan}}</th>
+													<th>{{Rencana Tindakan}}</th>
+													<!-- PF-248631-penyesuaian_tampilan_rencana_tindakan_Cathlab_dan_Endoskopi[AI] END -->
+													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 													<th>{{Dipesan Oleh}}</th>
 													<th>{{Tipe}}</th>
 													<th>{{Diagnosa Awal}}</th>
 													<th>{{Disetujui Oleh}}</th>
 													<th>{{Tanggal Disetujui}}</th>
 													<th>{{Keterangan Persetujuan}}</th>
+													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+													<th>{{PACS}}</th>
+													<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 													<th>&nbsp;</th>
 												</tr>
 											</thead>
@@ -259,9 +272,11 @@
 </template>
 
 <template id="tplBtnRadDel">
-	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDelRad" title="Hapus Order">
+	<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+	<a class="btn btn-default btn-sm" id="callDelRad" title="Hapus Order">
 		<i class="fa fa-trash"></i>
 	</a>
+	<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
 </template>
 
 <template id="tplBtnRadPrint">
@@ -281,6 +296,80 @@
 	  <i class="fa fa-picture-o"></i>
 	</a>
 </template>
+
+<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] START -->
+<template id="tplBtnRadPacs">
+	<a id="idBtnRadPacs" class="btn btn-default btn-sm" title="View PACS">
+	  <i class="fa fa-eye"></i>
+	</a>
+</template>
+
+<template id="tplBtnRadEksp">
+	<a id="idBtnRadEksp" class="btn btn-default btn-sm" title="View Ekspertise">
+	  <i class="fa fa-file-text-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnRadLabelPacs">
+	<a id="idBtnRadLabelPacs" class="btn btn-default btn-sm" title="Cetak Label PACS">
+	  <i class="fa fa-tag"></i>
+	</a>
+</template>
+<!-- FT-223798-TC91360-CR_2404_-_integrasi_CT_SIM_teraMedik_-_PACS[AI] END -->
+
+<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+<!-- tombol khusus tab Cathlab (id sengaja beda dari idModalRad/idModalRad2/idModalRad3 milik tab Rdt di atas, supaya tidak bentrok) -->
+<template id="tplBtnClLabel">
+	<a id="idBtnClLabel" class="btn btn-default btn-xs" title="Label">
+	  <i class="fa fa-tag"></i>
+	</a>
+</template>
+
+<template id="tplBtnClEksp">
+	<a id="idBtnClEksp" class="btn btn-default btn-xs" title="Lihat Hasil Ekspertise">
+	  <i class="fa fa-file-text-o"></i>
+	</a>
+</template>
+
+<!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START -->
+<template id="tplBtnClHasil">
+	<a id="idBtnClHasil" class="btn btn-default btn-xs" title="View Hasil">
+	  <i class="fa fa-file-pdf-o"></i>
+	</a>
+</template>
+<!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END -->
+
+<template id="tplBtnClBuatEksp">
+	<a id="idBtnClBuatEksp" class="btn btn-default btn-xs" title="Buat/Edit Ekspertise">
+	  <i class="fa fa-pencil-square-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnClPacs">
+	<a id="idBtnClPacs" class="btn btn-default btn-xs" title="View PACS">
+	  <i class="fa fa-picture-o"></i>
+	</a>
+</template>
+
+<!-- tombol khusus tab Endoskopi (reuse endpoint radiotherapy, romid dikirim dgn prefix 'E') -->
+<template id="tplBtnEndoPacs">
+	<a id="idBtnEndoPacs" class="btn btn-default btn-xs" title="View PACS">
+	  <i class="fa fa-eye"></i>
+	</a>
+</template>
+
+<template id="tplBtnEndoEksp">
+	<a id="idBtnEndoEksp" class="btn btn-default btn-xs" title="View Ekspertise">
+	  <i class="fa fa-file-text-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnEndoLabel">
+	<a id="idBtnEndoLabel" class="btn btn-default btn-xs" title="Cetak Label">
+	  <i class="fa fa-tag"></i>
+	</a>
+</template>
+<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 
 <template id="tplBtnEsignRequest">
   <a class="btn btn-default btn-sm" id="btnEsignRequest" title="Request E-Sign">

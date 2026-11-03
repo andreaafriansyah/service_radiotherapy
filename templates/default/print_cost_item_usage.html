@@ -16,10 +16,14 @@ function printPage()
     <input type="button" value="Print" onclick="printPage();" />
     <input type="button" value="Close" onclick="JavaScript:window.close();" /> 
 </div>
-<h1>{Rekap Cost Item Usage}
-    <span>{Periode} : {VTGL1} / {VTGL2}</span>
-</h1>
-<table width="100%">
+<div style="font-family: 'Tw Cen MT', sans-serif;">
+        {header_print}
+        <div style="font-size:13pt;margin-bottom:0.3rem;font-weight: bold;">{TITLE_EXCEL}</div>
+        <div style="font-size:11pt;margin-bottom:0.3rem;">{PERIODE}</div>
+        <div style="font-size:11pt;margin-bottom:0.5rem;">{GUDANG_KIRIM}</div>
+        <div style="font-size:11pt;margin-bottom:0.5rem;">{GUDANG_TERIMA}</div>
+</div>
+<table width="100%" style="font-size:8pt !important;font-family: 'Tw Cen MT', sans-serif; !important;">
 <thead>
 <tr>
 <th>Kode Transaksi</th><th>{Tanggal}</th><th>{Items}</th><th>JML REG</th><th>{Jumlah Kirim}</th><th>{Nominal}</th><th>{Gudang Pengirim}</th><th>{Gudang Tujuan}</th><th>{Petugas}</th>

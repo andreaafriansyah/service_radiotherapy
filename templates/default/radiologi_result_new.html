@@ -256,7 +256,9 @@
 							<td style="text-align: center;" colspan="4">
 								<h1
 									style="text-align: center;margin-top: 1%;font-family: Arial;margin: 0 !important; font-weight: bold; text-transform: uppercase;">
-									{{Hasil Radiologi}}
+<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+									{JUDUL_HASIL}
+									<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 									<br>
 									<span
 										style="text-transform: none; margin-top: 1%; margin: 0 !important; color: black;">
@@ -280,7 +282,9 @@
 							<td class="label">{Nama}</td>
 							<td>: {NAMA_PASIEN} ({SEX})</td>
 							<td class="label">{{Ruang Rawat}}</td>
-							<td>: {{Radiologi}}</td>
+							<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+							<td>: {VRUANG_RAWAT}</td>
+							<!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 						</tr>
 						<tr>
 							<td class="label">{Alamat}</td>
@@ -368,7 +372,7 @@
 			<tr>
 				<td width="60%" style="vertical-align: bottom;"><!--{printed_3}--> </td>
 				<td align="center" style="font-size: 12px !important;">
-					<div>{{Dokter Ahli Radiologi}}</div>
+					<div>{{Dokter Pemeriksa}}</div>
 					<div class="ttd">[[TTD:{ROMID}:DOKTER-PEMERIKSA]]</div>
 					<div>({DOCTOR_RAD})</div>
 					<div>SIP: {DOCTOR_SIP}</div>

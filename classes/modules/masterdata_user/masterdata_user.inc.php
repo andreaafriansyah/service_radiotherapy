@@ -413,7 +413,7 @@ class MasterData_User extends Modules
         if (!$login_id) {
             //sql insert into web users
     //		echo $webgroups;
-            $sql = "INSERT INTO web_users(pid,login_name,login_pass,is_admin,modify_id,create_id,webgroups) VALUES($pid,'{$login_name}','{$pass}','{$is_admin}',$mc_id,$mc_id,'{$webgroups}')";
+            $sql = "INSERT INTO web_users(pid,login_name,login_pass,is_admin,modify_id,create_id,webgroups,change_pass_time) VALUES($pid,'{$login_name}','{$pass}','{$is_admin}',$mc_id,$mc_id,'{$webgroups}',NOW())";
     //		echo "<pre>$sql</pre>";
     		// die();
             $rs = $base->dbquery($sql);
@@ -1242,6 +1242,27 @@ if (window.opener) {
      * @author Firman Wandayandi <firman@php.net>
      * @since 2004/09/17 15:18:41
      */
+
+
+    function cekOtorisasiReset($base){
+      $pid_login = $this->S['userdata']->pid;
+
+      if($this->S['userdata']->is_admin == 't'){
+         return true;
+
+      }
+      
+      $totalData = $base->dbgetone("SELECT count(*) AS data FROM auth a
+	JOIN person b ON a.pid = b.pid
+	JOIN auth_group c ON a.autgid = c.autgid
+	WHERE c.autgid = 98 and a.pid = $pid_login");
+
+	if($totalData > 0){
+        	return true;
+	}
+	return false;
+    }
+
     function _fill_list_users(&$base, $sql) {
         $is_print = $this->get_var('is_print');
         $is_excel = $this->get_var('is_excel');
@@ -1345,6 +1366,8 @@ if (window.opener) {
         $rss->close();
         $no = 1;
 
+	// get_config_reset_password
+	$config_rp = $base->dbgetone("SELECT data FROM configs_rs WHERE confname ='appsubmodule_reset_password'");
         while (!$rs->EOF) {
             $group='';
             if ($rs->fields['webgroups']) {
@@ -1436,7 +1459,15 @@ if (window.opener) {
 */          
 
 	    $ugudang  = '[<a href="?mod=akses_gudang&cmd=setup_gudang&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'setup_gudang\',\'500\',\'600\',\'no\');return false;">Gudang</a>]';
-	    $rpass = '[<a href="?mod=masterdata_user_noheader&cmd=reset_password_default&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'reset_password_default\',\'500\',\'600\',\'no\');return false;">Reset Password</a>]';
+	
+	    // acuannya bisa dilihat ditabel appmenu, appsubmodule untuk reset password
+	    if ($this->cekOtorisasiReset($base)) {
+    		$rpass = '[<a href="?mod=masterdata_user_noheader&cmd=reset_password_default&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'reset_password_default\',\'500\',\'600\',\'no\');return false;">Reset Password</a>]';
+	    } else {
+		$rpass = '<FONT style="color:#C0C0C0;">[Reset Password]</FONT>';
+
+	   }
+
             $tpl->assignDynamic('row', array(
                 'VNO'       => $no++,
                 'UAKSES'    => $uakses,
@@ -1480,11 +1511,19 @@ if (window.opener) {
     }
 
     function sub_reset_password_default(&$base){
-        $tpl = $base->_get_tpl('reset_password_default.html');
+	$tpl = $base->_get_tpl('reset_password_default.html');
         $pid = $this->get_var('pid');
+	$rs_akses = $base->dbQuery("
+		SELECT 'admin' AS name_real, 1 AS pid
+		UNION ALL
+		SELECT b.name_real, a.pid FROM auth a
+		JOIN person b ON a.pid = b.pid
+		JOIN auth_group c ON a.autgid = c.autgid
+	WHERE c.autgid = 98");
+	//$rs_akses = $base->dbQuery($sql);
 
-        $rs_akses = $base->dbQuery("SELECT login_name,pid FROM web_users a WHERE a.pid IN (1) ORDER BY login_name");
-        $cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
+
+	$cb = $rs_akses->getMenu2('pid_sel',$wgid,true,false,0,"class='textbox' id='pid_sel'");
 
         $tpl->assign(array( 
             'PERHATIAN'=>$base->getlang('Perhatian'),

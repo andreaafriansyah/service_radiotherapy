@@ -343,6 +343,9 @@
         <th style="display: {snack_pagi}">S. Pagi</th>
         <th style="display: {snack_siang}">S. Siang</th>
         <th style="display: {snack_malam}">S. Malam</th>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START -->
+        <th style="display: {minum_malam}">Minum Malam</th>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END -->
       </tr>
     </thead>
     <tbody>
@@ -376,7 +379,10 @@
         <td style="display: {snack_pagi}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=4&regpasien={REGPID}')">{VSPAGI}</td>
         <td style="display: {snack_siang}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=5&regpasien={REGPID}')">{VSSIANG}</td>
         <td style="display: {snack_malam}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=6&regpasien={REGPID}')">{VSMALAM}</td>
-        
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START -->
+        <td style="display: {minum_malam}"><a href="#" onclick="NewWindow('cetak.php?mod=konsul_gizi_noheader&cmd=printout_etiket_gizi&waktu=7&regpasien={REGPID}')">{VMINUM}</a></td>
+        <!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END -->
+
         <td align="center">{VTANGGAL_REG}</td>
         <td align="center">{VDISCHARCE_PLAN}</td>
         <td align="center">{VDISCHARCE_STAT}</td>
@@ -394,7 +400,7 @@
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="18" class="paging">{PREVNEXT}</td>
+        <td colspan="28" class="paging">{PREVNEXT}</td>
       </tr>
     </tfoot>
   </table>

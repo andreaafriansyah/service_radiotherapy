@@ -84,6 +84,8 @@
         'TIPE'     => $rst->getMenu2('is_inpatient', $rs->fields['is_inpatient'],false,0,false,'id="is_inpatient"'),
         'ASKEP_FORM' => $rs->fields['listname'],
         'LISTCODE' => $rs->fields['listcode'],
+        'KODE_SATUSEHAT' => $rs->fields['kode_askep_satusehat'],
+        'DOKUMEN_SATUSEHAT' => $rs->fields['is_satusehat'] ? 'checked' : '',
         'IFORM' => $rs->fields['iform'],
         'SAVE_BUTTON' => $saveBtn
       ));
@@ -185,6 +187,8 @@
       $listname = $this->get_var('listname');
       $kode = $this->get_var('kode');
       $prov_mod = $this->get_var('prov_mod'); 
+      $kode_askep_satuseshat = $this->get_var('kode_satusehat', null, 'string');
+      $is_satusehat = $this->get_var('dokumen_satusehat');
 
       if ($kode == '' || $kode == 'auto') $kode = rand(99,9999) .'-'. rand(999,999999);
 
@@ -229,7 +233,9 @@
         'link_scan' => $link_scan,
         'create_id' => $this->S['userdata']->pid,
         'modify_id' => $this->S['userdata']->pid,
-        'iform' => $iform 
+        'iform' => $iform,
+        'kode_askep_satuseshat' => $kode_askep_satuseshat,
+        'is_satusehat' => $is_satusehat
       );
 
 

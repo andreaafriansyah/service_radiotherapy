@@ -90,17 +90,17 @@
             </fieldset>
             <fieldset class="fixed"></fieldset>
             <fieldset class="fot">
-                                        <div>
-                                                <label>Is Generik</label>
-                                                <select name="paten_generik" id="paten_generik">
-                            <option value="0" {CHKGENERIK0}></option>
-                                                        <option value="1" {CHKGENERIK1}>Generik</option>
-                                                        <option value="2" {CHKGENERIK2}>Generik Bermerk</option>
-                                                        <option value="3" {CHKGENERIK3}>Original atau Paten</option>
-                                                        <option value="4" {CHKGENERIK4}>Tidak Didefinisikan</option>
-                                                </select>
-                                        </div>
-                                </fieldset>
+                <div>
+                   <label>Is Generik</label>
+                   <select name="paten_generik" id="paten_generik">
+                    	<option value="0" {CHKGENERIK0}></option>
+                        <option value="1" {CHKGENERIK1}>Generik</option>
+                        <option value="2" {CHKGENERIK2}>Generik Bermerk</option>
+                        <option value="3" {CHKGENERIK3}>Original atau Paten</option>
+                        <option value="4" {CHKGENERIK4}>Tidak Didefinisikan</option>
+                   </select>
+             	</div>
+            </fieldset>
             <fieldset class="fot">
                 <div>
                     <label>{GOL2}</label>
@@ -131,7 +131,7 @@
                     </div>
                 </div>
             </fieldset>
-            <fieldset class="fot">
+            <fieldset class="fot" style="display:none;">
                 <div>
                     <label>Gunakan data H-1</label>
                     {SUBT2}
@@ -143,7 +143,7 @@
                 <input type="button" name="Button" value="Simpan ke excel" class="btn btn-default"onClick="frm.mod.value='accounting_report_pharmacy_nh';frm.is_excel.value=1;frm.tampil.value='yes';frm.submit();">
                 <input type="button" name="Button" value="Simpan ke Excel (Detail Gudang)" class="btn btn-default"onClick="frm.mod.value='accounting_report_pharmacy_nh';frm.is_excel.value=1;frm.tampil.value='yes';frm.is_breakdown.value='t';frm.submit();">
             </div>
-            <input class="btn btn-primary" type="submit"  value="{View}" onclick="frm.is_excel.value='';frm.tampil.value='yes'"/>
+            <input name="btnview" class="btn btn-primary" type="submit" value="{View}" onclick="this.disabled = true; this.value = 'PLEASE WAIT ....'; frm.is_excel.value = ''; frm.tampil.value = 'yes'; frm.submit();"/> 
         </footer> 
     </form>
 

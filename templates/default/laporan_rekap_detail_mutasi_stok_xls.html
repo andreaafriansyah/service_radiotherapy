@@ -3,6 +3,7 @@
 	#previews {
 		margin-top: 12px;
 	}
+	.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
 </style>
 
 <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
@@ -36,72 +37,74 @@
 	</table>
 	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
 
-	<h2 class="bdr">
-		{TITLE}
-	</h2>
+	<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+		{header_excel}
+		<div style="font-size:13pt;">{TITLE}</div>
+		<div style="font-size:11pt;">{PERIODE}: {TG1} s/d {TG2}</div>
+	</div>
 
 	<table width="100%" class="bdr1 pad">
 		<thead>
 			<tr align="center">
-				<th width="2%">{{No}}</th>
-				<th>Gudang</th>
-				<th>Kode Item</th>
-				<th>Nama Item</th>
-				<th>Golongan</th>
-				<th>Material Group</th>
-				<th>Satuan</th>
-				<th>Opening Stock WACC</th>
-				<th>Opening Stock Qty</th>
-				<th>Opening Stock Value</th>
-				<th>Purchase Qty</th>
-				<th>Purchase Value</th>
-				<th>Transfer Receipt Qty</th>
-				<th>Transfer Receipt Value</th>
-				<th>Adjustment Receipt Qty</th>
-				<th>Adjustment Receipt Value</th>
-				<th>Transfer Issue Qty</th>
-				<th>Transfer Issue Value</th>
-				<th>Patient Issue Qty</th>
-				<th>Patient Issue Value</th>
-				<th>Adjustment Issue Qty</th>
-				<th>Adjustment Issue Value</th>
-				<th>Cost Usage Issue Qty</th>
-				<th>Cost Usage Issue Value</th>
-				<th>Closing Stock WACC</th>
-				<th>Closing Stock Qty</th>
-				<th>Closing Stock Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="2%">{{No}}</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Gudang</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Kode Item</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Nama Item</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Golongan</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Material Group</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Satuan</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Opening Stock WACC</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Opening Stock Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Opening Stock Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Purchase Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Purchase Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Transfer Receipt Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Transfer Receipt Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Adjustment Receipt Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Adjustment Receipt Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Transfer Issue Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Transfer Issue Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Patient Issue Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Patient Issue Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Adjustment Issue Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Adjustment Issue Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Cost Usage Issue Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Cost Usage Issue Value</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Closing Stock WACC</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Closing Stock Qty</th>
+				<th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">Closing Stock Value</th>
 			</tr>
 		</thead>
 		<tbody>
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr>
-				<td>{no}</td>
-				<td>{otoritas_d}</td>
-				<td>{kode_brg}</td>
-				<td>{nama_brg}</td>
-				<td>{golongan}</td>
-				<td>{kel_brg}</td>
-				<td>{kode_satuan}</td>
-				<td align="right">{open_wacc}</td>
-				<td align="right">{open_qty}</td>
-				<td align="right">{open_amo}</td>
-				<td align="right">{grn_qty}</td>
-				<td align="right">{grn_amo}</td>
-				<td align="right">{transfer_in_qty}</td>
-				<td align="right">{transfer_in_amo}</td>
-				<td align="right">{adj_in_qty}</td>
-				<td align="right">{adj_in_amo}</td>
-				<td align="right">{transfer_out_qty}</td>
-				<td align="right">{transfer_out_amo}</td>
-				<td align="right">{patient_out_qty}</td>
-				<td align="right">{patient_out_amo}</td>
-				<td align="right">{adj_out_qty}</td>
-				<td align="right">{adj_out_amo}</td>
-				<td align="right">{ciu_out_qty}</td>
-				<td align="right">{ciu_out_amo}</td>
-				<td align="right">{close_wacc}</td>
-				<td align="right">{close_qty}</td>
-				<td align="right">{close_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{no}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{otoritas_d}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{kode_brg}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{nama_brg}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{golongan}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{kel_brg}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{kode_satuan}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{open_wacc}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{open_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{open_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{grn_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{grn_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{transfer_in_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{transfer_in_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{adj_in_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{adj_in_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{transfer_out_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{transfer_out_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{patient_out_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{patient_out_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{adj_out_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{adj_out_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{ciu_out_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{ciu_out_amo}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{close_wacc}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{close_qty}</td>
+				<td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{close_amo}</td>
 			</tr>
 			{T_ROW}
 			<!-- END DYNAMIC BLOCK: row -->

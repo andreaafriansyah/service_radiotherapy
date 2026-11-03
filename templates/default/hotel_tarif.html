@@ -2,50 +2,46 @@
 
 <script language="javascript">
 
-function hitung_total()
-{
-	var sales_rs 	= document.getElementById('sales_rs').value;
-	var cost_jp 	= document.getElementById('cost_jp').value;
-	var sales_bahp	= document.getElementById('sales_bahp').value;
-	var cost_other 	= document.getElementById('cost_other').value;
-			
-	document.getElementById('tarif').value = parseFloat(sales_rs) + parseFloat(cost_jp) + parseFloat(sales_bahp) + parseFloat(cost_other);
-}
+    function hitung_total() {
+        var sales_rs = document.getElementById('sales_rs').value;
+        var cost_jp = document.getElementById('cost_jp').value;
+        var sales_bahp = document.getElementById('sales_bahp').value;
+        var cost_other = document.getElementById('cost_other').value;
 
-function hitung_total_bayi()
-{
-	var sales_rs 	= document.getElementById('sales_rs_bayi').value;
-	var cost_jp 	= document.getElementById('cost_jp_bayi').value;
-	var sales_bahp	= document.getElementById('sales_bahp_bayi').value;
-	var cost_other 	= document.getElementById('cost_other_bayi').value;
-		
-	document.getElementById('tarif_bayi').value = parseFloat(sales_rs) + parseFloat(cost_jp) + parseFloat(sales_bahp) + parseFloat(cost_other);
-}
+        document.getElementById('tarif').value = parseFloat(sales_rs) + parseFloat(cost_jp) + parseFloat(sales_bahp) + parseFloat(cost_other);
+    }
 
-function recal()
-{
-	vtarif = document.getElementById('tarif').value;
-	vskb = document.getElementById('skb').value;
-	document.getElementById('iur').value = parseFloat(vtarif) - parseFloat(vskb);
-}
+    function hitung_total_bayi() {
+        var sales_rs = document.getElementById('sales_rs_bayi').value;
+        var cost_jp = document.getElementById('cost_jp_bayi').value;
+        var sales_bahp = document.getElementById('sales_bahp_bayi').value;
+        var cost_other = document.getElementById('cost_other_bayi').value;
 
-function chkform_addform(frm)
-{
-	if(!checkBlank(frm.tarif)) return false;
-	return true;
-} 
+        document.getElementById('tarif_bayi').value = parseFloat(sales_rs) + parseFloat(cost_jp) + parseFloat(sales_bahp) + parseFloat(cost_other);
+    }
 
-//B:cv 03-11-14
-function log_edit()
-{
-    window.open('?mod=hotelservice_popup&cmd=log_hotel_tarif&fgid='+$("#fgid").val()+'&hcid='+$("#hcid").val(),'mywindow','toolbar=yes, location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,copyhistory=yes,resizable=yes');
-}
-//E:cv
+    function recal() {
+        vtarif = document.getElementById('tarif').value;
+        vskb = document.getElementById('skb').value;
+        document.getElementById('iur').value = parseFloat(vtarif) - parseFloat(vskb);
+    }
+
+    function chkform_addform(frm) {
+        if (!checkBlank(frm.tarif)) return false;
+        return true;
+    }
+
+    //B:cv 03-11-14
+    function log_edit() {
+        window.open('?mod=hotelservice_popup&cmd=log_hotel_tarif&fgid=' + $("#fgid").val() + '&hcid=' + $("#hcid").val(), 'mywindow', 'toolbar=yes, location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,copyhistory=yes,resizable=yes');
+    }
+    //E:cv
 </script>
 <div class="popwrap">
     <div class="popcontent">
 
-        <form action="?mod=hotelservice_popup&cmd=act_hotel_tarif&hcid={VHCID}" method="post" enctype="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms clear">
+        <form action="?mod=hotelservice_popup&cmd=act_hotel_tarif&hcid={VHCID}" method="post"
+            enctype="multipart/form-data" onSubmit="return chkform_addform(this)" class="forms clear">
             <header>
                 {TITLE} : {VNAMAKELAS}
             </header>
@@ -74,38 +70,47 @@ function log_edit()
                         <th>OTHER</th>
                         <th>TOTAL</th>
                         <th>KSO</th>
+                        <th>UNIT COST</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr> 
-                    <td><input type="text" size="10" name="sales_rs" id="sales_rs" value="{VSALES_RS}" onchange="hitung_total()" /></td>
-                    <td><input type="text" size="10" name="cost_jp" id="cost_jp" value="{VCOST_JP}" onchange="hitung_total()" /></td>
-                    <td><input type="text" size="10" name="sales_bahp" id="sales_bahp" value="{VSALES_BAHP}" onchange="hitung_total()" /></td>
-                    <td><input type="text" size="10" name="cost_other" id="cost_other" value="{VCOST_OTHER}" onchange="hitung_total()" /></td>
-                    <td class="green"><input type="text" size="10" name="tarif" id="tarif" value="{VTARIF}" onchange="recal()" readonly="readonly" /></td>
-                    <td><input type="text" size="10" name="kso" id="kso" value="{VKSO}" /></td>
+                    <tr>
+                        <td><input type="text" size="10" name="sales_rs" id="sales_rs" value="{VSALES_RS}"
+                                onchange="hitung_total()" /></td>
+                        <td><input type="text" size="10" name="cost_jp" id="cost_jp" value="{VCOST_JP}"
+                                onchange="hitung_total()" /></td>
+                        <td><input type="text" size="10" name="sales_bahp" id="sales_bahp" value="{VSALES_BAHP}"
+                                onchange="hitung_total()" /></td>
+                        <td><input type="text" size="10" name="cost_other" id="cost_other" value="{VCOST_OTHER}"
+                                onchange="hitung_total()" /></td>
+                        <td class="green"><input type="text" size="10" name="tarif" id="tarif" value="{VTARIF}"
+                                onchange="recal()" readonly="readonly" /></td>
+                        <td><input type="text" size="10" name="kso" id="kso" value="{VKSO}" /></td>
+                        <td><input type="text" size="10" name="unit_cost" id="unit_cost" value="{VUNIT_COST}" /></td>
                     </tr>
                     <tr style="{DISPASKES}">
-                    <td align="left" class="label">{SKB}</td>
-                    <td colspan="6"><input type="text" size="10" name="skb" id="skb" value="{VSKB}" onchange="recal()"></td>
+                        <td align="left" class="label">{SKB}</td>
+                        <td colspan="6"><input type="text" size="10" name="skb" id="skb" value="{VSKB}"
+                                onchange="recal()"></td>
                     </tr>
                     <tr style="{DISPASKES}">
-                    <td align="left" class="label">{IURBAYAR}</td>
-                    <td colspan="6"><input type="text" size="10" name="iur" id="iur" value="{VIURBAYAR}" readonly="readonly"></td>
+                        <td align="left" class="label">{IURBAYAR}</td>
+                        <td colspan="6"><input type="text" size="10" name="iur" id="iur" value="{VIURBAYAR}"
+                                readonly="readonly"></td>
                     </tr>
-                    <tr style="{DISPSVC}"> 
-                    <td colspan="7" class="label"></td>
+                    <tr style="{DISPSVC}">
+                        <td colspan="7" class="label"></td>
                     </tr>
-                    <tr style="{DISPSVC}"> 
-                    <td width="28%" align="left" class="label">{TARIFSVC}</td>
-                    <td colspan="6"><input type="text" size="10" name="tarifsvc"  value="{VTARIFSVC}"></td>
+                    <tr style="{DISPSVC}">
+                        <td width="28%" align="left" class="label">{TARIFSVC}</td>
+                        <td colspan="6"><input type="text" size="10" name="tarifsvc" value="{VTARIFSVC}"></td>
                     </tr>
-                    <tr style="{DISPDRJAGA}"> 
-                    <td colspan="7" class="label"></td>
+                    <tr style="{DISPDRJAGA}">
+                        <td colspan="7" class="label"></td>
                     </tr>
-                    <tr style="{DISPDRJAGA}"> 
-                    <td width="28%" align="left" class="label">{TARIFDRJAGA}</td>
-                    <td colspan="6"><input type="text" size="10" name="tarifdrjaga"  value="{VTARIFDRJAGA}"></td>
+                    <tr style="{DISPDRJAGA}">
+                        <td width="28%" align="left" class="label">{TARIFDRJAGA}</td>
+                        <td colspan="6"><input type="text" size="10" name="tarifdrjaga" value="{VTARIFDRJAGA}"></td>
                     </tr>
                 </tbody>
             </table>
@@ -120,25 +125,32 @@ function log_edit()
                         <th>OTHER</th>
                         <th>TOTAL</th>
                         <th>KSO</th>
+                        <th>UNIT COST</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr> 
-                    <td><input type="text" size="10" name="sales_rs_bayi" id="sales_rs_bayi" value="{VSALES_RSBAYI}" onchange="hitung_total_bayi()" /></td>
-                    <td><input type="text" size="10" name="cost_jp_bayi" id="cost_jp_bayi" value="{VCOST_JPBAYI}" onchange="hitung_total_bayi()" /></td>
-                    <td><input type="text" size="10" name="sales_bahp_bayi" id="sales_bahp_bayi" value="{VSALES_BAHPBAYI}" onchange="hitung_total_bayi()" /></td>
-                    <td><input type="text" size="10" name="cost_other_bayi" id="cost_other_bayi" value="{VCOST_OTHERBAYI}" onchange="hitung_total_bayi()" /></td>
-                    <td class="green"><input type="text" size="10" name="tarif_bayi" id="tarif_bayi" value="{VTARIFBAYI}" readonly="readonly" ></td>
-                    <td><input type="text" size="10" name="kso_bayi" id="kso_bayi" value="{VKSOBAYI}" /></td>
+                    <tr>
+                        <td><input type="text" size="10" name="sales_rs_bayi" id="sales_rs_bayi" value="{VSALES_RSBAYI}"
+                                onchange="hitung_total_bayi()" /></td>
+                        <td><input type="text" size="10" name="cost_jp_bayi" id="cost_jp_bayi" value="{VCOST_JPBAYI}"
+                                onchange="hitung_total_bayi()" /></td>
+                        <td><input type="text" size="10" name="sales_bahp_bayi" id="sales_bahp_bayi"
+                                value="{VSALES_BAHPBAYI}" onchange="hitung_total_bayi()" /></td>
+                        <td><input type="text" size="10" name="cost_other_bayi" id="cost_other_bayi"
+                                value="{VCOST_OTHERBAYI}" onchange="hitung_total_bayi()" /></td>
+                        <td class="green"><input type="text" size="10" name="tarif_bayi" id="tarif_bayi"
+                                value="{VTARIFBAYI}" readonly="readonly"></td>
+                        <td><input type="text" size="10" name="kso_bayi" id="kso_bayi" value="{VKSOBAYI}" /></td>
+                        <td><input type="text" size="10" name="unit_cost_bayi" id="unit_cost_bayi" value="{VUNIT_COST_BAYI}" /></td>
                     </tr>
                 </tbody>
             </table>
             <footer>
                 <div class="left">
-                    <input class="btn btn-default" type="button" name="batal"  value="{BATAL}" onClick="window.close();">
+                    <input class="btn btn-default" type="button" name="batal" value="{BATAL}" onClick="window.close();">
                     <input class="btn btn-default" type="button" value="Log user edit" onclick="log_edit();" />
                 </div>
-                <input class="btn btn-primary" type="submit" name="submit"  value="{SIMPAN}">&nbsp;&nbsp;&nbsp;
+                <input class="btn btn-primary" type="submit" name="submit" value="{SIMPAN}">&nbsp;&nbsp;&nbsp;
             </footer>
         </form>
 

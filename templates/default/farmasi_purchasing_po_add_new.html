@@ -102,6 +102,7 @@
     //sfii -->
     const SUPPLIER_CODE_PPGOS = {SUPPLIER_CODE_PPGOS};
     const ppgos_tipe_po = '{ppgos_tipe_po}';
+    const superadmin = '{SUPERADMIN}';
     Number.prototype.formatMoney = function(c, d, t){
         var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
         return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
@@ -863,8 +864,14 @@
             tblBody.rows[i].cells[5].innerHTML  ="<input type='text' name='harga_curr[]' id='harga_curr[]' class='moneyval' value='"+harga_curr[i].value+"' size='10' style='text-align:right;' onchange='hitungSubtotal("+i+");' onkeypress='return cek_angka(event);'/><input type='hidden' name='harga_curr_asli[]' id='harga_curr_asli[]' value='"+harga_curr_asli[i].value+"' /><input type='hidden' name='harga_rp[]' id='harga_rp[]' value='"+harga_rp[i].value+"' /><input type='hidden' name='harga_rp_asli[]' id='harga_rp_asli[]' value='"+harga_rp_asli[i].value+"' />";
             tblBody.rows[i].cells[0].innerHTML  =i+1;
 
-            hitungSubtotal(i);
+            //hitungSubtotal(i);
         }
+
+	// baru hitung subtotal SETELAH seluruh baris selesai dibangun ulang
+    	for (var i = 0; i < tblBody.rows.length; i++)
+    	{
+        	hitungSubtotal(i);
+    	}
         // hitungTotal();
     }
 

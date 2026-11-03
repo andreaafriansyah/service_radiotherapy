@@ -40,7 +40,7 @@ class Radiotherapy extends Patient
 
 	function sub_admit_radiotherapy($base)/*{{{*/
 	{
-	//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//die();
 		$pid = $this->get_var('pid');
@@ -58,7 +58,13 @@ class Radiotherapy extends Patient
 
 		$did = $base->dbGetOne("SELECT did FROM department WHERE dept_code='RADIOTERAPI'");
 
-		$tpl = $base->_get_tpl('patient_form_admit_radiotherapy.html');
+		$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+		if($set_mode == 't'){
+			$tpl = $base->_get_tpl('patient_form_admit_radiotherapy.html');
+		}else{
+			$tpl = $base->_get_tpl('patient_form_admit_radiotherapy_ori.html');
+		}
 		$tpl->defineDynamicBlock('radio');
 
 		$tpl->assign('TIPE', $this->get_var('tipe'));
@@ -118,6 +124,12 @@ class Radiotherapy extends Patient
 		$d = $this->get_var('d', date('j'));
 		$m = $this->get_var('m', date('m'));
 		$y = $this->get_var('y', date('Y'));
+
+		$pppid = $this->get_var('pppid', '');
+
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$tpl->assign('VPERJ_PPPID', $pppid);
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 
 		if ($d && $m && $y)
 			$tstamp = mktime(date('G'), 0, 0, $m, $d, $y);
@@ -345,9 +357,11 @@ class Radiotherapy extends Patient
 		$tpl->assign('additem', $add);
 		// looping data tindakan radiologi
 
+		if($pppid != '')
+			$sql_notin .= " AND a.pppid = $pppid"; 
 
 		$tpl->defineDynamicBlock('rowpaketkunjungan');
-		$sql = "SELECT (case when ppk.ppkid is null then a.pppid else ppk.ppkid end) as ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+		$sql = "SELECT (CASE WHEN ppk.ppkid IS NULL THEN a.pppid ELSE ppk.ppkid END) AS ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
 				FROM 
 					paket_pasien_perjanjian a
 					JOIN paket_rawat b on a.prid = b.prid and a.prid = b.prid and b.is_paket_radiotherapy = 't'
@@ -355,17 +369,17 @@ class Radiotherapy extends Patient
 					LEFT JOIN paket_pasien c ON c.ppkid = ppk.ppkid
 				WHERE a.status = 0 AND a.pid = ".$pid."
 						".$sql_notin."
-				GROUP BY a.pppid, a.prid, b.paket_nama, ppk.ppkid
-				ORDER BY ppk.ppkid";
+				GROUP BY ppk.ppkid, a.pppid, a.prid, b.paket_nama";
 		//$this->myprint_r($sql);
 		$rspaket = $base->dbquery($sql);
 
-		if($rspaket->EOF)
-			$tpl->assign('rowpaketkunjungan','');
+		$shown_ppkid = array();
+                $ada_paket = false;
 
 		while(!$rspaket->EOF)
 		{
-		
+			$ada_paket = true;
+                        $shown_ppkid[] = $rspaket->fields['ppkid'];
 			$kunjunganke = $rspaket->fields['kunjunganke'] + 1;
 			$tpl->assignDynamic('rowpaketkunjungan',array(
 				'VPPKID' 		=> $rspaket->fields['ppkid'],
@@ -377,6 +391,37 @@ class Radiotherapy extends Patient
 			
 			$rspaket->movenext();
 		}
+
+		// START - paket lanjutan yang sudah terdaftar langsung di paket_pasien_kunjungan (tanpa perjanjian terjadwal)
+                $sql_ppk = "SELECT a.ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+                                FROM paket_pasien_kunjungan a
+                                                JOIN paket_rawat b ON a.prid = b.prid AND b.is_paket_radiotherapy = 't'
+                                                LEFT JOIN paket_pasien c ON a.ppkid = c.ppkid
+                                WHERE a.status = 0 AND a.pid = ".$pid."
+                                GROUP BY a.ppkid, a.prid, b.paket_nama
+                                ORDER BY a.ppkid";
+                $rsppk = $base->dbquery($sql_ppk);
+
+                while(!$rsppk->EOF)
+                {
+                        if(!in_array($rsppk->fields['ppkid'], $shown_ppkid))
+                        {
+                                $ada_paket = true;
+                                $kunjunganke = $rsppk->fields['kunjunganke'] + 1;
+                                $tpl->assignDynamic('rowpaketkunjungan',array(
+                                        'VPPKID'                => $rsppk->fields['ppkid'],
+                                        'VPAKET'                => $rsppk->fields['paket_nama'],
+                                        'VKUNJUNGAN'    => $kunjunganke,
+                                ));
+                                $tpl->parseConcatDynamic('rowpaketkunjungan');
+                        }
+                        $rsppk->movenext();
+                }
+                // END - paket lanjutan yang sudah terdaftar langsung di paket_pasien_kunjungan (tanpa perjanjian terjadwal)
+
+                if(!$ada_paket)
+                        $tpl->assign('rowpaketkunjungan','');
+
 		// END - paket kunjungan
 
 		$this->tpl = $tpl;
@@ -864,7 +909,7 @@ class Radiotherapy extends Patient
 
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'), date('i'), date('s'), $this->get_var('mm'), $this->get_var('dd'), $this->get_var('yy'));
@@ -872,12 +917,21 @@ class Radiotherapy extends Patient
 		$date_now = date('Y-m-d');
 		$cito = $this->get_var('cito');
 		$is_perj = $this->get_var('is_perj');
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		$perj_pppid = @intval($this->get_var('perj_pppid', '', 'int'));
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 		$doctor_id = $this->get_var('doctor_id');//icep
 		$doc_op = $this->get_var('doctor_op', 'NULL');
 
 		$jumlah_radiotherapy = $this->get_var('jumlah_radiotherapy', 0, 'int');
 		$iterasi_radiotherapy = $this->get_var('iterasi_radiotherapy', 0, 'int');
 		//nambahin dikdik
+
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 
 		if ($rsid_arr != "") {
 
@@ -929,6 +983,7 @@ class Radiotherapy extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('rujuk_id');
+			$ref_spesialis = "";
 		} elseif ($rujukan == '2') {  //dr dari luar
 			$ref_dr = "Dari Luar";
 			$ref_name = $this->get_var('nama_luar');
@@ -936,6 +991,7 @@ class Radiotherapy extends Patient
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		} elseif ($rujukan == '3') {	//keinginan sendiri
 			$ref_dr = "Keinginan Sendiri";
 			$ref_name = "";
@@ -943,13 +999,15 @@ class Radiotherapy extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
 		} elseif($rujukan == '4'){   //keinginan sendiri
             		$ref_dr = "Faskes BPJS";
             		$ref_name = "";
             		$ref_ind_per = "";
             		$ref_addr = "";
             		$rdid = NULL;
-            		$ref_int_dr = "";
+			$ref_int_dr = "";
+			$ref_spesialis = "";
         	}
 
 		//die("TESTTT".$test."<br>".$ref_dr."<br>RUJUKAN".$rujukan);
@@ -978,14 +1036,23 @@ class Radiotherapy extends Patient
 			if ($rs_cek_perujuk->EOF) {
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
-								values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+						values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+						values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";	
+				}      
+
 				$ok = $base->dbQuery($sql_rujuk);
 			} else {
 				$plid = $rs_cek_perujuk->fields['plid'];
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
 
@@ -1045,6 +1112,25 @@ class Radiotherapy extends Patient
 		$record['no_sep']= $this->get_var('no_sjp');
 		$record['tgl_sep']= ($this->get_var('no_sjp') != '' ) ? $this->get_var('tgl_sep').' '.date('H:i:s') : '' ;
 		$record['surat_rujukan'] = $this->get_var('surat_rujuk','f');
+
+		$record['tpa_id']			= $tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record['firm_tpa']        = '';
+			$record['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record['coorperate_id'] =$coorporate;
 		
 		$fgid = $this->get_var('fgid', 1); //add isal - 11 november 2020
 
@@ -1093,86 +1179,113 @@ class Radiotherapy extends Patient
 
 		if (!empty($rsid_arr)) {
 			if ($ok) {
-				
-				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}')";
-				$ok = $base->dbquery($sql_inst);
 
-				// Ambil romid yang baru di input
-				$sql_romid = "SELECT currval('radio_therapy_order_mst_rtomid_seq') as maks_romid";
-				$rs_romid = $base->dbquery($sql_romid);
-				$romid = $rs_romid->fields['maks_romid'];
+				// Status validasi tidak tergantung tindakan (ifirm_id konstan utk 1 request)
+				if (intval($record['ifirm_id']) > 0) {
+					$is_valid       = 'f';
+					$note_is_closed = 'f';
+				} else {
+					$is_valid       = 't';
+					$note_is_closed = 't';
+				}
+				$confirm_col = ($is_valid === 't') ? ", confirmation_time" : "";
+				$confirm_val = ($is_valid === 't') ? ", NOW()"            : "";
+
+				// Pre-load flag PACS/Ekspertise untuk semua parameter yg diorder
+				$rtsFlagMap = array();
+				$in_rtsid = implode(',', array_map('intval', $rsid_arr));
+				if ($in_rtsid != '') {
+					$rsFlag = $base->dbquery("SELECT rtsid, is_pacs, is_ekspertise, jenis_periksa FROM radio_therapy_setup WHERE rtsid IN ($in_rtsid)");
+					while (!$rsFlag->EOF) {
+						$rtsFlagMap[$rsFlag->fields['rtsid']] = array(
+							'is_pacs'       => $rsFlag->fields['is_pacs'],
+							'is_ekspertise' => $rsFlag->fields['is_ekspertise'],
+							'jenis_periksa' => $rsFlag->fields['jenis_periksa'],
+						);
+						$rsFlag->moveNext();
+					}
+				}
 
 				foreach ($rsid_arr as $k => $v) {
+					if (!$ok) break;
 					$is_notread = 'f';
 
-					if (!$ok)
-						break;
-					$sql = "INSERT INTO radio_therapy_order(regpid,tgl_order,rtsid,modify_id,create_id,rtomid,is_cito,tester_id,is_notread,doc_op,hcid) VALUES($regpid,'{$reg_date}',$v,$create_id,$create_id,$romid,'{$cito}','$doctor_id','$is_notread',$doc_op, get_effective_hcid(0, $regpid))";
+					// 1 tindakan => 1 master
+					$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid, tgl_order, diag_klinik, tester_id, is_valid{$confirm_col})
+								VALUES ($regpid, '{$reg_date}', '{$ref_notes}', '{$doctor_id}', '{$is_valid}'{$confirm_val})";
+					$ok = $base->dbquery($sql_inst);
+					if (!$ok) break;
+
+					// Ambil romid master yang baru saja diinsert
+					$rs_romid = $base->dbquery("SELECT currval('radio_therapy_order_mst_rtomid_seq') as maks_romid");
+					$romid = $rs_romid->fields['maks_romid'];
+
+					// Detail utk master ini
+					$sql = "INSERT INTO radio_therapy_order(regpid, tgl_order, rtsid, modify_id, create_id, rtomid, is_cito, tester_id, is_notread, doc_op, hcid)
+							VALUES($regpid, '{$reg_date}', $v, $create_id, $create_id, $romid, '{$cito}', '$doctor_id', '$is_notread', $doc_op, get_effective_hcid(0, $regpid))";
 					$ok = $base->dbquery($sql);
-				}
+					if (!$ok) break;
 
-				if ($ok) {
-					if ($this->get_var('kartu_pasien') == 't') {
-						$tsid_kartu = $base->dbGetOne("SELECT data::integer FROM configs_rs WHERE confname='tsid_kartu'");
-
-						$periode_date = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
-
-						$sql_biaya_adm = "SELECT a.tarif, a.periode_id, b.coaid
-                            FROM tarif_statis_group a 
-                              JOIN tarif_statis b ON b.tsid = a.tsid
-                            WHERE a.tsid = $tsid_kartu AND a.fgid = 1 AND a.periode_start <= '$periode_date' 
-                              AND a.is_active IS TRUE 
-                              AND a.tarif > 0
-                            ORDER BY a.periode_start LIMIT 1";
-						$rs_biaya_adm = $base->dbQuery($sql_biaya_adm);
-						if ($rs_biaya_adm->EOF) {
-							die("<script language='javascript'>alert('Tarif Kartu Pasien Belum diset , silahkan hubungi bagian keuangan !');window.history.back();</script>");
-						}
-						$is_dijamin = (!empty($this->P['ifirm_id'])) ? 't' : 'f';
-
-						$sql_insert = "INSERT INTO bill_patient_row (coaid, regpid, bphid, bill_id, amount, skb_amount, numcount, discount, description, modify_id, create_id, input_date, sales_rs, 
-                  sales_rs_orig, is_dijamin, periode_id, base_id)
-                VALUES (" . $rs_biaya_adm->fields['coaid'] . ", '" . $regpid . "', '1', '14', '" . $rs_biaya_adm->fields['tarif'] . "', '0', '1', '0', 'Kartu Pasien', $create_id, $create_id, 'NOW()',
-                  '" . $rs_biaya_adm->fields['tarif'] . "', '" . $rs_biaya_adm->fields['tarif'] . "', '" . $is_dijamin . "', " . $rs_biaya_adm->fields['periode_id'] . ", $tsid_kartu)";
-						$ok = $base->dbQuery($sql_insert);
+					// Bridging ke radiologi_order_mst (source='radiotheraphy') jika parameter ber-flag PACS/Ekspertise
+					$rtsFlag = isset($rtsFlagMap[$v]) ? $rtsFlagMap[$v] : null;
+					if ($ok && $rtsFlag && ($rtsFlag['is_pacs'] == 't' || $rtsFlag['is_ekspertise'] == 't')) {
+						$roidnya = $base->dbGetOne("SELECT currval('radio_therapy_order_rtoid_seq')");
+						$recRad = array();
+						$recRad['regpid']      = $regpid;
+						$recRad['tgl_order']   = $reg_date;
+						$recRad['diag_klinik'] = $ref_notes;
+						$recRad['tester_id']   = ($doctor_id == '' || $doctor_id == 'NULL') ? null : $doctor_id;
+						$recRad['perujuk_id']  = ($doctor_id == '' || $doctor_id == 'NULL') ? null : $doctor_id;
+						$recRad['no_photo']    = $roidnya; // tautan ke radio_therapy_order (per parameter)
+						$recRad['notes']       = $rtsFlag['jenis_periksa'];
+						$recRad['source']      = 'radiotheraphy';
+						$rsRad  = $base->dbquery("SELECT * FROM radiologi_order_mst WHERE 1=2");
+						$sqlRad = $base->db->getInsertSql($rsRad, $recRad);
+						$ok = $base->dbquery($sqlRad);
+						if (!$ok) break;
 					}
-				}	
-				
-				if (intval($record['ifirm_id']) > 0) {
-					// $recConfirm['is_valid'] = 'f';
-					$sqli = "UPDATE radio_therapy_order_mst SET is_valid = 'f' WHERE rtomid = " . $romid;
-					$note['is_closed'] = 'f';
-				} else {
-					$sqli = "UPDATE radio_therapy_order_mst SET is_valid = 't', confirmation_time = 'NOW()' WHERE rtomid = " . $romid;
-					$note['is_closed'] = 't';
+
+					// note_patient PER ORDER 
+					$note = array();
+					$note['romid']       = $romid;
+					$note['regpid']      = $regpid;
+					$note['pid']         = $pid;
+					$note['src']         = 'radiologi';
+					$note['description'] = 'Order ' . $base->getLang('Radiotherapy');
+					$note['is_closed']   = $note_is_closed;
+					$note['create_id']   = $note['modify_id'] = $create_id;
+					$rs_note = $base->dbQuery("select * from note_patient where 1=2");
+					$sqli    = $base->db->getInsertSql($rs_note, $note);
+					$ok      = $base->dbQuery($sqli);
+					if (!$ok) break;
 				}
 
-
-				if ($ok)
-					$ok = $base->dbQuery($sqli);
-
-
-				// insert into note_pasien
-				$note['romid'] = $romid;
-				$note['regpid'] = $regpid;
-				$note['pid'] = $pid;
-				$note['src'] = 'radiologi';
-				$note['description'] = 'Order ' . $base->getLang('Radiotherapy') . '';
-				$note['create_id'] = $note['modify_id'] = $create_id;
-
-				$sql = "select * from note_patient where 1=2";
-				$rs_note = $base->dbQuery($sql);
-				$sqli = $base->db->getInsertSql($rs_note, $note);
-				if ($ok)
-					$ok = $base->dbQuery($sqli);
-
-
-
+				// ===== BIAYA KARTU PASIEN: TETAP 1x PER KUNJUNGAN (di luar loop) =====
+				// >>> Kalau keuangan minta N kali, pindahkan blok ini ke DALAM loop di atas 
+				if ($ok && $this->get_var('kartu_pasien') == 't') {
+					$tsid_kartu   = $base->dbGetOne("SELECT data::integer FROM configs_rs WHERE confname='tsid_kartu'");
+					$periode_date = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
+					$sql_biaya_adm = "SELECT a.tarif, a.periode_id, b.coaid
+						FROM tarif_statis_group a
+						JOIN tarif_statis b ON b.tsid = a.tsid
+						WHERE a.tsid = $tsid_kartu AND a.fgid = 1 AND a.periode_start <= '$periode_date'
+						AND a.is_active IS TRUE AND a.tarif > 0
+						ORDER BY a.periode_start LIMIT 1";
+					$rs_biaya_adm = $base->dbQuery($sql_biaya_adm);
+					if ($rs_biaya_adm->EOF) {
+						die("<script language='javascript'>alert('Tarif Kartu Pasien Belum diset , silahkan hubungi bagian keuangan !');window.history.back();</script>");
+					}
+					$is_dijamin  = (!empty($this->P['ifirm_id'])) ? 't' : 'f';
+					$sql_insert  = "INSERT INTO bill_patient_row (coaid, regpid, bphid, bill_id, amount, skb_amount, numcount, discount, description, modify_id, create_id, input_date, sales_rs,
+						sales_rs_orig, is_dijamin, periode_id, base_id)
+						VALUES (" . $rs_biaya_adm->fields['coaid'] . ", '" . $regpid . "', '1', '14', '" . $rs_biaya_adm->fields['tarif'] . "', '0', '1', '0', 'Kartu Pasien', $create_id, $create_id, 'NOW()',
+						'" . $rs_biaya_adm->fields['tarif'] . "', '" . $rs_biaya_adm->fields['tarif'] . "', '" . $is_dijamin . "', " . $rs_biaya_adm->fields['periode_id'] . ", $tsid_kartu)";
+					$ok = $base->dbQuery($sql_insert);
+				}
 			}
-
 		}
 
-			$ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+		$ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
 		if (in_array($this->P['ifirm_id'],$arr_ifirm_bpjs)) {
 			//UPDATE VCLAIM 2.0 (03.12.2021)
@@ -1231,7 +1344,7 @@ class Radiotherapy extends Patient
 												
 		 		$cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $value");
 				if($cek_order != ''){
-							die('<script language="javascript">
+					die('<script language="javascript">
 					alert("Paket yang sama sudah ada untuk registrasi ini.");
 					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
 			
@@ -1314,12 +1427,13 @@ class Radiotherapy extends Patient
 				$ok  = $base->dbQuery($sql_i);
 			}
 		}
-		
+
+		$schedule_number = '';
+
+		$ppkid = array_filter($ppkid);
+
 		if(!empty($ppkid) && is_array($ppkid))
 		{
-	
-			
-
 			$sql_pkt = "SELECT * FROM paket_pasien WHERE 1=2";
 			$rs_pkt  = $base->dbQuery($sql_pkt);
 
@@ -1339,6 +1453,8 @@ class Radiotherapy extends Patient
 					$data_perjanjian = $base->dbquery('select * from paket_pasien_perjanjian where pppid = '.$ppkidval);
 				
 				       	$ppkid_new = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");     
+
+					$schedule_number = $data_perjanjian->fields['schedule_number'];
 
 					$rec_kunj = array();
 					$rec_kunj['ppkid']	    = $ppkid_new;
@@ -1364,7 +1480,6 @@ class Radiotherapy extends Patient
 					if($ok){
 						$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$ppkidval);
 					}
-
 
 					$ppkidval	= $ppkid_new;
 					$tarif		= $data_perjanjian->fields['tarif'];
@@ -1428,9 +1543,9 @@ class Radiotherapy extends Patient
 				$sqli = $base->db->getInsertSQL($rs,$rec); 
 				
 				$ok = $base->dbquery($sqli);
-									if($ok){
-						$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$pppid);
-					}
+				if($ok){
+					$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$pppid);
+				}
 
 
 				// insert ke bill_patient_row		
@@ -1460,7 +1575,18 @@ class Radiotherapy extends Patient
 				$sql_i = $base->db->getInsertSql($rs, $rec_p);
 				$ok  = $base->dbQuery($sql_i);
 			}
+
+			if($schedule_number != '')
+				$update_reg = $base->dbQuery("UPDATE regpatient SET schedule_number = '$schedule_number' WHERE regpid = $regpid");
 		}
+
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] START
+		// hapus baris perjanjian radiotherapy asal (mod=janji_rdt) meski registrasi dilakukan tanpa memilih paket (non-paket)
+		if ($perj_pppid > 0)
+		{
+			$base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = {$perj_pppid}");
+		}
+		// BG-232176-Perbaikan_kendala_pasien_perjanjian_saat_sudah_rgistrasi_masih_bisa_edit_dan_reschedule[AI] END
 
 		if ($base->db->debug) {
 			$base->db->rollBackTrans();
@@ -1477,11 +1603,29 @@ class Radiotherapy extends Patient
 		}
 
 		if($ok){
+			$sendHL7 = 0;
                         if (in_array($this->P['ifirm_id'], $arr_ifirm_bpjs)) {
-                                $this->_send_adt($base, $regpid);
-                        }else if(!in_array($this->P['ifirm_id'], $arr_ifirm_bpjs) && $cek_order == '') {
-                                $this->_send_adt($base, $regpid);
-                        }
+                                $sendHL7 = 1; 
+                        }else {
+                                $sendHL7 = 1; 
+			}
+
+			$is_send_adt = $base->dbQuery("SELECT 1 FROM regpatient WHERE pid = $pid AND is_send_adt IS TRUE LIMIT 1");
+
+			if (!$is_send_adt->EOF) {
+			    $sendHL7 = 0;
+			}		
+
+			if ($sendHL7 == 1) {
+     			 	$adtResult = $this->_send_adt($base, $regpid);
+				$msg = $adtResult['message'];
+				if (!$adtResult['status']) {
+					$this->log_to_file($base, "Error send ADT $msg");
+        			}
+
+				$base->dbQuery("UPDATE regpatient SET is_send_adt = 't' WHERE regpid = $regpid");
+				$this->log_to_file($base, "Success send ADT $msg");	
+    			}
                 }
 
 
@@ -2026,7 +2170,7 @@ class Radiotherapy extends Patient
 	function _send_adt($base, $regpid){		
 		$rs_px = $base->dbQuery("SELECT a.pid, b.name_real as nama_pasien, b.addr_str1, b.kecamatan, b.kelurahan, b.kabupaten, b.addr_province, b.contact_zip,
                                                                 to_char(b.date_birth, 'YYYYMMDD') AS birth_date, c.pid as pid_dokter, c.name_real as nama_dokter, b.mobile_nr1,
-                                                                UPPER(b.sex) as sex, b.status
+                                                                UPPER(b.sex) as sex, b.status, b.nat_id_nr
                                                                 FROM regpatient a
                                                                 JOIN person b ON a.pid = b.pid
                                                                 JOIN person c ON a.doctor_id = c.pid WHERE regpid = $regpid");
@@ -2034,46 +2178,123 @@ class Radiotherapy extends Patient
                 $timestamp = date("YmdHis");
 
 		$nama = $rs_px->fields['nama_pasien']; // contoh: "NI NYOMAN SUARTARI"
-                $parts = explode(' ', trim($nama));
-                $prefix = array_shift($parts); // "NI"
-                $nama_utama = implode(' ', $parts); // "NYOMAN SUARTARI"
+                $parts = explode(' ', $nama);
+		if (count($parts) === 1) {
+		    // hanya 1 kata -> duplikasi, contoh "MAMAN" jadi "MAMAN^MAMAN"
+		    $prefix = $parts[0];
+		    $nama_utama = $parts[0];
+		} else {
+		    $prefix = array_shift($parts);
+		    $nama_utama = implode(' ', $parts);
+		} 
                 $nama_hl7 = $nama_utama . '^' . $prefix;
 
 		$nama_dokter = $rs_px->fields['nama_dokter'];
 		$parts_dr = explode(' ', trim($nama_dokter));
-                $prefix_dr = array_shift($parts_dr); // "NI"
-                $nama_utama_dr = implode(' ', $parts_dr); // "NYOMAN SUARTARI"
+                if (count($parts_dr) === 1) {
+ 		    $prefix_dr = $parts_dr[0];
+		    $nama_utama_dr = $parts_dr[0];
+		} else {
+		    $prefix_dr = array_shift($parts_dr);
+		    $nama_utama_dr = implode(' ', $parts_dr);
+		} 
                 $nama_hl7_dr = $nama_utama_dr . '^' . $prefix_dr;
+
+		switch ($rs_px->fields['status']) {
+			case 'Tidak Menikah':
+				$status_nikah = 'S';		
+				break;
+	 	       	case 'Belum Nikah':
+				$status_nikah = 'S'; // Single
+				break;
+		        case 'Menikah':
+				$status_nikah = 'M'; // Married
+				break;
+		        case 'Janda':
+				$status_nikah = 'W'; // Widowe
+				break;
+        		case 'Duda':
+				$status_nikah = 'D'; // Divorced
+				break;
+        		default:
+				$status_nikah = 'U'; // Unknown / kosong
+				break;
+    		}
 
                 // Isi HL7 message
                 $hl7_message = "MSH|^~\&|HIS|SentraMedika|Teramedik|Hospital|$timestamp||ADT^A04|MSG00004|D|2.5\r";
                 $hl7_message .= "EVN|A04|$timestamp\r";
-                $hl7_message .= "PID|MR-MOS".$rs_px->fields['pid']."||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$nama_hl7."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$rs_px->fields['status']."||ABC-8768768|876587687678\r";
+                $hl7_message .= "PID|MR-MOS".$rs_px->fields['pid']."||".$rs_px->fields['pid']."^^^HOSPITAL^MR||".$nama_hl7."||".$rs_px->fields['birth_date']."|".$rs_px->fields['sex']."|||".$rs_px->fields['addr_str1']."^^".$rs_px->fields['kabupaten']."^".$rs_px->fields['addr_province']."^".$rs_px->fields['contact_zip']."^ID||".$rs_px->fields['mobile_nr1']."|||".$status_nikah."||ABC-8768768|".$rs_px->fields['nat_id_nr']."\r";
                 $hl7_message .= "PV1|1|I|||||".abs($rs_px->fields['pid_dokter'])."^".$nama_hl7_dr."|||MED||||||||||||||||||||||||||||||||";
 
-                $this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message); 
+                $response = $this->_sendHL7($_SERVER['SERVER_ADDR'], 3006, $hl7_message);
 
-                return '1';
+		$result = json_decode($response, true);
+
+		if (!$result) {
+		    return [
+		        'status' => 0,
+		        'message' => 'Invalid response from HL7 service',
+		        'raw' => $response
+	    	    ];
+		}
+
+		if (isset($result['error'])) {
+		    return [
+		        'status' => 0,
+		        'message' => $result['error']
+    		    ];
+		}
+
+		return [
+		    'status' => 1,
+		    'message' => 'HL7 sent successfully',
+		    'response' => $result['response'] ? $result['response'] : ''
+		]; 
         }
 
 	function _sendHL7($host, $port, $hl7Message) {
-                $endpoint = "http://$host:$port/send";
-                $postdata = json_encode(['hl7' => $hl7Message]);
+ 		$endpoint = "http://$host:$port/send";
 
-                $ch = curl_init($endpoint);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
-                curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                        'Content-Type: application/json',
-                        'Content-Length: ' . strlen($postdata)
-                ]);
-                $response = curl_exec($ch);
-                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                curl_close($ch);
+	    	$postdata = json_encode([
+        		'hl7' => $hl7Message
+    		]);
 
-		return true;
+    		$ch = curl_init($endpoint);
+
+    		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    		curl_setopt($ch, CURLOPT_POST, true);
+    		curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+    		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        		'Content-Type: application/json',
+        		'Content-Length: ' . strlen($postdata)
+    		]);
+    		curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+    		$response = curl_exec($ch);
+
+    		// curl error
+    		if (curl_errno($ch)) {
+	        	$error = curl_error($ch);
+		        curl_close($ch);
+
+		        return json_encode([
+		            'error' => 'CURL Error: ' . $error
+		        ]);
+    		}
+
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		// non 200 response
+    		if ($httpCode != 200) {
+		        return json_encode([
+		            'error' => 'HTTP Error ' . $httpCode,
+		            'response' => $response
+        		]);
+    		}
+
+	    	return $response;
 	}
-
 
 	//=======================static================
 	function Get_Jumlah_Antri_Radiologi($base)/*{{{*/
@@ -2091,6 +2312,20 @@ class Radiotherapy extends Patient
 	{
 		$this->sub_admit_radiologi($base);
 	}/*}}}*/
+
+	function log_to_file($base, $message) {
+	    	$dir = $base->kcfg['basedir'];  // Direktori root aplikasi, misalnya /var/www/html/
+    		$log_relative_path = "logs_hl7/hl7_" . date('Ymd') . ".log";
+		$log_full_path = $dir . $log_relative_path;
+
+    		$log_folder = dirname($log_full_path);
+    		if (!is_dir($log_folder)) {
+		        mkdir($log_folder, 0777, true); // Buat folder logs jika belum ada
+    		}
+
+    		$time = date('Y-m-d H:i:s');
+		file_put_contents($log_full_path, "[$time] $message\n", FILE_APPEND);
+	}
 
 }
 ?>

@@ -342,6 +342,25 @@
             chPPh23($("select[name='persen_tax["+id+"]']").val(),id);
         }
     }
+
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START
+    function pilih_coa_other_spk(){
+       NewWindow('?mod=finance_ap_noheader&cmd=pilih_coa_other_spk','pilih_coa_spk',700,400,'yes');
+    }
+
+    function setcoaOther(kode_po,coaid,coaname) {
+        document.getElementById('coaid_biaya_transport_text').innerHTML = coaname;
+        document.getElementById('coaid_biaya_transport').value = coaid;
+    }
+
+    function cekCoaSpk(obj){
+        var coaid = document.getElementById('coaid_biaya_transport').value;
+        if ( obj.value > 0 && coaid == '') {
+            alert('Silahkan Pilih Coa Other Cost Terlebih Dahulu');
+            pilih_coa_other_spk();
+        }
+    }
+    // FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END
 </script>
 
 <div class="general-container">
@@ -453,7 +472,12 @@
                 </div>
                 <div>
                     <label>Other Cost</label>
-                    <input type="text" name="biaya_transport" id="biaya_transport" value="{biaya_transport}" onkeyup="entryFormatMoneyFloat(this)" style="text-align:right" {readapp} />
+                    <!-- FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] START -->
+                    <div onclick="pilih_coa_other_spk();" style="text-decoration: underline; cursor: pointer; float:left; padding:6.7px; border-top:1px solid #ccc; border-bottom:1px solid #ccc; border-left:1px solid #ccc; background:#F3F6FB; display:{VDISP};" title="Pilih COA Other Cost"><i class="fa fa-plus-circle"></i></div>
+                    <input type="text" name="biaya_transport" id="biaya_transport" value="{biaya_transport}" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);" onblur="cekCoaSpk(this);" style="width:60%;float:left;text-align:right" {readapp} />
+                    <input type="hidden" name="coaid_biaya_transport" id="coaid_biaya_transport" value="{coaid_biaya_transport}" />
+                    <span id="coaid_biaya_transport_text" style="float:left;margin-left:5px;">{coaid_biaya_transport_text}</span>
+                    <!-- FT-228000-TC92550-Req_Other_Cost_pada_menu_AP_SPK[AI] END -->
                 </div>
                 <div>
                     <label>Description</label>

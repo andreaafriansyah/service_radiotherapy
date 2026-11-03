@@ -840,7 +840,7 @@
     function _LabData($base)
     {
       //validate_token();
-    //  if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
       $regnum = $this->get_var('regnum');
@@ -905,14 +905,26 @@
       loadClass('modules.e_sign');
       $e_s = new e_sign($base, '_dummy');
       $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+      $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
+
 	  while( !$rs->EOF )
       {
+	$is_file_exist = 'f';
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
+
+	  $locid       = $rs->fields['locid'];
+	  $sysmex_dir  = $base->kcfg['basedir'] . 'sysmex/pdf/';
+	  $sysmex_file = $sysmex_dir . $locid . '.pdf';
+
+	  clearstatcache();
+	  $file_pdf = file_exists($sysmex_file) ? $sysmex_file : '';
+	  $is_file_exist = ($file_pdf != '') ? 't' : 'f';
         }
 
-//        echo $pdf_href;
+//        echo $pdf_href;/
+
 
         // echo "<pre>";
         //   print_r($pdf_href);
@@ -920,8 +932,7 @@
 
         // $status_valid = "f";
         // if($rs->fields['is_valid']!='f') $status_valid = "t";
-        $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
-        if ($rs->fields['is_finished']=='t' && $print_lis =='t') {
+        if ($rs->fields['is_finished']=='t' && $print_lis =='t' && $is_file_exist == 't') {
           $finish = 't';
         }else{
           $finish = 'f';
@@ -1075,7 +1086,7 @@
                       WHEN bool_or(y.signer_status = 1) THEN 1
                       WHEN x.edid IS NOT NULL THEN 0
                       ELSE -1
-                    END) AS esign_status
+                    END) AS esign_status, adl.adlid
 		FROM laboratory_order_chem a
                   INNER JOIN regpatient b ON b.regpid=a.regpid
                   LEFT JOIN person c ON c.pid=a.create_id
@@ -1091,9 +1102,10 @@
                   LEFT JOIN person f ON (e.confirm_pid = f.pid)
                   LEFT JOIN esign_document x ON a.locid = x.reff_id AND source = 'laboratorium'
                   LEFT JOIN esign_document_signer y ON x.edid = y.edid
-                  LEFT JOIN person z ON y.pid = z.pid
+		  LEFT JOIN person z ON y.pid = z.pid
+		  LEFT JOIN askep_data_list adl ON adl.locid = a.locid
 	      WHERE 1=1 AND a.is_pa is true {$addsql}
-	      GROUP BY a.locid, b.regpid, c.pid, d.pid, e.confirm_pid, e.confirm_date, f.pid, x.edid
+	      GROUP BY a.locid, b.regpid, c.pid, d.pid, e.confirm_pid, e.confirm_date, f.pid, x.edid, adl.adlid
               ORDER BY a.order_date DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -1170,7 +1182,7 @@
         $list_test .= "</ul>"; #edit cv pake ul li biar rapih
 
         $data[] = array(
-          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|local|html',
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|local|html|'.$rs->fields['adlid'],
           '',
           date('F d, Y',strtotime($rs->fields['order_date'])),
           date('F d, Y',strtotime($rs->fields['sampling_date'])),
@@ -1263,7 +1275,7 @@
     function _RadData($base)
     {
             //validate_token();
-      //$base->db->debug = 1; 
+//      $base->db->debug = 1; 
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
       $regnum = $this->get_var('regnum');
@@ -1303,7 +1315,7 @@
                     END) AS esign_status, a.tester_id
               FROM radiologi_order_mst a
               INNER JOIN regpatient b ON b.regpid=a.regpid
-							LEFT JOIN 
+	      LEFT JOIN 
               (
                   SELECT a.romid,c.confirm_pid,c.confirm_date 
                   FROM radiologi_order_mst a 
@@ -1313,12 +1325,12 @@
                   GROUP BY a.romid,c.confirm_pid,c.confirm_date 
               ) e ON (a.romid = e.romid)
               LEFT JOIN person f ON (e.confirm_pid = f.pid)
-              LEFT JOIN esign_document x ON a.romid = x.reff_id AND source = 'radiologi'
+              LEFT JOIN esign_document x ON a.romid = x.reff_id AND x.source = 'radiologi'
               LEFT JOIN esign_document_signer y ON x.edid = y.edid
 	      LEFT JOIN person z ON y.pid = z.pid
 	      LEFT JOIN person kf ON a.konfirm_id = kf.pid
 	      LEFT JOIN person doc ON a.tester_id = doc.pid
-              WHERE 1=1 $addsql
+              WHERE 1=1 AND a.source IS NULL  $addsql
               GROUP BY a.romid, b.regpid, e.confirm_pid, e.confirm_date, f.pid, x.edid, kf.name_real, doc.name_real
               ORDER BY a.tgl_order DESC";
 
@@ -3070,6 +3082,18 @@ while(!$rs->EOF)
     }
     /* e : coding_darah */
 
+    function sub_checkRequiredLpid($base){
+    	$lpids = $this->get_var('lpids', array(), 'txt');
+
+	$lpgids = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'lpgids_mandatory_order_lab_pa'");
+	$rs = $base->dbQuery("select * from laboratory_param where lpgid in ($lpgids) and lpid in (".implode(",",$lpids).")");
+
+	if($rs->EOF) $ada = false;
+	else $ada = true;
+
+	header('Content-Type: application/json');
+	die(json_encode(array('success'=>true,'ada'=>$ada)));
+    }
 
   }
 

@@ -4,6 +4,11 @@
     table tr th { vertical-align: middle; text-transform: uppercase; }
     td { font-size: .75em;}
 </style>
+<!-- PF-221815-TC90153-nama_rs_di_laporan[AI] START -->
+<style type="text/css">
+    table td, table th { font-family: 'Tw Cen MT', sans-serif;}
+</style>
+<!-- PF-221815-TC90153-nama_rs_di_laporan[AI] END -->
 
 <script type="text/javascript">
     function otorisasi (id)
@@ -28,19 +33,23 @@
 </div>
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
-<div id="previews">
-    <h2 class="bdr" style="text-transform: uppercase;">
-        <span class="rgt" ><span class="cas">{RSCITY}, {MYDATE}</span><span class="slp">{SUBTITLE}</span></span>
-        {TITLE}
-        <span>{PERIODE} : {VTGL1} S/D {VTGL2}</span>
-        <span>{SHIFT} : {VSHIFT}</span>
-    </h2>
+<div id="previews" style="font-family:'Tw Cen MT',sans-serif;">
+	{header_print}
+	{header_excel}
+    <div class="bdr" style="font-weight:normal;font-size:10pt;">
+	<div style="font-size:13pt;font-weight:bold;">{TITLE}</div>
+	<div>{PERIODE} : {VTGL1} S/D {VTGL2}</div>
+	<div>Tanggal Cetak : {MYDATE}</div>
+	<div>{SUBTITLE} {SHIFT} : {VSHIFT}</div>
+    </div>
 
-    <h1>
-        <span style="font-weight: bold; color: #333;">{PETUGAS_KASIR} : {VPETUGAS_KASIR}</span>
-    </h1>
+    <br>
 
-    <table class="bdr2 pad" width="100%">
+    <div style="font-size:10pt;">{PETUGAS_KASIR} : {VPETUGAS_KASIR}</div>
+
+    <br>
+
+    <table class="bdr2 pad" width="100%" style="font-size:8pt;">
     	<thead>
     		<tr>
     			<th rowspan="3" width="3%">No</th>

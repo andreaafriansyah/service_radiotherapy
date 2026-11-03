@@ -52,10 +52,26 @@
 		}
 
 		@media print {
-			#dokumen_page_1 {
-				padding-top: 0px;
+
+			@page {
+				margin: 10mm;
 			}
+
+			html, body {
+				width: 100%;
+				max-width: 100%;
+				overflow: visible !important;
+				font-size: 12px;
+			}
+
+			.no-print {
+				display: none !important;
+			}
+
 		}
+
+
+
 	</style>
 	<script>
 		function printHandler(doPrint = true) {
@@ -101,7 +117,7 @@
 	<div class="line no-print"></div>
 	<div id="previews">
 		<div class="page">
-			<div>
+			<div class="print-header">
 				<table class="table" width="100%" style="margin: 20px 10px 0px;border:1px solid black">
 					<tr>
 						<!-- <th colspan="2" style="background: unset;border-right: 1px solid black;padding:5px ; text-align:center ; width:50% ; vertical-align:middle ; border-top:0px solid black">
@@ -184,7 +200,7 @@
 					</tr>
 				</table>
 			</div>
-			<div>
+			<div class="print-body">
 
 				<!-- {HEADER} -->
 
@@ -244,28 +260,40 @@
 				if (val != '')
 				{
 					val = val.replace(/<br\s*\/?>/mg, "\n");
-					var obj = $('[name="'+idx+'"]');
-					// console.log(idx + ' = ' + obj.attr('type'));
-					// console.log(idx + ' = ' + val);
-					if (obj.length) {
-						if (obj.attr('type').toLowerCase() == 'radio' || obj.attr('type').toLowerCase() == 'checkbox')
-							$('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
-						else if (obj.attr('type').toLowerCase() == 'text')
-							$('[name="'+idx+'"]').attr('value', val).trigger('change');
-						else if (obj.attr('type').toLowerCase() == 'hidden')
-							$('[name="'+idx+'"]').attr('value', val);
-						else if (obj.attr('type').toLowerCase() == 'textarea')
-							$('[name="'+idx+'"]').val(val);
-						else if (obj.attr('type').toLowerCase() == 'select')
-						{
-							$('[name="' + idx + '"]').attr("selected", "selected").val(val);
+            var obj = $('[name="'+idx+'"]');
+            // console.log(idx + ' = ' + obj.attr('type'));
+            // console.log(idx + ' = ' + val);
+            if (obj.length) {
+              var fieldType = (obj.attr('type') || obj.prop('tagName') || '').toLowerCase();
+              if (fieldType == 'radio' || fieldType == 'checkbox')
+                $('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
+              else if (fieldType == 'text')
+                $('[name="'+idx+'"]').attr('value', val).trigger('change');
+              else if (fieldType == 'hidden') {
+                $('[name="'+idx+'"]').attr('value', val);
+                // Tampilkan gambar TTD jika field adalah paraf_employee
+                if (idx === 'paraf_employee' && val) {
+                  var $backImg = $('#back_img_employee');
+                  var $sigImg  = $('#image_paraf_0');
+                  if ($backImg.length) $backImg.hide();
+                  if ($sigImg.length)  { $sigImg.attr('src', val).show(); }
+                }
+              }
+              else if (fieldType == 'textarea')
+                $('[name="'+idx+'"]').val(val);
+              else if (fieldType == 'date' || fieldType == 'time')
+                $('[name="'+idx+'"]').val(val);
+              else if (fieldType == 'select' || fieldType == 'select-one' || fieldType == 'select-multiple')
+              {
+                $('[name="' + idx + '"]').val(val).trigger('change');
 
-							arr_select.push({
-								obj: idx,
-								nilai: val
-							});
-						}
-					}
+                arr_select.push({
+                  obj: idx,
+                  nilai: val
+                });
+              }
+            }
+	
 				}
 
 				/* myTask : ICD 9 CM di Laporan Operasi */

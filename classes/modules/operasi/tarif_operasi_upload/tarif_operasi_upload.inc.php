@@ -18,355 +18,6 @@ class tarif_operasi_upload extends operasi
 			else return $this->sub_tarif_operasi_upload($base);
 	}/*}}}*/
 		
-  function sub_tarif_operasi_upload_lama($base,$romid="")/*{{{*/
-  {
-	loadclass('Bs_CsvUtil');
-	$tpl = $base->_get_tpl('tarif_operasi_upload.html');
-	$mode = $this->get_var('mode');
-
-	$ttid = $this->get_var('ttid',0);
-	$fgid = $this->get_var('fgid',0);
-	$hcid = $this->get_var('hcid',0);
-			
-	/*-- download : to file csv --*/
-	if ($mode=='download')
-	{
-		$csv = new Bs_CsvUtil;
-		
-		$classname = $base->dbGetOne("SELECT class_name FROM hotel_class WHERE hcid=".intval($hcid));
-		$fgname = $base->dbGetOne("SELECT fgname,fgid FROM firm_group WHERE fgid=".intval($fgid));
-		$ttname = $base->dbGetOne("SELECT ttname,ttid FROM tariff_type WHERE ttid=".intval($ttid));
-		header('content-type: application/vnd.ms-excel');
-		header('Content-Disposition: attachment; filename="Tariff_'.$fgname.'_'.$classname.'.csv"');
-	
-		$separator = "\t";
-		//line1=header
-		$hdr = array("FGID","FGNAME","TTID","TTNAME","HCID","CLASSNAME");
-		echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
-		$hdr = array($fgid,$fgname,$ttid,$ttname,$hcid,$classname);
-		echo $csv->arrayToCsvString($hdr,$separator)."\r\n\r\n";
-		
-		//kelas
-		$hdr = array();
-		$hdr2 = array();
-		$hdr[] = "ID#";
-		//$hdr[] = "CODE";
-		$hdr[] = "NAME";
-		$hdr2 = array("","");
-		//$sql = "SELECT hcid,class_name FROM hotel_class WHERE is_delete IS NOT TRUE and hcid <> 0 order by hcid";
-		$sql = "SELECT 1 as nomor,'Dokter Operator' as judul
-				UNION SELECT 2 as nomor,'Ass. Dokter Operator' as judul 
-				UNION SELECT 3 as nomor,'Dokter Anastesi' as judul
-				UNION SELECT 4 as nomor,'Ass. Dokter Anastesi' as judul
-				UNION SELECT 5 as nomor,'Dokter Resusitasi'
-				UNION SELECT 6 as nomor,'Dokter 1' as judul
-				UNION SELECT 7 as nomor,'Dokter 2' as judul
-				UNION SELECT 8 as nomor,'Dokter 3' as judul
-				UNION SELECT 9 as nomor,'Dokter 4' as judul
-				UNION SELECT 10 as nomor,'Dokter 5' as judul					
-				UNION SELECT 11 as nomor,'Ruang Operasi' as judul
-				UNION SELECT 12 as nomor,'Pemakaian Alat' as judul					
-				ORDER BY nomor ASC";
-		$rs = $base->dbquery($sql);
-		$kelas = array();
-		while (!$rs->EOF)
-		{
-			if($rs->fields['judul']=="Ruang Operasi")
-			{
-				$hdr[] = $rs->fields['judul'].':'.$rs->fields['nomor'];				
-				$hdr2[] = 'RUANG OPERASI';
-			}
-			else
-			{
-				$hdr[] = $rs->fields['judul'].':'.$rs->fields['nomor'];
-				$hdr[] = '';
-				$hdr[] = '';
-				$hdr2[] = 'DOKTER';
-				$hdr2[] = 'R.S.';
-				$hdr2[] = 'TOTAL';
-			}
-			$rs->moveNext();
-		}
-		echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
-		echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
-		
-		/*$sql = "SELECT a.otdkid,a.tdkname,a.orjid, b.nama as jenis_or 
-					FROM or_tindakan a, or_jenis b 
-					WHERE a.orjid = b.orjid";*/
-		$sql = "SELECT a.otdkid,b.nama || ' ' || a.tdkname as tdkname,a.orjid, b.nama  as jenis_or 
-					FROM or_tindakan a, or_jenis b 
-					WHERE a.orjid = b.orjid ORDER BY b.nama";
-		$rs = $base->dbquery($sql);
-		$arr = array();		
-		while (!$rs->EOF)
-		{
-			$otdkid = $rs->fields['otdkid'];
-			$orjid = $rs->fields['orjid'];
-			$arr = array(' '.$rs->fields['otdkid'],$rs->fields['tdkname']);
-			
-			$sql2="SELECT *,a.hcid as valhcid
-				FROM hotel_class a LEFT JOIN or_tarif_standard b ON a.hcid = b.hcid AND b.otdkid = ".$otdkid." AND ttid = ".$ttid." AND fgid = ".$fgid."
-				WHERE a.is_delete IS NOT TRUE AND a.hcid <> 0 AND a.hcid=".$hcid."
-				ORDER BY a.hcid";			
-			$rs2 = $base->dbquery($sql2);
-			while(!$rs2->EOF)
-			{								
-				$arr[] = $rs2->fields['cost_dr'];
-				$arr[] = $rs2->fields['sales_rs'];
-				$arr[] = $rs2->fields['cost_dr'] + $rs2->fields['sales_rs'];
-				
-				$arr[] = $rs2->fields['cost_dr_ass'];
-				$arr[] = $rs2->fields['sales_rs_ass'];
-				$arr[] = $rs2->fields['cost_dr_ass'] + $rs2->fields['sales_rs_ass'];
-				
-				$arr[] = $rs2->fields['cost_dr_anas'];
-				$arr[] = $rs2->fields['sales_rs_anas'];
-				$arr[] = $rs2->fields['cost_dr_anas'] + $rs2->fields['sales_rs_anas'];
-				
-				$arr[] = $rs2->fields['cost_dr_ass_anas'];
-				$arr[] = $rs2->fields['sales_rs_ass_anas'];
-				$arr[] = $rs2->fields['cost_dr_ass_anas'] + $rs2->fields['sales_rs_ass_anas'];
-				
-				$arr[] = $rs2->fields['cost_dr_res'];
-				$arr[] = $rs2->fields['sales_rs_res'];
-				$arr[] = $rs2->fields['cost_dr_res'] + $rs2->fields['sales_rs_res'];
-				
-				$arr[] = $rs2->fields['cost_dr1'];
-				$arr[] = $rs2->fields['sales_rs1'];
-				$arr[] = $rs2->fields['cost_dr1'] + $rs2->fields['sales_rs1'];
-				
-				$arr[] = $rs2->fields['cost_dr2'];
-				$arr[] = $rs2->fields['sales_rs2'];
-				$arr[] = $rs2->fields['cost_dr2'] + $rs2->fields['sales_rs2'];
-				
-				$arr[] = $rs2->fields['cost_dr3'];
-				$arr[] = $rs2->fields['sales_rs3'];
-				$arr[] = $rs2->fields['cost_dr3'] + $rs2->fields['sales_rs3'];
-				
-				$arr[] = $rs2->fields['cost_dr4'];
-				$arr[] = $rs2->fields['sales_rs4'];
-				$arr[] = $rs2->fields['cost_dr4'] + $rs2->fields['sales_rs4'];
-				
-				$arr[] = $rs2->fields['cost_dr5'];
-				$arr[] = $rs2->fields['sales_rs5'];
-				$arr[] = $rs2->fields['cost_dr5'] + $rs2->fields['sales_rs5'];
-				
-				$arr[] = $rs2->fields['tarif_kamar'];
-								
-				$arr[] = $rs2->fields['cost_dr_alat'];
-				$arr[] = $rs2->fields['sales_rs_alat'];
-				$arr[] = $rs2->fields['cost_dr_alat'] + $rs2->fields['sales_rs_alat'];
-				
-				$rs2->moveNext();
-			}
-			echo $csv->arrayToCsvString($arr,$separator)."\r\n";
-			$rs->moveNext();
-		  }
-		  
-
-		  exit;
-		}
-		/*-- download : to file csv --*/
-		/*-- upload : to database --*/
-		elseif ($mode == 'upload')
-		{
-		  $bs = new Bs_CsvUtil;
-		  $files = $base->get_uploaded_files('file',array('csv','xls'),false,true);
-		  $fp = @fopen($files[0]['tmp_name'],'r');
-		  if (!$fp)
-		  {
-			return $this->sub_error_page($base,'Can not open '.htmlentities($files[0]['tmp_name']));
-			//htmldie('Can not open '.htmlentities($files[0]['tmp_name']));
-		  }
-
-		  $alldata = array();
-		  
-		  $base->kcfg['soft_error'] = true;
-		  $base->db->BeginTrans();
-
-		  $sep = "\t";//default, tp bisa disesuaikan, lihat code dibawah
-		  $i = 0;
-		  $kelas = array();
-		  $ok = true;		  
-		  while (!feof($fp))
-		  {
-			$str = rtrim(fgets($fp,16384));
-			
-			$csv = $bs->csvArrayToArray(array($str),$sep);
-			#var_dump($csv);
-			if ($i == 0) //check for separator first and other rewuirement
-			{
-			  if (count($csv[0]) < 2)//separatornya salah
-			  {				 
-				$old_csv = $csv;
-				$sep = ';';
-				$csv = $bs->csvArrayToArray(array($str),$sep);
-				//check again
-				if (count($csv[0]) < 2)
-				{
-				  $old_csv = $csv;
-				  $sep = ',';
-				  $csv = $bs->csvArrayToArray(array($str),$sep);
-				  //check again
-				  if (count($csv[0]) < 2)
-				  {
-					return $this->sub_error_page($base,$base->getLang('CSV File ERROR.'));
-				  }
-				 }
-				}
-			  //valid?
-			  //if (strtoupper(rtrim($csv[0][0]))!='TTID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'TTID'"));
-			  if (strtoupper(rtrim($csv[0][0]))!='FGID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'FGID'"));
-			  $i++;continue;//skip header
-			}
-			elseif ($i==1) //header content
-			{
-			  $fgid = $csv[0][0];
-			  $ttid = $csv[0][2];			  
-			  $hcid2 = $csv[0][4];
-
-			  $sql = "SELECT DISTINCT ON (a.otdkid) c.ortsid,a.otdkid,a.tdkname,a.orjid, b.nama as jenis_or 
-						FROM or_tindakan a
-						LEFT JOIN or_tarif_standard c ON (a.otdkid=c.otdkid),
-						or_jenis b
-						WHERE a.orjid = b.orjid --AND c.fgid=$fgid AND c.ttid=$ttid AND c.hcid=$hcid2";
-			  #echo $sql;			
-			  $rsall = $base->dbquery($sql);
-			  while (!$rsall->EOF)
-			  {
-				$key = $rsall->fields['otdkid']."-".$ttid."-".$fgid."-".$hcid2;
-				$alldata[$key] = $rsall->fields['ortsid'];
-				$rsall->moveNext();
-			  }
-			  //print_r($alldata);
-			  $i++;continue;//skip header
-			}
-			elseif ($i==2)//blank
-			{			  
-			  $i++;continue;//skip header
-			}
-			elseif ($i==3)//detail header 
-			{				
-				//cari id header
-			   $jump = 3;
-			  for ($n=2;;$n+=$jump)
-			  {				  
-				  if ($csv[0][$n]=='') break;
-				  $_kelas = explode(':',$csv[0][$n]);
-				  if($_kelas[0]=="Ruang Operasi") $jump = 1;
-				  $kelas[$n] = $_kelas[1];
-			  }			  
-			  $i++;continue;//skip header
-			}
-			elseif ($i==4)//detail header2
-			{
-			  $i++;continue;//skip header
-			}
-			if ($csv[0][0]==''){$i++;continue;}
-			
-			/**PAU: di edit aja
-			//cleaning up
-			$sql = "DELETE FROM poly_tdk_tarif WHERE ptiid={$csv[0][0]}
-				AND fgid={$fgid} AND ttid={$ttid}";
-			//echo $sql . "<br>\r\n";
-			if ($ok) $ok = $base->dbquery($sql);
-			else return $this->rollback_and_error_page($base,"CLEANING ERROR");
-			*/
-			
-			#$base->db->debug = true;	
-			#$key = $csv[0][0]."-".$ttid."-".$fgid."-".$hcid2;
-			#echo ">>".$alldata[$key]."\r\n";		
-			$n = 2;
-			//echo $csv[0][2];
-			//foreach($kelas as $n=>$x)
-			//{				
-			  #echo ">>".$alldata[$key]."\r\n";
-			  $tarif = floatval($csv[0][$n+4]);
-			  $total = floatval($csv[0][$n]) + floatval($csv[0][$n+1]) +floatval($csv[0][$n+2]) +floatval($csv[0][$n+3]);
-			  
-			  if ($total > 0) $tarif = $total;			  
-			  if ($tarif > 0)
-			  {	
-				 $osql = $sql;			
-				$key = $csv[0][0]."-".$ttid."-".$fgid."-".$hcid2;
-				if ($alldata[$key] != '') //update
-				{				
-				  $sql = "UPDATE or_tarif_standard SET modify_id=".$_SESSION['userdata']->pid.", 
-					modify_time=NOW(), cost_dr=".number_format($csv[0][$n],2,'.',' ').",sales_rs=".number_format($csv[0][$n+1],2,'.',' ').",cost_dr_ass=".number_format($csv[0][$n+3],2,'.',' ')."
-					,sales_rs_ass=".number_format($csv[0][$n+4],2,'.',' ').",cost_dr_anas=".number_format($csv[0][$n+6],2,'.',' ').",sales_rs_anas=".number_format($csv[0][$n+7],2,'.','')."
-					,cost_dr_ass_anas=".number_format($csv[0][$n+9],2,'.',' ').",sales_rs_ass_anas=".number_format($csv[0][$n+10],2,'.',' ').",cost_dr_res=".number_format($csv[0][$n+12],2,'.',' ')."
-					,sales_rs_res=".number_format($csv[0][$n+13],2,'.',' ').",cost_dr1=".number_format($csv[0][$n+15],2,'.',' ').",sales_rs1=".number_format($csv[0][$n+16],2,'.',' ').",cost_dr2=".number_format($csv[0][$n+18],2,'.',' ')."
-					,sales_rs2=".number_format($csv[0][$n+19],2,'.',' ').",cost_dr3=".number_format($csv[0][$n+21],2,'.',' ').",sales_rs3=".number_format($csv[0][$n+22],2,'.',' ').",cost_dr4=".number_format($csv[0][$n+24],2,'.','')."
-					,sales_rs4=".number_format($csv[0][$n+25],2,'.',' ').",cost_dr5=".number_format($csv[0][$n+27],2,'.',' ').",sales_rs5=".number_format($csv[0][$n+28],2,'.',' ').",tarif_kamar=".number_format($csv[0][$n+30],2,'.',' ')."
-					,cost_dr_alat=".number_format($csv[0][$n+31],2,'.',' ').",sales_rs_alat=".number_format($csv[0][$n+32],2,'.',' ')." WHERE otdkid={$csv[0][0]} AND hcid=$hcid2 AND fgid=$fgid AND ttid=$ttid";
-				}
-				else //new
-				{
-				  $sql = "INSERT INTO or_tarif_standard (fgid,ttid,hcid,cost_dr,sales_rs,cost_dr_ass,sales_rs_ass,cost_dr_anas,sales_rs_anas,cost_dr_ass_anas,sales_rs_ass_anas,cost_dr_res,sales_rs_res,cost_dr1,sales_rs1,cost_dr2,sales_rs2,cost_dr3,sales_rs3,cost_dr4,sales_rs4,cost_dr5,sales_rs5,tarif_kamar,cost_dr_alat,sales_rs_alat,create_id,modify_id) 
-							VALUES ({$csv[0][0]},{$csv[0][2]},{$csv[0][4]},".floatval($csv[0][$n]).",".floatval($csv[0][$n+1]).",".floatval($csv[0][$n+2]).",".floatval($csv[0][$n+3]).",".floatval($csv[0][$n+4]).",".floatval($csv[0][$n+5]).",".floatval($csv[0][$n+6]).",".floatval($csv[0][$n+7]).",".floatval($csv[0][$n+8]).",".floatval($csv[0][$n+9]).",".floatval($csv[0][$n+10])."
-							".floatval($csv[0][$n+11]).",".floatval($csv[0][$n+12]).",".floatval($csv[0][$n+13]).",".floatval($csv[0][$n+14]).",".floatval($csv[0][$n+15]).",".floatval($csv[0][$n+16]).",".floatval($csv[0][$n+17]).",".floatval($csv[0][$n+18]).",".floatval($csv[0][$n+19]).",".floatval($csv[0][$n+20]).",".floatval($csv[0][$n+21]).",".floatval($csv[0][$n+22]).",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
-				}				
-				if ($ok) $ok = $base->dbquery($sql);				
-				else return $this->rollback_and_error_page($base,"INSERT ERROR $sql");
-				#echo $sql ."<br>\r\n";
-			  }
-			  else
-			  {
-					$osql = $sql;
-					$key = $csv[0][0];		
-					if ($alldata[$key] != '') //update
-					{
-				  $sql = "UPDATE or_tarif_standard SET modify_id=".$_SESSION['userdata']->pid.", 
-					modify_time=NOW(), cost_dr=".number_format($csv[0][$n],2,'.',' ').",sales_rs=".number_format($csv[0][$n+1],2,'.',' ').",cost_dr_ass=".number_format($csv[0][$n+3],2,'.',' ')."
-					,sales_rs_ass=".number_format($csv[0][$n+4],2,'.',' ').",cost_dr_anas=".number_format($csv[0][$n+6],2,'.',' ').",sales_rs_anas=".number_format($csv[0][$n+7],2,'.',' ')."
-					,cost_dr_ass_anas=".number_format($csv[0][$n+9],2,'.',' ').",sales_rs_ass_anas=".number_format($csv[0][$n+10],2,'.',' ').",cost_dr_res=".number_format($csv[0][$n+12],2,'.',' ')."
-					,sales_rs_res=".number_format($csv[0][$n+13],2,'.',' ').",cost_dr1=".number_format($csv[0][$n+15],2,'.',' ').",sales_rs1=".number_format($csv[0][$n+16],2,'.','').",cost_dr2=".number_format($csv[0][$n+18],2,'.','')."
-					,sales_rs2=".number_format($csv[0][$n+19],2,'.',' ').",cost_dr3=".number_format($csv[0][$n+21],2,'.',' ').",sales_rs3=".number_format($csv[0][$n+22],2,'.','').",cost_dr4=".number_format($csv[0][$n+24],2,'.','')."
-					,sales_rs4=".number_format($csv[0][$n+25],2,'.',' ').",cost_dr5=".number_format($csv[0][$n+27],2,'.',' ').",sales_rs5=".number_format($csv[0][$n+28],2,'.',' ').",tarif_kamar=".number_format($csv[0][$n+30],2,'.',' ')."
-					,cost_dr_alat=".number_format($csv[0][$n+31],2,'.',' ').",sales_rs_alat=".number_format($csv[0][$n+32],2,'.',' ')." WHERE otdkid={$csv[0][0]} AND hcid=$hcid2 AND fgid=$fgid AND ttid=$ttid";
-						if ($ok) $ok = $base->dbquery($sql);
-						else return $this->rollback_and_error_page($base,"INSERT ERROR $osql");
-						#echo $sql ."<br>\r\n";
-					}
-			  }			  
-			//}
-			$oks = $base->dbquery($sql_update_desc);
-			
-		  }	 
-		  if ($ok) {echo "<b>OK.</b>"; $ok = $base->db->commitTrans();}
-		  else return $this->rollback_and_error_page($base,"UPDATE ERROR");
-		}
-		/*-- upload : to database --*/
-	
-		//company
-		$sql = "SELECT fgname,fgid FROM firm_group ORDER BY fgid";
-		$rs = $base->dbQuery($sql);
-		$ctipe = $rs->getMenu2('fgid',$fgid,false,0);
-
-		//tipe tariff
-		$sql = "SELECT ttname,ttid FROM tariff_type ORDER BY ttid";
-		$rs = $base->dbQuery($sql);
-		$ttipe = $rs->getMenu2('ttid',$ttid,false,0);
-	
-		//class
-		$sql = "SELECT class_name,hcid FROM hotel_class WHERE is_delete IS NOT TRUE and hcid <> 0 order by hcid";
-		$rs = $base->dbquery($sql);
-		$cclass = $rs->getMenu2('hcid',$hcid,false,0);
-		
-		$tpl->assign(array(
-		  'CTIPE'   => $ctipe,
-          'Company Type' => $base->getLang('Tarif Group Perusahaan'),
-          'TITLE'	=> $base->getLang('Download Tarif Operasi'),
-          'TITLE2'	=> $base->getLang('Upload Tariff'),
-          'SID'	=> MYSID,
-          'Tariff Type' => $base->getLang('Tarif Dokter'),          
-          'TTIPE'	=> $ttipe,
-          'Class Type'	=> $base->getLang('Nama Kelas'),
-          'CCLASS'	=> $cclass,          
-		));
-		
-		$this->tpl = $tpl;
-  }/*}}}*/
 
  function sub_tarif_operasi_upload($base,$romid="")/*{{{*/
  {
@@ -449,9 +100,26 @@ class tarif_operasi_upload extends operasi
 					$hdr[] = '';
 					$hdr[] = '';
 					$hdr2[] = $rs->fields['judul'].':'.$rs->fields['nomor'];
+					$hdr2[] = '';
 					$hdr2[] = '';				
 					$hdr3[] = 'KAMAR';				
 					$hdr3[] = 'KSO';
+					$hdr3[] = 'UNIT COST';
+				}
+				else if($rs->fields['judul']=="Pemakaian Alat"){
+					$hdr[] = '';
+					$hdr[] = '';
+					$hdr[] = '';
+					$hdr[] = '';
+					$hdr[] = '';
+					$hdr2[] = $rs->fields['judul'].':'.$rs->fields['nomor'];
+					$hdr2[] = '';
+					$hdr2[] = '';
+                                        $hdr2[] = '';
+					$hdr3[] = 'DR';
+					$hdr3[] = 'RS';
+					$hdr3[] = 'TOTAL';
+					$hdr3[] = 'UNIT COST';
 				}
 				elseif($rs->fields['judul']=="Dokter Operator")
 				{
@@ -578,10 +246,12 @@ class tarif_operasi_upload extends operasi
 				
 				$arr[] = number_format($rs2->fields['tarif_kamar'],2,".","");
 				$arr[] = number_format($rs2->fields['kso'],2,".","");
+				$arr[] = number_format($rs2->fields['unit_cost_ro'],2,".","");
 				
 				$arr[] = number_format($rs2->fields['cost_dr_alat'],2,".","");
 				$arr[] = number_format($rs2->fields['sales_rs_alat'],2,".","");
 				$arr[] = number_format($rs2->fields['cost_dr_alat'] + $rs2->fields['sales_rs_alat'],2,".","");
+				$arr[] = number_format($rs2->fields['unit_cost_alat'],2,".","");
 				
 				$rs2->moveNext();
         	}
@@ -593,7 +263,7 @@ class tarif_operasi_upload extends operasi
 	/*-- upload : to database --*/
 	elseif ($mode == 'upload')
 	{
-		 //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		
 		$periode_id = $this->get_var('periode_id_upload');
 		$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
@@ -659,7 +329,7 @@ class tarif_operasi_upload extends operasi
 			elseif ($i==3)//detail header 
 			{
 	 			//cari ID hcid
-				for ($n=4;;$n+=39)
+				for ($n=4;;$n+=41)
 				{		  		
 					if ($csv[0][$n]=='') break;
 					$_kelas = explode(':',$csv[0][$n]);
@@ -793,9 +463,11 @@ class tarif_operasi_upload extends operasi
 						
 						$rec['tarif_kamar']		= number_format($csv[0][$n+34],2,'.','');
 						$rec['kso']				= number_format($csv[0][$n+35],2,'.','');
+						$rec['unit_cost_ro']	= number_format($csv[0][$n+36],2,'.','');
 						
-						$rec['cost_dr_alat']	= number_format($csv[0][$n+36],2,'.','');
-						$rec['sales_rs_alat']	= number_format($csv[0][$n+37],2,'.','');
+						$rec['cost_dr_alat']	= number_format($csv[0][$n+37],2,'.','');
+						$rec['sales_rs_alat']	= number_format($csv[0][$n+38],2,'.','');
+						$rec['unit_cost_alat']	= number_format($csv[0][$n+40],2,'.','');
 							
 						
 						$cek_ortsid = $base->dbGetOne("SELECT count(ortsid) 

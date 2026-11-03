@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- FT-229176-TC91882-Mapping_Discount[AI] START -->
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+</top>
+<mid><part type="graphical" name="kasir.alasan_diskon" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>
+<!-- FT-229176-TC91882-Mapping_Discount[AI] END -->

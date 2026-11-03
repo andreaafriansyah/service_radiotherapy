@@ -1,113 +1,456 @@
-<!-- START: edit_diagnosa_diet.html -->
 <style type="text/css">
-    #datesel select { float: left; width: 25%; }
+    /* Reset & Base */
+    .forms * {
+        box-sizing: border-box;
+    }
+    
+    /* Typography & Header */
+    header h4 {
+        margin: 0 0 15px 0;
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    /* Layout Profil Pasien (Modern Card & Grid) */
+    .modern-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px 20px;
+    }
+    .profile-item {
+        display: flex;
+        flex-direction: column;
+    }
+    .profile-item.full-width {
+        grid-column: 1 / -1;
+    }
+    .profile-item.half-width {
+        grid-column: span 2;
+    }
+    .profile-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 4px;
+        letter-spacing: 0.5px;
+    }
+    .profile-value {
+        font-size: 13px;
+        color: #1e293b;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    /* Modern Select Inputs */
+    .modern-select {
+        font-size: 13px;
+        padding: 8px 12px;
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #334155;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+    .modern-select:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        background-color: #ffffff;
+    }
+
+    /* Tabel Unified Modern */
+    .table-wrapper {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        overflow-x: auto;
+        background: #fff;
+    }
+    .unified-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1100px;
+    }
+    .unified-table th {
+        background-color: #216295fa;
+        color: #f1f5f9;
+        text-align: center;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 14px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+    }
+    .unified-table td {
+        border-bottom: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        padding: 12px 10px;
+        vertical-align: top;
+        width: 12.5%;
+    }
+    .unified-table th:last-child,
+    .unified-table td:last-child {
+        border-right: none;
+    }
+    .row-label th {
+        background-color: #f8fafc;
+        color: #334155;
+        font-size: 12px;
+        text-align: left;
+        padding: 10px 14px;
+        border-top: 2px solid #e2e8f0;
+    }
+
+    /* Item Makanan & Tombol dalam Tabel */
+    .col-item {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .col-item span {
+        font-size: 12px;
+        color: #334155;
+        line-height: 1.4;
+        word-wrap: break-word;
+    }
+    .col-item-actions {
+        display: flex;
+        gap: 6px;
+    }
+    .col-item-actions button {
+        flex: 1;
+        font-size: 11px;
+        padding: 4px 0;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    /* Asumsi ada tombol edit & delete dari core sistem Anda */
+    .col-item-actions button:first-child { 
+        background: #f1f5f9; color: #475569; border-color: #cbd5e1;
+    }
+    .col-item-actions button:first-child:hover { background: #e2e8f0; }
+    .col-item-actions button:last-child { 
+        background: #fee2e2; color: #ef4444; border-color: #fca5a5;
+    }
+    .col-item-actions button:last-child:hover { background: #fecaca; }
+
+    /* Textarea Extra Snack */
+    .extra-input {
+        width: 100%;
+        font-size: 12px;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #334155;
+        background-color: #f8fafc;
+        transition: all 0.2s ease-in-out;
+        resize: vertical; 
+        min-height: 60px; 
+    }
+    .extra-input:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        background-color: #ffffff;
+    }
+    
+    /* Footer Buttons */
+    footer {
+        margin-top: 20px;
+        padding: 10px 0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    footer input[type="button"] {
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+    }
+    footer .btn-primary {
+        background-color: #0284c7;
+        color: white;
+    }
+    footer .btn-primary:hover { background-color: #0369a1; }
+    
+    footer .btn-success {
+        background-color: #10b981;
+        color: white;
+    }
+    footer .btn-success:hover { background-color: #059669; }
+    
+    footer .btn-default {
+        background-color: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+    footer .btn-default:hover { background-color: #e2e8f0; }
 </style>
 
 <form name="frm" id="frm" method="POST" action="?mod=konsul_gizi_noheader&cmd=edit_diagnosa_diet&regpid={VREGPID}&act=yes&{SID}" class="forms">
-  <input type="hidden" name="from" id="from" value="{VFROM}" />
+    <input type="hidden" name="from" id="from" value="{VFROM}" />
+    <input type="hidden" name="idmak" value="{VIDMAK}" />
+    <input type="hidden" name="regpid" value="{VREGPID}" />
 
-	<header>{TITLE}</header>
+    <header>
+        <h4>{TITLE}</h4>
+    </header>
 
-	<div class="form-bg padding-10">
-        <fieldset class="fth">
-            <div>
-                <label>{RM}</label>
-                <span>{VRM}</span>
+    <div class="modern-card">
+        <div class="profile-grid">
+            
+            <div class="profile-item">
+                <span class="profile-label">No. RM</span>
+                <span class="profile-value">{VRM}</span>
             </div>
-        </fieldset>
+            <div class="profile-item">
+                <span class="profile-label">Nama Pasien</span>
+                <span class="profile-value">{VNAMA}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-label">No. Registrasi</span>
+                <span class="profile-value">{VREG}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-label">Ruangan</span>
+                <span class="profile-value">{VROOM}</span>
+            </div>
 
-		<fieldset class="fth">
-            <div>
-                <label>{NAMA}</label>
-                <span>{VNAMA}</span>
+            <div class="profile-item half-width">
+                <span class="profile-label">Diagnosa</span>
+                <span class="profile-value">{VDIAG}</span>
             </div>
-        </fieldset>
+            <div class="profile-item half-width">
+                <span class="profile-label">Diet</span>
+                <span class="profile-value">{VDIET}</span>
+            </div>
 
-        <fieldset class="fth">
-            <div>
-                <label>{REG}</label>
-                <span>{VREG}</span>
+            <div class="profile-item">
+                <span class="profile-label">Bentuk Makanan</span>
+                <span class="profile-value">{bentuk_makanan}</span>
             </div>
-        </fieldset>
+            <div class="profile-item">
+                <span class="profile-label">Status</span>
+                <span class="profile-value">{status}</span>
+            </div>
+            
+            <div class="profile-item full-width" style="border-top: 1px dashed #e2e8f0; margin-top: 5px; padding-top: 15px;"></div>
 
-        <fieldset class="fth">
-            <div>
-                <label>{ROOM}</label>
-                <span>{VROOM}</span>
+            <div class="profile-item">
+                <span class="profile-label">Kelompok Diet</span>
+                <div class="custom-combo">{COMBO_KELOMPOK_DIET}</div>
             </div>
-        </fieldset>
+            <div class="profile-item">
+                <span class="profile-label">Rute Pemberian</span>
+                <div class="custom-combo">{COMBO_RUTE_PEMBERIAN}</div>
+            </div>
+            <div class="profile-item">
+                <span class="profile-label">Jam Pemberian</span>
+                <div class="custom-combo">{COMBO_JAM}</div>
+            </div>
+            <div class="profile-item">
+                <span class="profile-label">Type</span>
+                <div class="custom-combo">{COMBO_TYPE}</div>
+            </div>
 
-        <fieldset class="fth">
-            <div>
-                <label>{DIAG}</label>
-                {VDIAG}
-            </div>
-        </fieldset>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var combos = document.querySelectorAll('.custom-combo select');
+            combos.forEach(function(el) {
+                el.classList.add('modern-select');
+            });
+            var minumCombo = document.querySelector('#col-8 select');
+            if(minumCombo) minumCombo.classList.add('modern-select');
 
-        <fieldset class="fth">
-            <div>
-                <label>{DIET}</label>
-                {VDIET}
-            </div>
-        </fieldset>
+            var comboMinum = document.getElementById('jenis_minuman');
+            var inputMinumLainnya = document.getElementById('jenis_minuman_lainnya');
 
-        <fieldset class="fth">
-            <div>
-                <label>{{BENTUK MAKANAN}}</label>
-                 {bentuk_makanan}
-            </div>
-        </fieldset>
+            function toggleMinumLainnya() {
+                if (comboMinum && comboMinum.value === 'Lainnya') {
+                    inputMinumLainnya.style.display = 'block';
+                } else {
+                    inputMinumLainnya.style.display = 'none';
+                    // Kosongkan nilai jika user mengganti pilihan ke opsi standar
+                    // inputMinumLainnya.value = ''; 
+                }
+            }
 
-        <fieldset class="fth">
-            <div>
-                <label>{STAT}</label>
-                {status}
-            </div>
-        </fieldset>
+            if(comboMinum) {
+                comboMinum.addEventListener('change', toggleMinumLainnya);
+                toggleMinumLainnya();
+            }
 
-	<!-- JPR: NEW SNACK -->
-        <fieldset class="thd">
-            <div>
-                <label>Snack Pagi</label>
-                {VMORNINGSNACK}
-            </div>
-        </fieldset>
-        <fieldset class="thd">
-            <div>
-                <label>Snack Siang</label>
-                {VDAYSNACK}
-            </div>
-        </fieldset>
-        <fieldset class="thd">
-            <div>
-                <label>Snack Malam</label>
-                {VNIGHTSNACK}
-            </div>
-        </fieldset>
+            // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START
+            // Diet / Non Diet => otomatis isi menu (Pagi, Snack Pagi, Siang, Snack Sore, Malam) dengan menu bernama sama
+            var comboKelDiet = document.querySelector('select[name="kelompok_diet"]');
+            if (comboKelDiet) {
+                var prevKelDiet = comboKelDiet.value;
+                comboKelDiet.addEventListener('focus', function() { prevKelDiet = this.value; });
+                comboKelDiet.addEventListener('change', function() {
+                    var pilihan = this.value;
+                    if (pilihan !== 'Diet' && pilihan !== 'Non Diet') {
+                        prevKelDiet = pilihan;
+                        return;
+                    }
+                    if (!confirm('Pilihan "' + pilihan + '" akan otomatis mengisi menu Pagi, Snack Pagi, Siang, Snack Sore, dan Malam dengan menu "' + pilihan.toUpperCase() + '", serta mengganti menu yang sudah dipilih pada slot tersebut. Lanjutkan?')) {
+                        comboKelDiet.value = prevKelDiet;
+                        return;
+                    }
+                    var form     = document.getElementById('frm');
+                    var formData = new FormData(form);
+                    // 1. Simpan extra (termasuk kelompok_diet terpilih)
+                    fetch('?mod=konsul_gizi&cmd=save_extra_snack&{SID}', { method: 'POST', body: formData })
+                        .then(function() {
+                            // 2. Auto isi menu sesuai kelompok diet
+                            return fetch('?mod=konsul_gizi&cmd=apply_kelompok_diet_menu&idmak={VIDMAK}&regpid={VREGPID}&is_family={IS_FAMILY}&kelompok_diet=' + encodeURIComponent(pilihan) + '&{SID}', { method: 'POST' });
+                        })
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            if (data && data.success) {
+                                window.location.reload();
+                            } else {
+                                alert('Gagal mengisi menu otomatis.');
+                            }
+                        })
+                        .catch(function() {
+                            alert('Terjadi kesalahan saat mengisi menu otomatis.');
+                        });
+                });
+            }
+            // FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END
+        });
+    </script>
 
-        <fieldset class="thd">
-            <div>
-                <label>Menu Pagi</label>
-                {VBREAKFAST}
-            </div>
-        </fieldset>
-         <fieldset class="thd">
-            <div>
-                <label>Menu Siang</label>
-                {VLUNCH}
-            </div>
-        </fieldset>
-         <fieldset class="thd">
-            <div>
-                <label>Menu Malam</label>
-                {VDINNER}
-            </div>
-        </fieldset>
+    <div class="table-wrapper">
+        <table class="unified-table">
+            <thead>
+                <tr>
+                    <th>MENU PAGI</th>
+                    <th>SNACK PAGI</th>
+                    <th>MENU SIANG</th>
+                    <th>SNACK SIANG</th>
+                    <th>MENU MALAM</th>
+                    <th>SNACK MALAM</th>
+                    <th>MINUM MALAM</th>
+                    <!--<th>MAKAN CAIR</th>-->
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td id="col-3">{VLIST_3}</td>
+                    <td id="col-4">{VLIST_4}</td>
+                    <td id="col-1">{VLIST_1}</td>
+                    <td id="col-5">{VLIST_5}</td>
+                    <td id="col-2">{VLIST_2}</td>
+                    <td id="col-6">{VLIST_6}</td>
+                    <td id="col-7">
+                        {COMBO_MINUMAN}
+                        <input type="text" name="jenis_minuman_lainnya" id="jenis_minuman_lainnya" class="form-control" value="{MINUMAN_LAINNYA}" placeholder="Sebutkan minuman..." style="display:none; margin-top:5px;">
+                    </td>
+                    <!--<td id="col-8">
+                        {COMBO_MINUMAN}
+                    </td>-->
+                </tr>
+
+                <tr class="row-label">
+                    <th colspan="7">EXTRA SNACK / KETERANGAN TAMBAHAN</th>
+                </tr>
+
+                <tr>
+                    <td><textarea class="extra-input" name="extra_snack_4" placeholder="Keterangan snack pagi...">{EXTRA_SNACK_4}</textarea></td>
+                    <td><textarea class="extra-input" name="extra_snack_5" placeholder="Keterangan snack siang...">{EXTRA_SNACK_5}</textarea></td>
+                    <td><textarea class="extra-input" name="extra_snack_6" placeholder="Keterangan snack malam...">{EXTRA_SNACK_6}</textarea></td>
+                    <td><textarea class="extra-input" name="extra_snack_3" placeholder="Keterangan menu pagi...">{EXTRA_SNACK_3}</textarea></td>
+                    <td><textarea class="extra-input" name="extra_snack_1" placeholder="Keterangan menu siang...">{EXTRA_SNACK_1}</textarea></td>
+                    <td><textarea class="extra-input" name="extra_snack_2" placeholder="Keterangan menu malam...">{EXTRA_SNACK_2}</textarea></td>
+                    <td><textarea class="extra-input" name="extra_snack_7" placeholder="Keterangan minum malam...">{EXTRA_SNACK_7}</textarea></td>
+                    <!--<td><textarea class="extra-input" name="extra_snack_8" placeholder="Keterangan minum cair...">{EXTRA_SNACK_8}</textarea></td>-->
+                </tr>
+            </tbody>
+        </table>
     </div>
 
-	<footer>
-		<input class="btn btn-default" type="button" name="close" id="close" value="TUTUP" onclick="window.opener.location.reload();window.close();" />
-	</footer>
+    <footer>
+        <input type="button" class="btn-primary" value="+ Tambah Menu / Snack"
+            onclick="openAddMenuWithAutoSave(); return false;">
+        <input type="button" class="btn-success" value="Simpan" onclick="saveExtraSnack()">
+        <input type="button" class="btn-default" name="close" id="close" value="Tutup" 
+            onclick="window.opener.location.reload(); window.close();" />
+    </footer>
 </form>
 
-<!-- END: edit_diagnosa_diet.html -->
+<script>
+function openAddMenuWithAutoSave() {
+    var form = document.getElementById('frm');
+    var formData = new FormData(form);
+    fetch('?mod=konsul_gizi&cmd=save_extra_snack&{SID}', {
+        method: 'POST',
+        body: formData
+    }).catch(function() {
+        // abaikan error, tetap buka popup
+    }).finally(function() {
+        NewWindow('?mod=konsul_gizi_noheader&cmd=makanan_list2&act=add&is_family={IS_FAMILY}&regpid={VREGPID}&idmak={VIDMAK}&{SID}', 'addmenu','820','650','yes');
+    });
+}
+
+function saveExtraSnack() {
+    var form = document.getElementById('frm');
+    var formData = new FormData(form);
+    
+    var btnSave = document.querySelector('input[value="Simpan"]');
+    var originalText = btnSave.value;
+    btnSave.value = "Menyimpan...";
+    btnSave.disabled = true;
+
+    fetch('?mod=konsul_gizi&cmd=save_extra_snack&{SID}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.success) {
+            alert('Gagal menyimpan data extra snack.');
+            btnSave.value = originalText;
+            btnSave.disabled = false;
+        } else {
+            if (window.opener && !window.opener.closed) {
+                window.opener.location.reload();
+            }
+            window.close();
+        }
+    })
+    .catch(function(error) {
+        alert('Terjadi kesalahan pada server.');
+        console.error(error);
+        btnSave.value = originalText;
+        btnSave.disabled = false;
+    });
+}
+</script>

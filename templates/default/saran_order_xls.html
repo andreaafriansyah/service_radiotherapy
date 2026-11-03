@@ -1,0 +1,68 @@
+<div class="general-container">
+    <div class="header" style="font-weight: bold; margin-bottom: 10px;">PERIODE : {VTGL1} - {VTGL2}</div>
+{nama_ruangan} <br> <br>
+{KATEGORI}
+<table width="100%" class="typ1"
+style="border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; border: 1px solid #ddd;">
+<thead style="background: #1A305E; color: white;">
+    <tr>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">No</th>
+<!--  <th style="padding: 10px; border: 1px solid #2c3e50;">Gudang</th> -->
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Kode Item</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Nama Item</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Satuan</th>
+        <!-- FT-235611-TC97921-Forecasting_-_Fitur_Tambahan_Perbaikan_UOM[AI] START -->
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Konversi Unit</th>
+        <!-- FT-235611-TC97921-Forecasting_-_Fitur_Tambahan_Perbaikan_UOM[AI] END -->
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Stock Akhir Gudang</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Stock Akhir Unit Lain</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Total Sisa Stock Akhir</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Stock Issue dari Gudang</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Stock Issue dari Unit</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Patient Issue dari Unit</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Total Out</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Total Days</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Rata-rata Out Harian</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Lead Time Days</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Minimum Stock (Lead Time Stock)</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Buffer Stock</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Maximum Stock</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">PO Outstanding</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">SR System</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Satuan Order</th>
+        <th style="padding: 10px; border: 1px solid #2c3e50;">Status</th>
+</tr>
+</thead>
+<tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr style="background: #ffffff; text-align: center;">
+        <td style="padding: 8px; border: 1px solid #ddd;">{VNO}</td>
+<!--  <td style="padding: 8px; border: 1px solid #ddd;">{VGUDANG}</td> -->
+        <td style="padding: 8px; border: 1px solid #ddd;">{VKODE_BARANG}</td>
+        <td style="padding: 8px; border: 1px solid #ddd; text-align: left;">{VNAMA_BARANG}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VSATUAN}</td>
+        <!-- FT-235611-TC97921-Forecasting_-_Fitur_Tambahan_Perbaikan_UOM[AI] START -->
+        <td style="padding: 8px; border: 1px solid #ddd;">{VKONVERSI}</td>
+        <!-- FT-235611-TC97921-Forecasting_-_Fitur_Tambahan_Perbaikan_UOM[AI] END -->
+        <td style="padding: 8px; border: 1px solid #ddd;">{STOK_GUDANG_BESAR}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{STOK_GUDANG_KECIL}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VKALKULASI}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{STOK_DISTRIBUSI_GD_BESAR}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{STOK_DISTRIBUSI_GD_KECIL}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VISSUE_UNIT}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VTOTAL_OUT}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VTOTAL_DAYS}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VRATA_RATA_OUT}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VLEAD}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VMINIMUM_STOCK_LEAD_TIME_STOCK}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{BUFFER_STOCK}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{MAX_STOCK}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VPO_OUTSTANDING}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{SARAN_ORDER}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;">{VSATUAN_ORDER}</td>
+        <td style="padding: 8px; border: 1px solid #ddd;"> {VSTATUS} </td>
+</tr>
+    <!-- END DYNAMIC BLOCK: row -->
+</tbody>
+</table>
+</div>

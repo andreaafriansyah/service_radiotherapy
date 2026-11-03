@@ -52,6 +52,11 @@ class farmasi_setup extends modules
 		}
 	$tpl->defineDynamicBlock('row');
 
+	$header_excel = $this->temp_kop_excel($base);
+        $tpl->assign(array(
+	  	'header_excel' => $header_excel,
+        ));
+
 	$sql_log = "SELECT 'Logistik' as name , 1 as id UNION ALL SELECT 'Farmasi' as name , 2 as id ORDER BY id ASC";
 	$rs_log = $base->dbQuery($sql_log);
 	$cb_log = $rs_log->getMenu2('is_log',$is_log,true,0,false,'class="textbox"');

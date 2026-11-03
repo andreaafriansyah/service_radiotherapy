@@ -37,7 +37,7 @@ class report_ok extends report
 	
 	function sub_report_ok($base)/*{{{*/
   	{
-    // if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $is_inp = $this->get_var('is_inp', 't');
 		$is_excel = $this->get_var('is_excel');
 
@@ -189,24 +189,66 @@ class report_ok extends report
 										WHEN b.referrer_dr = 'Dari Luar' THEN COALESCE(b.referrer_name, '')||
 											'<br>'||COALESCE(NULLIF(b.referrer_individu_perujuk, 'default'), '')
 										WHEN b.referrer_dr = 'Faskes BPJS' THEN b.nama_provider
-									END) AS perujuk,b.no_reg
+									END) AS perujuk,b.no_reg, doc_bedah.data_json->>'jenis_pembedahan' AS jenis_bedah
+                  , doc_ant.data_json->>'profilaksis_antibiotik' AS antibiotik
+                  , ant.antibiotik_jam
                 FROM or_order a
 						 LEFT JOIN or_order_tdk c on a.ooid = c.ooid
 						 LEFT JOIN or_tindakan d on c.otdkid = d.otdkid
 						 LEFT JOIN or_jenis e on e.orjid = d.orjid
 						 LEFT JOIN or_anastesi f ON (c.oaid=f.oaid)
              LEFT JOIN or_asa g ON (c.oasaid=g.oasaid)
-						 LEFT JOIN use_type j ON COALESCE(c.use_type, a.use_type) = j.utid,
-						 regpatient b
+						 LEFT JOIN use_type j ON COALESCE(c.use_type, a.use_type) = j.utid
+             LEFT JOIN regpatient b ON a.regpid = b.regpid AND a.status_approve = 1
 						 LEFT JOIN insurance_firm h ON (b.ifirm_id = h.ifirm_id)
 						 LEFT JOIN firm_type i ON (h.ftid = i.ftid)
-                WHERE a.regpid = b.regpid AND a.status_approve = 1
-                and date(a.tgl_operasi) between date('$start') and date('$end') --and a.ooid=37
+            -- ASKep jenis pembedahan
+             LEFT JOIN LATERAL (
+                SELECT d.data_json
+                FROM askep_data_list d
+                JOIN askep_list l ON l.alid = d.alid
+                WHERE d.regpid = a.regpid
+                  AND l.listcode = 'SMHG.02.064.01'
+                ORDER BY d.create_time DESC
+                LIMIT 1
+            ) doc_bedah ON true
+
+            -- ASKep antibiotik
+            LEFT JOIN LATERAL (
+                SELECT d.data_json
+                FROM askep_data_list d
+                JOIN askep_list l ON l.alid = d.alid
+                WHERE d.regpid = a.regpid
+                  AND l.listcode = 'SMHG.02.062'
+                ORDER BY d.create_time DESC
+                LIMIT 1
+            ) doc_ant ON true
+
+            LEFT JOIN LATERAL (
+                SELECT array_to_string(
+                    array_agg(
+                        x.value || ' - ' ||
+                        COALESCE(doc_ant.data_json ->> ('jam_antibiotik' || x.idx), '')
+                        ORDER BY x.idx::int
+                    ),
+                    '<br>'
+                ) AS antibiotik_jam
+                FROM (
+                    SELECT
+                        regexp_replace(kv.key, '[^0-9]', '', 'g') AS idx,
+                        kv.value
+                    FROM jsonb_each_text(doc_ant.data_json) kv
+                    WHERE kv.key LIKE 'antibiotik%'
+                      AND kv.value <> ''
+                ) x
+            ) ant ON true
+
+                WHERE date(a.tgl_operasi) between date('$start') and date('$end') --and a.ooid=37
                 $addsql
                 GROUP BY a.ooid,b.pid,b.reg_date,b.discharge_date,a.tgl_operasi,a.tgl_selesai,a.doctor_id
                 		,a.log_operasi,a.is_odc,e.nama,d.tdkname,c.ootid,a.regpid
 						, f.oa_name, g.asa_name,h.ifirm_name, c.detail_tindakan, j.utname, c.jam_masuk_kamar_ok,c.jam_keluar_kamar_ok,c.jam_selesai_operasi,COALESCE(i.type_name,'PRIBADI')
-						, b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.nama_provider, b.referrer_individu_perujuk,b.no_reg
+						, b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.nama_provider, b.referrer_individu_perujuk,b.no_reg, doc_bedah.data_json,ant.antibiotik_jam,doc_ant.data_json
                 ORDER BY a.tgl_operasi, a.ooid asc";
 
 		$rs = $base->dbQuery($sql);
@@ -250,6 +292,18 @@ class report_ok extends report
         $wkt_s .= $rs->fields['tgl_tindakan'] == '' ? '' : ' '.date('H:i:s', strtotime($rs->fields['tgl_tindakan']));
 
         $umur = str_replace(array("years", "mons", "days", "year", "mon", "day"), array("Thn", "Bln", "Hr", "Thn", "Bln", "Hr"), $rs->fields['umur']);
+
+        if($rs->fields['jenis_bedah'] == 1) {
+          $jenis_bedah = 'Bersih';
+        } elseif ($rs->fields['jenis_bedah'] == 2) {
+          $jenis_bedah = 'Bersih Tercemar';
+        } elseif ($rs->fields['jenis_bedah'] == 3) {
+          $jenis_bedah = 'Tercemar';
+        } elseif ($rs->fields['jenis_bedah'] == 4) {
+          $jenis_bedah = 'Kotor';
+        } else {
+          $jenis_bedah = '-';
+        }
 				
 				/*
 				$sql = "SELECT distinct b.tdkname
@@ -331,6 +385,8 @@ class report_ok extends report
               'ICD9BOX'     =>$icd9view,
 							'VPERUJUK'              => str_replace('<br>','<br style="mso-data-placement:same-cell;">',$rs->fields['perujuk']),
 							'VNO_REG'		=> $rs->fields['no_reg'],
+              'VJENIS_BEDAH' => $jenis_bedah,
+              'VANTIBIOTIK'		=> ($rs->fields['antibiotik'] == 't1') ? $rs->fields['antibiotik_jam'] : '-',
     				));
                 }else{
                     $tpl->assignDynamic('row', array(
@@ -369,6 +425,8 @@ class report_ok extends report
               'ICD9BOX'     =>$icd9view,
 							'VPERUJUK'              => str_replace('<br>','<br style="mso-data-placement:same-cell;">',$rs->fields['perujuk']),
 							'VNO_REG'	=> $rs->fields['no_reg'],
+              'VJENIS_BEDAH' => $jenis_bedah,
+              'VANTIBIOTIK'		=> $rs->fields['antibiotik_jam'],
     				));
                 }
     			//echo "<br/>regpid=".$rs->fields['regpid']." cek=".$regpidCek;	

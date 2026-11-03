@@ -44,7 +44,10 @@
         <cell>{KET}</cell>
         <cell>{UNIT}</cell>
         <cell>{THARGA}</cell>
-        <cell xmlcontent="true">{DISCOUNT_TYPE}<option value="n">Normal</option><option value="f">Disc. Dr.</option><option value="s">Disc. RS</option><option value="d">Discount Semua</option></cell>
+        <!-- BG-245872-TC105634-jurnal_diskon_campuran[AI] START -->
+        <!-- opsi Discount Campuran hanya muncul utk baris yg sudah bill_type 'c' (di-set dari modul pasien), tidak bisa dipilih dari kasir -->
+        <cell xmlcontent="true">{DISCOUNT_TYPE}<option value="n">Normal</option><option value="f">Disc. Dr.</option><option value="s">Disc. RS</option><option value="d">Discount Semua</option>{OPT_DISC_CAMPURAN}</cell>
+        <!-- BG-245872-TC105634-jurnal_diskon_campuran[AI] END -->
         <cell>{DISCOUNT_P}</cell>
         <cell>{DISCOUNT_RP}</cell>
         <cell>{DIJAMIN_P}</cell>

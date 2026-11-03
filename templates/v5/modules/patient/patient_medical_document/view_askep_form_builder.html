@@ -54,6 +54,23 @@ $(document).ready(function() {
             $this = null;
         });
 }
+
+	const darimana = "{DARIMANA}";
+        if(darimana == "info_regis"){
+                $("#ribbon").remove();
+                $('#header').remove();
+                $('#left-panel').remove();
+                var sapri = $('.side-nav')[0];
+                $(sapri).parent().remove();
+
+                var widgetGrid = $('#widget-grid');
+                var mantap = widgetGrid.children().children().children();
+                widgetGrid.children().children().removeClass('col-sm-10');
+                mantap[2].remove();
+
+                $('#main').css('margin-top','0');
+                $('#content').css('padding-top','0');
+        }
 });
 	</script>
 <div class="row">
@@ -123,19 +140,21 @@ $(document).ready(function() {
                       <input class="form-control" type="hidden" id="is_use_esign_configs" value="{IS_USE_ESIGN_CONFIGS}">
                       <input class="form-control" type="hidden" id="esign_driver" value="{ESIGN_DRIVER}">
                       <input class="form-control" type="hidden" myid="check_cara" name="user_id" value="{VUSER_ID}">
+                      <input class="form-control" type="hidden" myid="check_cara" name="dpjp_id" value="{DPJP_ID}">
+                      <input class="form-control" type="hidden" id="is_doc_need_access" value="{IS_DOK_NEED_ACCESS}">
+                      <input class="form-control" type="hidden" id="is_doc" value="{IS_DOC}">
+                      <input class="form-control" type="hidden" myid="check_cara" name="ip_address_user" id="ip_address_user">
 											<input id="save_draft" class="btn btn-primary" type="button"
-												onClick="AskepForm.saveAskep('draft', '{caller}');" 
+												onClick="AskepForm.saveAskep('draft', '{caller}', '{close_after_save}', '{print_after_save}');" 
 												value=" Save Draft "> </input>
 											<input id="save_final" name="save_final" class="btn btn-primary" type="button" 
-												onClick="AskepForm.saveAskep('final', '{caller}');" 
+												onClick="AskepForm.saveAskep('final', '{caller}', '{close_after_save}', '{print_after_save}');" 
 												value=" Save Final "> </input>
 											<input class="btn btn-default" type="button" 
 												onClick="showHistory('templates/v5/modules/patient/patient_medical_document/?cmd=historyAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
 												value=" History "> </input>
 											<!-- <input style="display:{VSHOWPRINT}" class="btn" type="button" onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" value=" Print "> </input>-->
-											<input style="" class="btn" type="button" 
-												onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
-												value=" Print "> </input>
+                      {BUTTON_PRINT}
 											<input id="butuh_verif" name="butuh_verif" type="checkbox" 
 												value="t" {chk_butuh_verif} {disable_verif}
 											>
@@ -431,6 +450,12 @@ var _PATH = '{RELPATH}';
 var myrnd='{RND}';
 var is_read_only='{IS_FINAL}';
 var alid='{ALID}';
+// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] START
+var my_alid='{MY_ALID}';
+var is_superadmin='{IS_SUPERADMIN}';
+// PF-223790-TC91204-CR_2400_-_Penyederhanaan_Fitur_Resume_Medis_Rawat_Jalan[AI] END
+var iform = '{IFORM}';
+var mandatory_for_icd10 = '{MANDATORY_FOR_ICD10}';
 
 var data_jason = '{MYJSON}';
 data_jason = data_jason.replace(/\n/g,"\\n");
@@ -464,6 +489,12 @@ function showHistory(Url) {
     if (parseInt(navigator.appVersion) >= 4) jendela.window.focus();
 
 }
+
+    setIpUserMan();
+    function setIpUserMan(){
+      $('#ip_address_user').val(window.location.origin);
+      //console.log('ip jalan');
+    }
 
 /* tampilkan semua data SOAP / all data soap */
     $("#divBtnCI").off('click', '#myhistIntergrasi').on('click', '#myhistIntergrasi', function(){
@@ -532,6 +563,10 @@ function showHistory(Url) {
           }
       });
 
+    });
+
+    $(document).ajaxStop(function() {
+	$('input[name="regnum"]').val('{regnum}');
     });
 
 </script>

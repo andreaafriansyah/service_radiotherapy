@@ -502,7 +502,7 @@ class bank_darah extends modules
                     FROM poly_tdk_sub a
                     INNER JOIN poly_tdk_list_sub b ON a.ptsid=b.ptsid
                     INNER JOIN poly_tdk_list c ON b.ptiid=c.ptiid
-                    WHERE a.did = 46 and a.ptsid=51
+                    WHERE a.did = 46 and a.ptsid=51 AND c.is_del IS FALSE
                     ORDER BY c.tdkname ASC";
         $rs_tdk  = $base->dbQuery($sql_tdk);
         $cb_tdk  = $rs_tdk->getMenu2('ptiid',$rs->fields['ptiid'],true,false,0,'class="textbox" id="ptiid" required="required"');
@@ -511,7 +511,7 @@ class bank_darah extends modules
                     FROM poly_tdk_sub a
                     INNER JOIN poly_tdk_list_sub b ON a.ptsid=b.ptsid
                     INNER JOIN poly_tdk_list c ON b.ptiid=c.ptiid
-                    WHERE a.did = 46 and a.ptsid=129
+                    WHERE a.did = 46 and a.ptsid=129 AND c.is_del IS FALSE
                     ORDER BY c.tdkname ASC";
         $rs_tdk_afiat  = $base->dbQuery($sql_tdk_afiat);
         $cb_tdk_afiat  = $rs_tdk_afiat->getMenu2('ptiid_afiat',$rs->fields['ptiid_afiat'],true,false,0,'class="textbox" id="kode_jenis" required="required"');
@@ -548,8 +548,8 @@ class bank_darah extends modules
         $record['volume']   = $volume;
         $record['kode_jenis'] = $kode_jenis;
         $record['gol_darah']   = $gol_darah;
-				$record['rhesus']   = $rhesus;
-				$record['ptiid']   = $ptiid;
+        $record['rhesus']   = $rhesus;
+        $record['ptiid']   = $ptiid;
         $record['ptiid_afiat']   = $ptiid_afiat;
 
         if($act=='1' && $kode_brg!=''){
@@ -2805,6 +2805,13 @@ die();*/
 	$volume          = $this->get_var('volume');
 	$rs_reg = $base->dbQuery("SELECT a.pid, a.regpid,a.current_dept_nr as did,a.fgid from regpatient a,bank_darah_order b where a.regpid=b.regpid and b.bdid=".$bdid);
 
+	$no_kantong_trimmed = array_map('trim', $no_kantong);
+	$kode_brg_filter = "'" . implode("', '", $kode_brg) . "'";
+	$no_kantong_filter = "'" . implode("', '", $no_kantong_trimmed) . "'";
+	$check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ($kode_brg_filter) AND no_kantong IN ($no_kantong_filter) AND kode_gk = $kode_gk");
+	if($check_stock <= 0){
+		die('<script language="JavaScript">alert(\'Stok dengan kode '.$kode.', no kantong '.$no_kantong.' tidak mencukup.\');history.back(-1);</script>');
+	}
 
         $base->db->beginTrans();
 
@@ -3494,6 +3501,15 @@ die();*/
         $rs  = $base->dbQuery($sql);
 
         while(!$rs->EOF){
+	    $kode_gk = $rs->fields['kode_gk'];
+	    $kode_brg = $rs->fields['kode_brg'];
+  	    $no_kantong = $rs->fields['no_kantong'];
+	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ('$kode_brg') AND no_kantong IN ('$no_kantong') AND kode_gk = $kode_gk");
+
+	    if($check_stock <= 0){
+		$base->db->rollbackTrans();
+		die('<script language="JavaScript">alert(\'Stok dengan kode '.$kode.', no kantong '.$no_kantong.' tidak mencukup.\');window.close();</script>');
+	    }
             $ok = $base->dbQuery("UPDATE bank_darah_terima_detail SET is_retur='f' where kode_terima='".$rs->fields['kode_terima']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
 
             $rs->movenext();
@@ -4138,6 +4154,15 @@ die();*/
         $rs  = $base->dbQuery($sql);
 
         while(!$rs->EOF){
+	    $kode_gk = $rs->fields['kode_gk'];
+	    $kode_brg = $rs->fields['kode_brg'];
+  	    $no_kantong = $rs->fields['no_kantong'];
+	    $check_stock = $base->dbGetOne("SELECT SUM(vol) FROM bank_darah_stok WHERE kode_brg IN ('$kode_brg') AND no_kantong IN ('$no_kantong') AND kode_gk = $kode_gk");
+
+	    if($check_stock <= 0){
+		$base->db->rollbackTrans();
+		die('<script language="JavaScript">alert(\'Stok dengan kode '.$kode.', no kantong '.$no_kantong.' tidak mencukup.\');window.close();</script>');
+	    }
             $ok = $base->dbQuery("UPDATE bank_darah_pemberian SET is_retur='f' where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
             $hasil = $base->dbGetOne("SELECT hasil from bank_darah_pemberian where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
 
@@ -4400,7 +4425,7 @@ die();*/
 
         $sql = "SELECT e.tgl_pengambilan as tanggal,e.no_kantong,(CASE WHEN g.ifirm_name IS NOT NULL THEN g.ifirm_name ELSE 'UMUM' END) as jenis_bayar
                     , r.pid,get_name(r.pid) as nama,AGE(p.date_birth) as umur,b.gol_darah,b.rhesus,f.nama_jenis,e.hasil,e.keterangan
-                    ,r.is_inpatient, c.name_formal as department,d.class_name||' / '||d.room_prefix||' / '||d.bed_prefix  as ruangan, pp.name_real as dpjp
+                    ,r.is_inpatient, c.name_formal as department,d.class_name||' / '||d.room_prefix||' / '||d.bed_prefix  as ruangan, pp.name_real as dpjp, r.no_reg
                FROM bank_darah_order a
               INNER JOIN bank_darah_pemberian e ON e.bdid=a.bdid
               INNER JOIN mst_darah b ON e.kode_brg=b.kode_brg
@@ -4439,6 +4464,7 @@ die();*/
                 'VHASIL'        => $rs->fields['hasil']==1 ? 'Compatible' : 'Incompatible',
 		'VKET'          => $rs->fields['keterangan'],
 		'VDPJP'         => $rs->fields['dpjp'],
+		'VNOREG'        => $rs->fields['no_reg']
             ));
 
             $tpl->parseConcatDynamic('row');

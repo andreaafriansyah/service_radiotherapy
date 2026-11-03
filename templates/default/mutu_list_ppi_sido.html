@@ -1,4 +1,33 @@
 <!-- START: mutu_list_ppi_sido.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+    $('[name="dept"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 
 <script type="text/javascript">
 	function viewData (mlpid) {
@@ -11,7 +40,8 @@
 		//$link += "&y="+frm.y.value;
 		$link += "&tgl1="+frm.tgl1.value;
 		$link += "&tgl2="+frm.tgl2.value;
-		$link += "&room_id="+frm.room_id.value;
+		//$link += "&room_id="+frm.room_id.value;
+		$link += "&dept="+frm.dept.value;
 
 		if (type == 1) {
 			$link += "&is_excel=yes";
@@ -86,6 +116,7 @@
 				<th width="5%">{SEX}</th>
 				<th width="10%">{ADDR}</th>
 				<th width="10%">{DOC}</th>
+				<th width="10%">{UNIT}</th>
 				<th width="10%">{ROOM}</th>
 				<th width="5%">{LAMA}</th>
 				<th width="10%">{DIAG}</th>
@@ -112,6 +143,7 @@
 				<td align="center">{VSEX}</td>
 				<td>{VADDR}</td>
 				<td>{VDOC}</td>
+				<td>{VDEPT}</td>
 				<td>{VROOM}</td>
 				<td align="center">{VLAMA}</td>
 				<td>{VDIAG}</td>
@@ -130,7 +162,7 @@
 		</tbody>
 	</table>
 
-	<input class="btn btn-primary" type="button" name="tambah" id="tambah" value="{TAMBAH}" onclick="viewData('0');" />
+	<input class="btn btn-primary" style="margin-top: 10px;" type="button" name="tambah" id="tambah" value="{TAMBAH}" onclick="viewData('0');" />
 <!-- </div> -->
 </div>
 

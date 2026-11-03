@@ -55,7 +55,13 @@ class registrasi_hemo extends Patient
     // cek blackist
     if($this->_is_blackist($base, $pid) == 't') die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$pid.'\');</script>');
 
-    $tpl = $base->_get_tpl('patient_form_admit_hemo.html');
+	$set_mode = $base->dbgetone("select data from configs_rs where confname = 'pendaftaran_dan_tpa'");
+
+	if($set_mode == 't'){
+		$tpl = $base->_get_tpl('patient_form_admit_hemo.html');
+	}else{
+		$tpl = $base->_get_tpl('patient_form_admit_hemo_ori.html');
+	}
 		$tpl->defineDynamicBlock('param');
 		$tpl->defineDynamicBlock('row');
 		$tpl->assign('TIPE',$this->get_var('tipe'));
@@ -491,6 +497,12 @@ class registrasi_hemo extends Patient
 		$dochemo_id = $this->P['dochemo_id'];
 		//echo 'doc:'.$dochemo_id;
 		//die('stop'.$date);
+
+		$tpa_id = $this->get_var('tpa_id', '', 'txt');
+		$firm_tpa = $this->get_var('firm_tpa', '', 'txt');
+		$coorporate = $this->get_var('coorporate', '', 'txt');
+
+		$is_config_tpa = $base->dbGetone("select data from configs_rs a where a.confname = 'pendaftaran_dan_tpa'");
 		
 		$rujukan = $this->get_var('rujukan');
 		if($rujukan == '1')//dr dari dalam
@@ -501,13 +513,25 @@ class registrasi_hemo extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = $this->get_var('doc_id');
+			$ref_spesialis = "";
 		}elseif($rujukan == '2'){  //dr dari luar
 			$ref_dr = "Dari Luar";
-			$ref_name = $this->get_var('nama_luar');
-			$ref_ind_per = $this->get_var('individu_perujuk');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// nama_luar_alm adalah field Nama Institusi yang sebenarnya dipakai di template (bukan nama_luar,
+			// yang merupakan field lain milik section Faskes BPJS - beda konteks)
+			$ref_name = $this->get_var('nama_luar_alm');
 			$ref_addr = $this->get_var('alm_luar');
-			$rdid = $this->get_var('id_luar');
+			// rdid yang disimpan harus leaf (Sub Asal Rujukan kalau ada), bukan Asal Rujukan mentah -
+			// sesuai aturan parent (FASKES/KOMUNITAS) tidak boleh punya data perujuk langsung
+			$sub_tipe_luar = $this->get_var('sub_tipe_luar', '', 'int');
+			$rdid = $sub_tipe_luar ? $sub_tipe_luar : $this->get_var('id_luar', '', 'int');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			// individu_perujuk diisi otomatis dari teks Nama Perujuk yang dipilih di dropdown mapping (plnprid), bukan freetext manual lagi
+			$ref_ind_per = $this->get_var('individu_perujuk');
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 			$ref_int_dr = "";
+			$ref_spesialis = $this->get_var('specialist_id');
 		}elseif($rujukan == '3'){	//keinginan sendiri
 			$ref_dr = "Keinginan Sendiri";
 			$ref_name = "";
@@ -515,6 +539,7 @@ class registrasi_hemo extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
+			$ref_spesialis = "";
         }elseif($rujukan == '4'){   //keinginan sendiri
             $ref_dr = "Faskes BPJS";
             $ref_name = "";
@@ -522,6 +547,7 @@ class registrasi_hemo extends Patient
             $ref_addr = "";
             $rdid = NULL;
             $ref_int_dr = "";
+			$ref_spesialis = "";
         }
 		//$reg_pro = $this->get_var('pros_msk');
 		$doc_id = $this->get_var('doc_id');
@@ -551,17 +577,28 @@ class registrasi_hemo extends Patient
 		$record_reg['no_sep']= $this->get_var('no_sjp');
 		$record_reg['tgl_sep']= $this->get_var('tgl_sep');
         }
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+		// autosave perujuk (luar rs) - DINONAKTIFKAN, sama seperti di act_admit_jalan/registrasi_radiologi/registrasi_laboratory/registrasi_rehab/mcu.
+		// Institusi (perujuk_luar) sekarang hanya boleh dibuat lewat masterdata, tidak lagi auto-create di sini.
+		/*
 		if($rujukan==2 && $this->get_var('plid')=="")
 		{
 			$sql_cek_perujuk = "select * from perujuk_luar where telp='{$this->get_var('telp_luar')}'";
 			$rs_cek_perujuk = $base->dbQuery($sql_cek_perujuk);
-			
+
 			if($rs_cek_perujuk->EOF)
 			{
 				$plid = $base->dbGetOne("select nextval('perujuk_luar_plid_seq')");
 				$_POST['plid'] = $plid;
-				$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
+
+				if ($is_config_tpa == 't') {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,specialist_id,create_id,modify_id)
+                            values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$this->get_var('specialist_id')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				} else {
+					$sql_rujuk = "insert into perujuk_luar(plid,nama,individu_perujuk,telp,alamat,tipe_perujuk,create_id,modify_id)
 							values({$plid},'{$this->get_var('nama_luar')}','{$this->get_var('individu_perujuk')}','{$this->get_var('telp_luar')}','{$this->get_var('alm_luar')}',{$this->get_var('id_luar')},{$_SESSION['userdata']->pid},{$_SESSION['userdata']->pid})";
+				}
+
 				$ok = $base->dbQuery($sql_rujuk);
 			}
 			else {
@@ -569,8 +606,13 @@ class registrasi_hemo extends Patient
 				$ref_name = $rs_cek_perujuk->fields['nama'];
 				$ref_ind_per = $rs_cek_perujuk->fields['individu_perujuk'];
 				$ref_addr = $rs_cek_perujuk->fields['alamat'];
+				if ($is_config_tpa == 't') {
+					$ref_spesialis = $rs_cek_perujuk->fields['specialist_id'];
+				}
 			}
 		}
+		*/
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 
         if($rujukan==4){
 			$kode_provider    = $this->get_var('kode_provider');
@@ -648,6 +690,25 @@ class registrasi_hemo extends Patient
 		$record_reg['addr_zip_bebas'] 	= $this->get_var('addr_zip');
 
 		$record_reg['firm_txt'] 		= $this->get_var('firm_txt');
+
+		$record_reg['tpa_id']			= $tpa_id;
+
+		// S: Asuransi TPA
+		$firm_tpa_raw = $this->get_var('firm_tpa', '', 'txt');
+
+		if (strpos($firm_tpa_raw, 'IF_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'insurance_firm';
+		} elseif (strpos($firm_tpa_raw, 'MA_') === 0) {
+			$record_reg['firm_tpa']        = intval(substr($firm_tpa_raw, 3));
+			$record_reg['firm_tpa_source'] = 'master_asuransi';
+		} else {
+			$record_reg['firm_tpa']        = '';
+			$record_reg['firm_tpa_source'] = '';
+		}
+		// E: Asuransi TPA
+
+		$record_reg['coorperate_id'] =$coorporate;
 		
 		# end insert identitas pasien otc - 11 november 2020
 		
@@ -857,6 +918,32 @@ class registrasi_hemo extends Patient
 			if($rs)
 			{
 				$base->db->commitTrans();
+
+				// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+				// catat Asal Rujukan (rdid) - dan Nama Perujuk (plnprid) kalau ada institusinya - ke perujuk_luar_registrasi_ref
+				if ($rujukan == 2 && $rdid)
+				{
+					$plnprid = $this->get_var('plnprid', '', 'int');
+					$sudah_ada = $base->dbGetOne("SELECT COUNT(plrrid) FROM perujuk_luar_registrasi_ref WHERE regpid = {$newregpid}");
+					if ($sudah_ada < 1)
+					{
+						$rs_plrr = $base->dbQuery("SELECT * FROM perujuk_luar_registrasi_ref WHERE 1=2");
+						$rec_plrr = array();
+						// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+						// field kedua disimpan sbg plid_child (DOKTER/PRIVATE_INSURANCE/FASKES) atau mnpid (tipe lain) -
+						// keduanya entitas asli (perujuk_luar.plid / mst_nama_perujuk.mnpid), bukan lagi ID tabel mapping
+						$plid_parent = $this->get_var('plid', '', 'int');
+						$rdid_code = $this->get_effective_referrer_dept_code($base, $rdid);
+						$rec_plrr['plid_parent'] = $plid_parent ? $plid_parent : null;
+						if ($rdid_code == 'DOKTER' || $rdid_code == 'PRIVATE_INSURANCE' || $rdid_code == 'FASKES') $rec_plrr['plid_child'] = $plnprid ? $plnprid : null;
+						else $rec_plrr['mnpid'] = $plnprid ? $plnprid : null;
+						// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+						$rec_plrr['rdid']    = $rdid;
+						$rec_plrr['regpid']  = $newregpid;
+						$base->dbQuery($base->db->getInsertSQL($rs_plrr, $rec_plrr));
+					}
+				}
+				// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 				$this->Q['regpid'] = $newregpid;
 				LoadClass('modules.person.patient.printpopup');
 				$tpr = new PrintPopUp($base,'do_nothing');

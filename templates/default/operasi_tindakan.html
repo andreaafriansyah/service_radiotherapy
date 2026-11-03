@@ -9,12 +9,11 @@
     $(document).ready(function() {
         var disable_all_input = "{DISABLE_EDIT}";
         if(disable_all_input == 1) {
-		var defaultOrjid = $('[name="orjid"] > option:selected').val();
-		 var defaultOtid = $('[name="otid"] > option:selected').val();
+        var defaultOrjid = $('[name="orjid"] > option:selected').val();
+         var defaultOtid = $('[name="otid"] > option:selected').val();
 
              $('[name="orjid"]').change(function(event){
-                $(this).val(defaultOrjid);
-                $.bigBox({
+                $(this).val(defaultOrjid);$.bigBox({
                     title : "Warning",
                     content : "Jenis Tindakan Tidak Dapat Dirubah Karna Sudah Ada Tindakan Pasien",
                     color : "#E43C3A",
@@ -22,8 +21,7 @@
                 });
             });
              $('[name="otid"]').change(function(event){
-                $(this).val(defaultOtid);
-                $.bigBox({
+                $(this).val(defaultOtid);$.bigBox({
                     title : "Warning",
                     content : "Tipe Tindakan Tidak Dapat Dirubah Karna Sudah Ada Tindakan Pasien",
                     color : "#E43C3A",
@@ -35,6 +33,125 @@
     });
 </script>
 <script type="text/javascript">
+       $(document).ready(function() {$("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#key_icd9").result(function(event, data, formatted) {
+            if (data) {
+                var aui = data[1];
+
+                var ptiid = `{TIID}`;
+                
+                $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            console.log(hasil)
+                            if(hasil[0].status=='1'){   
+                                if(cek_diagnosa(hasil[1].aui) == true){
+                                    add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
+                                    document.getElementById('key_icd9').value='';
+                                }else{
+                                    alert("Kode ICD 9: "+aui+" Sudah ada di list");
+                                    document.getElementById('key_icd9').value='';
+                                }
+                            } else {
+                                alert('Parameter tersebut tidak tersedia di sistem !');
+                                document.getElementById('key_icd9').value='';
+                            }
+                        }
+                );   
+            }   
+        });
+    });
+
+    function add_icd9(aui,cui,code,str,picd9,kode_procedure=''){
+        console.log(code)
+        if(code == '{VCODE}'){
+          return false;
+        }
+        var tblList = document.getElementById("list_icd9");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row     = tblBody.insertRow(lastRow);   
+        row.setAttribute("class", "odd");
+
+        var newCell = row.insertCell(0);
+        newCell.innerHTML = lastRow+1;
+                    
+        var newCell = row.insertCell(1);
+        newCell.innerHTML = code;
+        newCell.innerHTML+= "<input type='hidden' name='aui[]' id='aui["+lastRow+"]' value='"+aui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+        
+        var newCell = row.insertCell(2);
+        newCell.align='center';
+        newCell.innerHTML = str;
+
+        var newCell = row.insertCell(3)
+        newCell.align='center';
+        newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+    }
+
+    function cek_diagnosa(aui){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var rows     = tblBody.rows.length;
+
+        if(rows > 0){
+            for (var i = 0; i < rows; i++) {
+                if(document.getElementById('aui['+i+']').value == aui)
+                    return false;
+            }
+        }
+        
+        return true;
+    }
+
+    function updateIndexIcd(id,rows) {
+        var tblList         = document.getElementById("list_icd9");
+        var tblBody         = tblList.tBodies[0];   
+        
+        var j=0;
+        for (var i = 0; i < rows; i++) {
+            var aui = document.getElementById('aui['+i+']').value;
+            var cui = document.getElementById('cui['+aui+']').value;
+            var picd9 = document.getElementById('picd9['+aui+']').value;
+            var code = document.getElementById('code['+aui+']').value;
+            var str = document.getElementById('str['+aui+']').value;
+            var no_urut=j+1;
+            
+            if(i != id){
+                tblBody.rows[j].cells[0].innerHTML  =no_urut;
+                tblBody.rows[j].cells[1].innerHTML  =code;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='aui[]' id='aui["+j+"]' value='"+aui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+                tblBody.rows[j].cells[2].innerHTML  =str;
+                tblBody.rows[j].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+                j++;
+            }else{
+                tblBody.deleteRow(id);
+            }
+        }
+    }
+
+    function removeRow(id){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var aui = document.getElementById('aui['+id+']').value;
+        var picd9 = document.getElementById('picd9['+aui+']').value;
+        var rows = tblBody.rows.length;
+        updateIndexIcd(id,rows);
+    }
+    
     function chkform_addform(frm)
     {
         if (!checkBlank(frm.nm_tindakan)) return false;
@@ -89,47 +206,95 @@
 
     <div class="header">{TITLE_P}</div>
     <div class="form-bg padding-10">
+        
         <fieldset class="thd">
             <div>
                 <label>{KAT_OPERASI}</label>
                 {VORKID}
             </div>
         </fieldset>
-
         <fieldset class="thd">
             <div>
                 <label>{JENIS_OPERASI}</label>
                 {VORJID}
             </div>
         </fieldset>
-
         <fieldset class="thd">
             <div>
                 <label>{TIPE_OPERASI}</label>
                 {VOTID}
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
 
-        <fieldset class="thd">
+        <fieldset class="hlf">
             <div>
                 <label>{NAMA_TINDAKAN}</label>
                 <input type="text" name="nm_tindakan" value="{VNM_TINDAKAN}" maxlength="128" />
             </div>
         </fieldset>
-
-        <fieldset class="thd">
+        <fieldset class="hlf">
             <div>
                 <label>{NAMA_TINDAKAN_TAGIH}</label>
                 <input type="text" name="nm_tindakan_tagih" value="{VNM_TINDAKAN_TAGIH}" maxlength="128" />
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
 
         <fieldset class="thd">
             <div>
                 <label>Hitung Gross Jasa Dokter</label>
-                <input type="checkbox" name="is_gross_net" id="is_gross_net" value="t" {is_gross_net}> Gross dihitung hanya dari jasa dokter
+                <input type="checkbox" name="is_gross_net" id="is_gross_net" value="t" {is_gross_net}> 
+                <label for="is_gross_net" style="display:inline; margin-left:5px;">Gross dihitung hanya dari jasa dokter</label>
             </div>
         </fieldset>
+
+        <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] START -->
+        <fieldset class="thd" id="fieldset_is_pacs" style="display:none;">
+            <div>
+                <label>PACS</label>
+                <input type="checkbox" name="is_pacs" id="is_pacs" value="t" {is_pacs}>
+                <label for="is_pacs" title="Jika dicentang, saat orderan cathlab/endoskopi memiliki tindakan ini akan muncul tombol view PACS." style="display:inline; margin-left:5px;">Tampilkan tombol view PACS pada orderan <i class="fas fa-question-circle"></i></label>
+            </div>
+        </fieldset>
+
+        <fieldset class="thd" id="fieldset_is_ekspertise" style="display:none;">
+            <div>
+                <label>Ekspertise</label>
+                <input type="checkbox" name="is_ekspertise" id="is_ekspertise" value="t" {is_ekspertise}>
+                <!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START -->
+                <label for="is_ekspertise" title="Jika dicentang, saat orderan cathlab/endoskopi memiliki tindakan ini akan muncul tombol lihat hasil ekspertise." style="display:inline; margin-left:5px;">Tampilkan tombol ekspertise pada orderan cathlab/endoskopi <i class="fas fa-question-circle"></i></label>
+                <!-- FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END -->
+            </div>
+        </fieldset>
+
+        <script type="text/javascript">
+        $(document).ready(function() {
+            var orjidOsjidMap = {ORJID_OSJID_MAP_JSON};
+
+            function toggleFlagPacsEkspertise() {
+                var orjid = $('[name="orjid"]').val();
+                var osjid = orjidOsjidMap[orjid];
+
+                if (osjid == 4) { // Cathlab
+                    $('#fieldset_is_pacs').show();
+                    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] START
+                    $('#fieldset_is_ekspertise').show();
+                    // FT-247508-TC105034-Ticket_IT_Corp_-_Endoscopy[AI] END
+                } else if (osjid == 3) { // Endoskopi
+                    $('#fieldset_is_pacs').show();
+                    $('#fieldset_is_ekspertise').show();
+                } else {
+                    $('#fieldset_is_pacs').hide();
+                    $('#fieldset_is_ekspertise').hide();
+                }
+            }
+
+            toggleFlagPacsEkspertise();
+            $('[name="orjid"]').change(toggleFlagPacsEkspertise);
+        });
+        </script>
+        <!-- FT-239832-TC99089-CR_2466_-_Dicom_Cathlab[AI] END -->
 
         <fieldset class="thd">
             <div>
@@ -149,6 +314,8 @@
                 <input type="text" name="service_code_anes" id="service_code_anes" value="{VSERVICECODE_ANES}">
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
+
         <fieldset class="thd">
             <div>
                 <label>Service Code Ass. Dokter Anestesi</label>
@@ -167,14 +334,45 @@
                 <input type="text" name="service_code_alat" id="service_code_alat" value="{VSERVICECODE_ALAT}">
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
+
         <fieldset class="thd">
             <div>
                 <label>Service Code Ruang Operasi</label>
                 <input type="text" name="service_code_rr" id="service_code_rr" value="{VSERVICECODE_RR}">
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
     </div>
+    
+    <div class="form-bg">
+        <header>Search ICD 9</header>
 
+        <div class="padding-10 form-bg">
+            <fieldset>
+                <div>
+                    <input type="text" size="50" name="key_icd9" id="key_icd9" class="textboxt ac_input" value="" autocomplete="off" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-small btn-primary buttons" type="button" name="browse" value="Cari" onClick="browseAllICd9(this)" />
+        </footer>
+
+        <table width="100%" id="list_icd9" class="typ1" style="margin: 0; padding: 0; border: none; box-shadow: none;display:{mcunone};" >
+            <thead>
+                <tr>
+                    <th>NO</th>
+                    <th>Code</th>
+                    <th>ICD 9 Name</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    
     <div class="header">{DOKTER TAMBAHAN}</div>
     <div class="form-bg padding-10">
         <fieldset class="thd">
@@ -197,6 +395,7 @@
                 <input type="text" name="nm_dr3_tagih" value="{VNM_DR3_TAGIH}" maxlength="128" />
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
 
         <fieldset class="hlf">
             <div>
@@ -211,6 +410,7 @@
                 <input type="text" name="nm_dr5_tagih" value="{VNM_DR5_TAGIH}" maxlength="128" />
             </div>
         </fieldset>
+        <div style="clear: both; margin-bottom: 10px;"></div>
     </div>
 
     <table width="100%" style="display: none;">
@@ -279,7 +479,7 @@
                         <td width="815">{STARIF_ASKES}</td>
                     </tr>
         </table>   -->    </td>
-         </tr>  
+        </tr>  
          </table>
 
     <footer>
@@ -287,5 +487,10 @@
         <input class="btn btn-default" type="button" name="batal" id="batal" value="{CANCEL}" onClick="window.location.replace('?mod=operasi_jenis&cmd=operasi_list_tindakan');" />
     </footer>
 </form>
+<script>
+    <!-- BEGIN DYNAMIC BLOCK: icd9_list -->
+	add_icd9('{VAUI}', '{VCUI}', '{VCODE}', '{VSTR}', '{VID}', '{VPCODE}');
+	<!-- END DYNAMIC BLOCK: icd9_list -->
+</script>
 
 <!-- END: operasi_tindakan.html -->

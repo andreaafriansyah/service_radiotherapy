@@ -677,12 +677,29 @@ class report_unbill extends report
 	{
 		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
+		/*
+		set_time_limit(600);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
+		 */
+
 		$dp = new dateparse;
 
 		$is_inp 		= $this->get_var('is_inp');
 		$is_excel 		= $this->get_var('is_excel');
 		$from 			= $this->get_var('from');
 		$is_discharged 	= $this->get_var('is_discharge');
+		$no_reg = $this->get_var('no_reg');
 
 		if ($is_excel == 1)
 		{
@@ -694,6 +711,29 @@ class report_unbill extends report
 		else{
 			$tpl=$base->_get_tpl('report_unbill_new.html');
 		}
+
+		//check dulu sudah available ngga table cache nya
+		$use_cache = 'false';
+		$addcachesql = "";
+		$cache_ada = $base->dbGetOne("SELECT EXISTS (
+		SELECT 1
+		FROM information_schema.tables 
+		WHERE table_schema = 'public'      
+		AND table_name = 'custom_billing_summary' 
+		)");
+		if ($cache_ada == 't') 
+		{
+			$tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_billing_summary");
+			if ($tglcache != '')
+			{
+				$use_cache = $this->get_var('use_cache','true','txt');
+				$addcachesql = "SELECT 'Cache ($tglcache)', 'true' UNION ALL ";
+			}
+		} 
+
+		$rscache = $base->dbquery("$addcachesql SELECT 'Real Time', 'false' ");
+		$select_cache = $rscache->getMenu2('use_cache', $use_cache, false, false, 0, 'class="textbox" id="use_cache"');
+		$tpl->assign('SELECT_CACHE', $select_cache);
 
 		$this->info_rs($base, $tpl);
 
@@ -738,7 +778,8 @@ class report_unbill extends report
 		 	'ASCCHK'		=> ($orderx=='ASC') ? 'selected' : '',
 		 	'DESCCHK'		=> ($orderx=='DESC') ? 'selected' : '',
 		 	'CARINAMA'		=> $this->get_var('namerm'),
-		 	'VKELAS'		=> $kelas->getMenu2('kelas',$this->get_var('kelas'),true,0,true,'class="textbox" id="kelas"'),
+			'VNO_REG'		=> $no_reg,
+			'VKELAS'		=> $kelas->getMenu2('kelas',$this->get_var('kelas'),true,0,true,'class="textbox" id="kelas"'),
 			'COMBORUANGAN'	=> $ruangan->getMenu2('ruangan',$this->get_var('ruangan'),true,0,true,'class="textbox" id="ruangan"'),
 			'CMBFIRM'		=> $rsf->getMenu2('firm', $firm, true, false, 0, 'class="textbox" id="firm"'),
 			'VDEPT'		=> $vdept,
@@ -774,55 +815,168 @@ class report_unbill extends report
 		elseif ($firm > 0)
 			$sql_filter .= " AND bb.ifirm_id = ".$firm;
 
-		if($startdate!='') 
-			$sql_filter .= " AND DATE(a.trans_date) <= '".$startdate."'";
+		if($startdate!='' && $use_cache != true) 
+			$sql_filter = $sql_filter . " AND DATE(a.trans_date) <= '".$startdate."'";
 
-		$sql = "SELECT bb.regpid, bb.pid, cc.pid AS mrn, bb.no_reg,
-				    (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END) AS name_real,
-				    ccc.name_real as user_input,
-				    TO_CHAR(bb.reg_date, 'yyyy-mm-dd : HH24:MI:SS') AS reg_date,
-				    x.ifirm_name,
-				    (CASE WHEN bb.is_inpatient = 't' THEN
-				        xx.class_name || ' ' || xx.room_prefix 
-				    ELSE
-				        xxx.name_short
-				    END) AS location, 
-				    bb.create_id, 
-				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END) AS type_kun,
-				     SUM(b.debet - b.credit) AS amount,
-						 (CASE WHEN bb.regpid IS NOT NULL THEN 'REGISTRASI' ELSE aa.typename END) AS trans_type
-				FROM gl_trans a
-				     JOIN gl_transdetail b ON a.gltid = b.gltid
-				     JOIN gl_coa c ON b.coaid = c.coaid
-						 INNER JOIN gl_transtype aa ON a.gttid = aa.gttid
-				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
-				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
-				    LEFT JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid WHEN a.gttid IN (76,77) THEN b.regpid ELSE e.regpid END)
-				    LEFT JOIN person cc ON  bb.pid = cc.pid
-				    LEFT JOIN person ccc ON  bb.create_id = ccc.pid
-				    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
-				    LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
-				    LEFT JOIN department xxx ON xxx.did = bb.current_dept_nr
-				WHERE a.is_posted = 't' AND
-				        c.default_account = 'MY_AR_UNBILL'
-				        {$sql_filter}
-				GROUP BY bb.regpid, bb.pid, cc.pid, bb.no_reg,
-				    (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END), 
-				    ccc.name_real,
-				    TO_CHAR(bb.reg_date, 'yyyy-mm-dd : HH24:MI:SS'),
-				    x.ifirm_name,
-				    (CASE WHEN bb.is_inpatient = 't' THEN
-				        xx.class_name || ' ' || xx.room_prefix 
-				    ELSE
-				        xxx.name_short
-				    END), 
-				    bb.create_id, 
-				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END),
-						(CASE WHEN bb.regpid IS NOT NULL THEN 'REGISTRASI' ELSE aa.typename END)
-				HAVING ROUND(SUM(b.debet - b.credit)) <> 0
-				ORDER BY DATE(bb.reg_date) {$orderx}";
+		if($no_reg != '')
+			$sql_filter .= " AND bb.no_reg = '$no_reg'";
 
-		//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>";
+		//if($this->S['userdata']->pid==1) {
+                        $sql = "SELECT *
+FROM (
+    SELECT
+        bb.regpid,
+        bb.pid,
+        cc.pid AS mrn,
+        bb.no_reg,
+        CASE 
+            WHEN bb.pid = 0 THEN bb.nama_bebas 
+            ELSE cc.name_real 
+        END AS name_real,
+        ccc.name_real AS user_input,
+        TO_CHAR(bb.reg_date, 'yyyy-mm-dd HH24:MI:SS') AS reg_date,
+        x.ifirm_name,
+        CASE 
+            WHEN bb.is_inpatient = 't' 
+                THEN xx.class_name || ' ' || xx.room_prefix
+            ELSE xxx.name_short
+        END AS location,
+        bb.create_id,
+        CASE 
+            WHEN bb.is_inpatient = 't' THEN 'Ranap' 
+            ELSE 'Rajal' 
+        END AS type_kun,
+        SUM(b.debet - b.credit) AS amount
+        --,SUM(SUM(b.debet - b.credit)) 
+        --    OVER (PARTITION BY bb.pid) AS total_pasien
+    FROM gl_trans a
+    JOIN gl_transdetail b ON a.gltid = b.gltid
+    JOIN gl_coa c ON b.coaid = c.coaid
+    LEFT JOIN bill_patient_row d 
+        ON a.reff_id = d.bprid AND a.gttid = 3
+    LEFT JOIN bill_patient e 
+        ON a.reff_id = e.bpid AND a.gttid = 4
+    LEFT JOIN regpatient bb 
+        ON bb.regpid = (
+            CASE 
+                WHEN a.gttid = 3 THEN d.regpid 
+                WHEN a.gttid IN (76,77) THEN b.regpid 
+                ELSE e.regpid 
+            END
+        )
+    LEFT JOIN person cc ON bb.pid = cc.pid
+    LEFT JOIN person ccc ON bb.create_id = ccc.pid
+    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
+    LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
+    LEFT JOIN department xxx ON xxx.did = bb.current_dept_nr
+    WHERE a.is_posted = 't'
+      AND c.default_account = 'MY_AR_UNBILL'
+      {$sql_filter}
+    GROUP BY
+        bb.regpid,
+        bb.pid,
+        cc.pid,
+        bb.no_reg,
+        CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE cc.name_real END,
+        ccc.name_real,
+        TO_CHAR(bb.reg_date, 'yyyy-mm-dd HH24:MI:SS'),
+        x.ifirm_name,
+        CASE 
+            WHEN bb.is_inpatient = 't' 
+                THEN xx.class_name || ' ' || xx.room_prefix
+            ELSE xxx.name_short
+        END,
+        bb.create_id,
+        CASE 
+            WHEN bb.is_inpatient = 't' THEN 'Ranap' 
+            ELSE 'Rajal' 
+        END
+    HAVING ABS(SUM(b.debet - b.credit)) > 1
+) z
+--WHERE ROUND(z.total_pasien) <> 0
+  --AND ROUND(z.amount) > 1
+ORDER BY DATE(z.reg_date) {$orderx};";
+        
+		if ($use_cache == 'true') {
+		$jointype = ' LEFT ';
+        	$sql = "SELECT
+						bb.*,
+						CASE
+							WHEN bb.pid = 0
+							THEN bb.nama_bebas
+							ELSE cc.name_real
+						END AS name_real,
+						ccc.name_real AS user_input,
+
+						TO_CHAR(
+							bb.reg_date,
+							'yyyy-mm-dd : HH24:MI:SS'
+						) AS reg_date,
+						CASE
+							WHEN bb.is_inpatient
+							THEN 'Ranap'
+							ELSE 'Rajal'
+						END AS type_kun,
+						x.ifirm_name,
+						CASE
+							WHEN bb.is_inpatient
+							THEN xx.class_name || ' ' || xx.room_prefix
+							ELSE dept.name_short
+						END AS location
+					FROM
+					(
+						SELECT
+							rp.regpid,
+							rp.pid,
+							rp.no_reg,
+							rp.reg_notes,
+							rp.create_id,
+							rp.ifirm_id,
+							rp.reg_date,
+							rp.current_bed_nr,
+							rp.current_dept_nr,
+							rp.is_inpatient,
+							rp.nama_bebas,
+							rp.is_discharged,
+							SUM(cbs.amount) AS amount
+						FROM custom_billing_summary cbs
+						$jointype JOIN regpatient rp
+							ON rp.regpid=cbs.regpid
+						WHERE cbs.trans_date <= '$startdate' -- AND cbs.regpid=-999999
+						GROUP BY
+							rp.regpid,
+							rp.pid,
+							rp.no_reg,
+							rp.reg_notes,
+							rp.create_id,
+							rp.ifirm_id,
+							rp.reg_date,
+							rp.current_bed_nr,
+							rp.current_dept_nr,
+							rp.is_inpatient,
+							rp.nama_bebas,
+							rp.is_discharged
+							/* [AI] START */
+                                                        HAVING ABS(SUM(cbs.amount)) > 1
+                                                        /* [AI] END */
+					) bb
+					LEFT JOIN person cc
+						ON cc.pid=bb.pid
+					LEFT JOIN person ccc
+						ON ccc.pid=bb.create_id
+					LEFT JOIN insurance_firm x
+						ON x.ifirm_id=bb.ifirm_id
+					LEFT JOIN vhotel_allbed xx
+						ON xx.hbid=bb.current_bed_nr
+					LEFT JOIN department dept
+						ON dept.did=bb.current_dept_nr
+					WHERE 1=1
+					$sql_filter
+					$jenis_where
+					ORDER BY bb.no_reg";
+      	}
+		
+			//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>"; die();
 
 		if ($this->get_var('startdate')!='')
 		{
@@ -870,7 +1024,7 @@ class report_unbill extends report
 		$tpl->assign('PREVNEXT',$l);
 
 		if($rs->EOF)
-			$tpl->assign('row',$base->getLang('<tr><td colspan=13>Data Tidak Ada</td></tr>'));
+			$tpl->assign('row',$base->getLang('<tr><td class="table-content" colspan=13>Data Tidak Ada</td></tr>'));
 
 		$vtotal = 0;
 		$vno = 1;
@@ -949,9 +1103,17 @@ class report_unbill extends report
 			'IS_INP'		=>$is_inp,
 			'cdischargef'		=>$is_discharged=='f'?'selected':'',
 			'cdischarget'		=>$is_discharged=='t'?'selected':'',
+			'header_excel'	=> ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
 		));
 
+		if($this->use_db_mirror == 't') {
+                        $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                        $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                        $base->db = $db; // kembalikan variabel $base->db ke state awal
+                }
+
 		$this->tpl=$tpl;
+
 
 	} /*}}}*/
 
@@ -2529,7 +2691,23 @@ td:last-child { border-right:0px; border-bottom:0px; }
         {
           //query diubah total biar gak ruwet ... cuman baru bisa private doang... nirwan okt 2008
 
-          if($this->S['userdata']->pid=='1')$base->db->debug = true;
+          //if($this->S['userdata']->pid=='1')$base->db->debug = true;
+
+
+		set_time_limit(0);
+		$sql = "set statement_timeout=0";
+		$base->dbquery($sql);
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+		$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+		$base->dbQuery("set statement_timeout=0"); // no timeout
+		$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+		//E: use_db_mirror
+
           $is_inp = $this->get_var('is_inp');
           $is_excel = $this->get_var('is_excel');
           $penjamin = $this->get_var('penjamin');
@@ -2602,7 +2780,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
 
             if($rs->EOF)
             {
-              $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data Tidak Ada').'</td></tr>');
+              $tpl->assign('row','<tr><td class="table-content" colspan="8">'.$base->getLang('Data Tidak Ada').'</td></tr>');
             }
 
             $vtotal = 0;
@@ -2756,9 +2934,17 @@ td:last-child { border-right:0px; border-bottom:0px; }
             'VTOT_up2'          => ($is_excel) ? $tot_up2 : $this->format_money($base, $tot_up2),
             'VTOT_up3'          => ($is_excel) ? $tot_up3 : $this->format_money($base, $tot_up3),
             'VTOT_up4'          => ($is_excel) ? $tot_up4 : $this->format_money($base, $tot_up4),
+						'header_excel'			=> ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
           ));
 
+	  if($this->use_db_mirror == 't') {
+                  $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+                  $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                  $base->db = $db; // kembalikan variabel $base->db ke state awal
+          }
+
           $this->tpl=$tpl;
+
 
         } /*}}}*/
 

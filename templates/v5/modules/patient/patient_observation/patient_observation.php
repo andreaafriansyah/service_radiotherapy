@@ -92,9 +92,9 @@
 
       /* start history table */
 
-      $sql = "SELECT a.idmak,a.tanggal,a.diagnosa,a.diet,a.bentuk_makanan,a.keterangan, get_name(a.modify_id) AS usere , case when a.status='1' then 'Pasien Baru' WHEN a.status='2' THEN 'Perubahan Diet' WHEN a.status='3' THEN 'Pasien Puasa' ELSE '' END AS vstatus, alergi
+      $sql = "SELECT a.idmak,a.tanggal,a.diagnosa,a.diet,a.bentuk_makanan,a.keterangan_perawat as keterangan, get_name(a.modify_id) AS usere , case when a.status='1' then 'Pasien Baru' WHEN a.status='2' THEN 'Perubahan Diet' WHEN a.status='3' THEN 'Pasien Puasa' ELSE '' END AS vstatus, alergi
               FROM  makanan a, regpatient b 
-              WHERE COALESCE(a.is_family,'f')='f'  AND a.regpid = b.regpid AND b.pid = $pid ORDER BY a.tanggal DESC";
+              WHERE COALESCE(a.is_family,'f')='f'  AND a.regpid = b.regpid AND b.regpid = $regpid ORDER BY a.tanggal DESC";
         
 		  $rs = $base->dbQuery($sql);
 
@@ -136,81 +136,143 @@
       /* end history table */
 
 
-      // show data
-
       $idmak = $this->get_var('idmak',0);
-      $sql = "select idmak,tanggal,diagnosa,diet,keterangan from makanan where idmak = " . $idmak;
-      $rs = $base->dbQuery($sql);
+      
+      // Jika idmak = 0 (Data Baru), maka ambil 1 data histori terakhir
+      // Jika tidak (Sedang Edit), ambil spesifik idmak tersebut
+      if ($idmak == 0) {
+          $sql_form = "SELECT idmak, tanggal, diagnosa, mdid, diet, bentuk_makanan, keterangan, keterangan_perawat, alergi, status 
+                       FROM makanan 
+                       WHERE regpid = $regpid 
+                       ORDER BY tanggal DESC LIMIT 1";
+      } else {
+          $sql_form = "SELECT idmak, tanggal, diagnosa, mdid, diet, bentuk_makanan, keterangan, keterangan_perawat, alergi, status 
+                       FROM makanan 
+                       WHERE idmak = $idmak";
+      }
+      $rs_form = $base->dbQuery($sql_form);
 
- 
+      $def_diagnosa = '';
+      $def_diet = '';
+      $def_bentuk = '';
+      $def_alergi = '';
+      $def_status = 0;
+      $def_ket_perawat = '';
 
-       $sqicd10 = "SELECT b.nama, b.kode, a.is_utama
-                        FROM patient_icd a, icd10 b
-                        WHERE b.icdid = a.icdid AND a.regpid = ?";
-            $rsicd10 = $base->db->Execute($sqicd10, array($regpid));
+      if (!$rs_form->EOF) {
+          $def_diagnosa    = $rs_form->fields['diagnosa'];
+          $def_diet        = $rs_form->fields['diet'];
+          $def_mdid        = $rs_form->fields['mdid'];
+          $def_bentuk      = $rs_form->fields['bentuk_makanan'];
+          $def_alergi      = $rs_form->fields['alergi'];
+          $def_status      = $rs_form->fields['status'];
+          $def_ket_perawat = $rs_form->fields['keterangan_perawat'];
+      }
 
-            $mulai_icd = $br_icd = $diagnosa_ok = '';
-            while (!$rsicd10->EOF)
-            {
-              if ($mulai_icd) $br_icd = "\n";
+      $sql_soap = "SELECT a.assesment 
+                   FROM kunjungan_dokter a
+                   JOIN regpatient b ON a.regpid = b.regpid
+                   WHERE a.regpid = $regpid 
+                     AND a.pid = b.doctor_id 
+                   ORDER BY a.tgl_kunjungan ASC 
+                   LIMIT 1";
+                   
+      $rs_soap = $base->dbQuery($sql_soap);
+      $soap_diagnosa = '';
+      
+      if ($rs_soap && !$rs_soap->EOF) {
+          $assesment_text = $rs_soap->fields['assesment'];
+          
+          if (preg_match('/\[DIAGNOSIS_FREETEXT\](.*?)\[\/DIAGNOSIS_FREETEXT\]/is', $assesment_text, $matches)) {
+              $soap_diagnosa = trim($matches[1]);
+          }
+      }
+      
+      if ($soap_diagnosa != '') {
+          $def_diagnosa = $soap_diagnosa;
+      }
 
-              $is_utama = $rsicd10->fields['is_utama'] == 't' ? 'Utama' : 'Tambahan';
-              $diagnosa_ok .= $br_icd.$is_utama.' : '.$rsicd10->fields['kode'].' '.$rsicd10->fields['nama'];
-              $mulai_icd = true;
+      $sqicd10 = "SELECT b.nama, b.kode, a.is_utama
+                  FROM patient_icd a, icd10 b
+                  WHERE b.icdid = a.icdid AND a.regpid = ?";
+      $rsicd10 = $base->db->Execute($sqicd10, array($regpid));
 
-              $rsicd10->MoveNext();
-            }
+      $mulai_icd = $br_icd = $diagnosa_ok = '';
+      while (!$rsicd10->EOF)
+      {
+        if ($mulai_icd) $br_icd = "\n";
+        $is_utama = $rsicd10->fields['is_utama'] == 't' ? 'Utama' : 'Tambahan';
+        $diagnosa_ok .= $br_icd.$is_utama.' : '.$rsicd10->fields['kode'].' '.$rsicd10->fields['nama'];
+        $mulai_icd = true;
+        $rsicd10->MoveNext();
+      }
 
+      //$diagnosa_gabungan = $diagnosa_ok . "\n" . $def_diagnosa;
+      $diagnosa = $def_diagnosa;
 
-      /*$sqldiet = "select a.tipe||' ['||a.nama||']'||' - ['||a.name||']'||' - ['||a.keterangan||']' as nama,a.mid
-      from (select a.mid,(case when a.waktu = 1 then 'Lunch' else (case when a.waktu = 2 then 'dinner' else (case when a.waktu = 3 then 'Breakfast' else '-' end) end) end) as tipe,
-      a.nama,b.name,a.keterangan
-      from mst_menu a
-      left join mst_menu_cat b on a.menu_cat_id=b.menu_cat_id
-      where a.is_del is false and a.is_tersedia is true ) a order by a.tipe,a.nama,a.name";*/
       $sqldiet = "SELECT a.nama_diet,a.mdid FROM mst_diet a WHERE a.is_aktif is true";
       $rsdiet = $base->dbQuery($sqldiet);
       $cbdiet = $rsdiet->getMenu2("mdid",'',"false:Lain Lain",true,false,'class="form-control" id="DietID"');
-      // end show data
 
-      // start bentuk makanan
-
+      $auto_add_diet_js = '';
+      if (!empty($def_mdid)) {
+          $arr_mdid = explode(':', $def_mdid);
+          $arr_diet = explode(',', $def_diet);
+          
+          foreach ($arr_mdid as $idx => $id_diet) {
+              if (trim($id_diet) != '') {
+                  $nama_diet = isset($arr_diet[$idx]) ? trim($arr_diet[$idx]) : '';
+                  $auto_add_diet_js .= "insertDiet('".addslashes($id_diet)."', '".addslashes($nama_diet)."');\n";
+              }
+          }
+      }
+      
       $sqlbentuk = "SELECT a.bentuk_makanan as nama,a.bentuk_makanan as id FROM mst_bentuk_makanan a ORDER by a.bentuk_makanan";
       $rsbentuk  = $base->dbquery($sqlbentuk);
-      $cbbentukmakanan = $rsbentuk->getMenu2('bentuk_makanan','',true,false,0,"class='form-control' id='bentuk_makanan'");
+      $cbbentukmakanan = $rsbentuk->getMenu2('bentuk_makanan', $def_bentuk, true, false, 0, "class='form-control' id='bentuk_makanan'");
 
+      $arr_alergi = array('Tidak ada', 'Susu', 'Susu dan Olahan', 'Telur', 'Telur dan Olahan', 'Ikan', 'Seafood', 'Kacang-kacangan');
 
-      // default alergi
-      $alergi = '';
-      $rsa = $base->dbQuery("SELECT data FROM patient_alergi WHERE pid = ".$pid);
-      while (!$rsa->EOF) {
-        $alergi .= str_replace('Other : ','',$rsa->fields['data'])."\n";
-        $rsa->MoveNext();
+      $cbalergi = '<select id="alergi" name="alergi" class="form-control" style="width: 100%;">';
+      if (empty($def_alergi)) {
+	      $def_alergi = 'Tidak ada';
       }
-      if($rs->fields['keterangan'] == ''){
-        $rs->fields['keterangan'] = $alergi;
-      }
-      // default alergi
 
-      // end bentuk makanan
+      foreach($arr_alergi as $val) {
+	      $sel = ($def_alergi == $val) ? 'selected' : '';
+	      $cbalergi .= '<option value="'.$val.'" '.$sel.'>'.$val.'</option>';
+      }
+      $cbalergi .= '</select>';
+
+      $arr_status = array('1'=>'Pasien Baru', '2'=>'Perubahan Diet', '3'=>'Pasien Puasa', '4'=>'Buka Puasa');
+      $cbstatus = '<select id="vstatus" name="vstatus" class="form-control" style="width: 20%;"><option value="0"></option>';
+      foreach($arr_status as $key => $val) {
+          $sel = ($def_status == $key) ? 'selected' : '';
+          $cbstatus .= '<option value="'.$key.'" '.$sel.'>'.$val.'</option>';
+      }
+      $cbstatus .= '</select>';
+
+
       $tpl->assign(array(
-        'CBDIET'          => $cbdiet,
-        'CBBENTUKMAKANAN' => $cbbentukmakanan,
-        'lihatsemuaarsip'	=> $link,
-        'No.'             => $base->getlang('No.'),
-        'Date'            => $base->getlang('Tanggal'),
-        'Time'            => $base->getlang('Jam'),
-        'Diagnosa'        => $base->getlang('Diagnosa'),
-        'Diet'            => $base->getlang('Diet'),
-        'Keterangan'      => $base->getlang('Keterangan'),
-        'USERE'           => $base->getlang('User'),
-        'Status'           => $base->getlang('Status'),
-        'IDMAK'				    =>	$idmak,
-        'DIAGNOSA'			  =>	$diagnosa_ok.$rs->fields['diagnosa'],
-        'DIET'				    =>	$rs->fields['diet'],
-        'DATE'				    =>	$rs->fields['tanggal'],
-        'DESC'				    =>	$rs->fields['keterangan'],
-				'DISP_NURSE'      =>  ($_SESSION['userdata']->is_nurse == 't' )? '' : '' ,
+        'CBDIET'             => $cbdiet,
+        'CBBENTUKMAKANAN'    => $cbbentukmakanan,
+        'CBALERGI'           => $cbalergi,
+        'CBSTATUS'           => $cbstatus,
+        'lihatsemuaarsip'    => $link,
+        'No.'                => $base->getlang('No.'),
+        'Date'               => $base->getlang('Tanggal'),
+        'Time'               => $base->getlang('Jam'),
+        'Diagnosa'           => $base->getlang('Diagnosa'),
+        'Diet'               => $base->getlang('Diet'),
+        'Keterangan'         => $base->getlang('Keterangan'),
+        'USERE'              => $base->getlang('User'),
+        'Status'             => $base->getlang('Status'),
+        'IDMAK'              => $idmak,
+        'DIAGNOSA'           => trim($diagnosa),
+        'DIET'               => $def_diet,
+        'KETERANGAN_PERAWAT' => $def_ket_perawat,
+        'AUTO_ADD_DIET'      => $auto_add_diet_js,
+        'DISP_NURSE'         => ($_SESSION['userdata']->is_nurse == 't') ? '' : '' ,
       ));
     }/*}}}*/
 
@@ -242,21 +304,39 @@
       $i = 1;
       $jam = 7;
       $sqgraph = '';
-      $asyik = 0;
-      $rindu = 0;
+      // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+      $ribbon = '';
+      $x = 0;
+      $subtotal_shift = 0;
+      $total_24jam = 0;
+      $nama_shift = array(8 => 'Pagi', 16 => 'Sore', 24 => 'Malam');
+      // Ambil data 24 jam sekaligus supaya tidak ada query di dalam loop
+      $sql = "SELECT id_jam, all_describe, get_name(create_id) AS user
+              FROM kesembangan_cairan
+              WHERE DATE(create_time) = '$tgl_key' AND regpid = '$regpid'";
+      $rs_cairan = $base->dbQuery($sql);
+      $data_cairan = array();
+
+      while (!$rs_cairan->EOF)
+      {
+        $data_cairan[$rs_cairan->fields['id_jam']] = $rs_cairan->fields;
+        $rs_cairan->movenext();
+      }
+      // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
+
       while ($i <= 24)
       {
-        $sql = "SELECT all_describe, get_name(create_id) AS user FROM kesembangan_cairan WHERE DATE(create_time) = '$tgl_key' AND id_jam = '$i' AND regpid = '$regpid'";
-        $rs_cairan = $base->dbQuery($sql);
+        $data_jam = isset($data_cairan[$i]) ? $data_cairan[$i] : array('all_describe' => '', 'user' => '');
+        $all_describe = $data_jam['all_describe'];
+        $user_input = $data_jam['user'] ? ', By : '.$data_jam['user'] : '';
 
-        $all_describe = $rs_cairan->fields['all_describe'];
-        $user_input = $rs_cairan->fields['user'] ? ', By : '.$rs_cairan->fields['user'] : '';
-
-        $dc = unserialize($all_describe);
+        $dc = $all_describe ? unserialize($all_describe) : array();
         $vjam = str_replace('00:00', '24:00', date("H:i", mktime($jam++, 0, 0, date("m"), date("d"), date("Y"))));
         $intake = @floatval($dc[0]) + @floatval($dc[1]);
         $output = @floatval($dc[2]) + @floatval($dc[3]) + @floatval($dc[4]) + @floatval($dc[5]) + @floatval($dc[6]) + @floatval($dc[7]) + @floatval($dc[8]);
-        $parenteral = @floatval($dc[11]) + @floatval($dc[14]) + @floatval($dc[17]) + @floatval($dc[20]) + @floatval($dc[23]) + @floatval($dc[27]) + @floatval($dc[30]) + @floatval($dc[33]) + @floatval($dc[36]) + @floatval($dc[39]) + @floatval($dc[42]) + @floatval($dc[45]) + @floatval($dc[48]) + @floatval($dc[51]) + @floatval($dc[54]) + @floatval($dc[57]) + @floatval($dc[60]) + @floatval($dc[63]) + @floatval($dc[66]) + @floatval($dc[69]);
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+        $parenteral = @floatval($dc[11]) + @floatval($dc[14]) + @floatval($dc[17]) + @floatval($dc[20]) + @floatval($dc[23]);
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
         $kesembangan_cairan = $intake - $output + $parenteral;
 
         $tpl->assignDynamic('row', array(
@@ -287,51 +367,6 @@
           'VC1'	      => $dc[21],
           'VC2'       => $dc[22],
           'VC3'       => $dc[23],
-          'VIC1'      => $dc[25],
-          'VIC2'      => $dc[26],
-          'VIC3'      => $dc[27],
-          'VIIC1'     => $dc[28],
-          'VIIC2'     => $dc[29],
-          'VIIC3'     => $dc[30],
-          'VIIIC1'    => $dc[31],
-          'VIIIC2'    => $dc[32],
-          'VIIIC3'    => $dc[33],
-          'IXC1'      => $dc[34],
-          'IXC2'      => $dc[35],
-          'IXC3'      => $dc[36],
-          'XC1'       => $dc[37],
-          'XC2'       => $dc[38],
-          'XC3'       => $dc[39],
-          'XIC1'      => $dc[40],
-          'XIC2'      => $dc[41],
-          'XIC3'      => $dc[42],
-          'XIIC1'     => $dc[43],
-          'XIIC2'     => $dc[44],
-          'XIIC3'     => $dc[45],
-          'XIIIC1'    => $dc[46],
-          'XIIIC2'    => $dc[47],
-          'XIIIC3'    => $dc[48],
-          'XIVC1'     => $dc[49],
-          'XIVC2'     => $dc[50],
-          'XIVC3'     => $dc[51],
-          'XVC1'      => $dc[52],
-          'XVC2'      => $dc[53],
-          'XVC3'      => $dc[54],
-          'XVIC1'     => $dc[55],
-          'XVIC2'     => $dc[56],
-          'XVIC3'     => $dc[57],
-          'XVIIC1'    => $dc[58],
-          'XVIIC2'    => $dc[59],
-          'XVIIC3'    => $dc[60],
-          'XVIIIC1'   => $dc[61],
-          'XVIIIC2'   => $dc[62],
-          'XVIIIC3'   => $dc[63],
-          'XIXC1'     => $dc[64],
-          'XIXC2'     => $dc[65],
-          'XIXC3'     => $dc[66],
-          'XXC1'      => $dc[67],
-          'XXC2'      => $dc[68],
-          'XXC3'      => $dc[69],
           'McDonald'  => $kesembangan_cairan,
           'KET'	      => $dc[24].$user_input,
         ));
@@ -339,31 +374,20 @@
         $graph_k_cairan = $kesembangan_cairan;
         $sqgraph .= " SELECT $x AS id, $graph_k_cairan AS jumlah, '$vjam' AS jam UNION ALL";
 
-        // B: TOTAL PER 8 JAM
-        if ($asyik == 0)
-        {
-          $subtot = $kesembangan_cairan > 0 ? $kesembangan_cairan : 0;
-          $rindu = 1;
-        }
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+        // B: TOTAL PER SHIFT (8 JAM) & TOTAL 24 JAM
+        $subtotal_shift += $kesembangan_cairan;
+        $total_24jam    += $kesembangan_cairan;
 
-        if ($asyik == 7)
+        if (isset($nama_shift[$i]))
         {
           $ribbon = '<tr>
-                        <td colspan="50"><i>Total</i></td>
-                        <td align="center">'.$subtot.'</td>
+                        <td colspan="20"><i>'.$base->getLang('Total Shift').' '.$nama_shift[$i].'</i></td>
+                        <td align="center">'.$subtotal_shift.'</td>
                         <td>&nbsp;</td>
                       </tr>';
 
-          $asyik = 0;
-          $sub_kesembangan_cairan[$x] = $subtot;
-          $x++;
-        }
-        else
-        {
-          if ($rindu == 1) $rindu = 2;
-          else $subtot += $kesembangan_cairan;
-
-          $asyik++;
+          $subtotal_shift = 0;
         }
 
         $tpl->assignDynamic('row', array(
@@ -371,7 +395,9 @@
         ));
 
         $ribbon = '';
-        // E: TOTAL PER 8 JAM
+        $x++;
+        // E: TOTAL PER SHIFT (8 JAM) & TOTAL 24 JAM
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
 
         $i++;
 
@@ -381,33 +407,6 @@
       $sql = "SELECT * FROM kesembangan_cairan_title WHERE regpid = ".$regpid;
       $nama_cairan = $base->dbQuery($sql);
 
-      // B: TOTAL ALL
-      $kfc = 0;
-      $oded = 0;
-      $yana = 0;
-      foreach ($sub_kesembangan_cairan as $k => $v)
-      {
-        if ($oded == 0)
-        {
-          $kfc = $v > 0 ? $v : 0;
-          $yana = 1;
-        }
-
-        if ($oded == 7)
-        {
-          $oded = 0;
-          $x++;
-        }
-        else
-        {
-          if ($yana == 1) $yana = 2;
-          else $kfc += $v;
-
-          $oded++;
-        }
-      }
-      // E: TOTAL ALL
-
       $tpl->assign(array(
         // 'CAIRANA'				              => $nama_cairan->fields['cairan_a'],
         // 'CAIRANB'				              => $nama_cairan->fields['cairan_b'],
@@ -415,7 +414,9 @@
         // 'CAIRAND'				              => $nama_cairan->fields['cairan_d'],
         // 'CAIRANE'				              => $nama_cairan->fields['cairan_e'],
         'TGL'				                  => $tgls,
-        'KFC'                         => $kfc,
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] START
+        'KFC'                         => $total_24jam,
+        // PF-247459-TC107047-CR_2491_-_Intake_dan_Output_Cairan[AI] END
         'CARI'				                => $base->getLang('Cari'),
         'Tanggal'				              => $base->getLang('Tanggal'),
         'No. Rekam Medis'             => $base->getLang('No. Rekam Medis'),
@@ -452,21 +453,6 @@
         'CAIRANC'                     => $nama_cairan->fields['cairan_c'],
         'CAIRAND'                     => $nama_cairan->fields['cairan_d'],
         'CAIRANE'                     => $nama_cairan->fields['cairan_e'],
-        'CAIRAN6'                     => $nama_cairan->fields['cairan_6'],
-        'CAIRAN7'                     => $nama_cairan->fields['cairan_7'],
-        'CAIRAN8'                     => $nama_cairan->fields['cairan_8'],
-        'CAIRAN9'                     => $nama_cairan->fields['cairan_9'],
-        'CAIRAN10'                    => $nama_cairan->fields['cairan_10'],
-        'CAIRAN11'                    => $nama_cairan->fields['cairan_11'],
-        'CAIRAN12'                    => $nama_cairan->fields['cairan_12'],
-        'CAIRAN13'                    => $nama_cairan->fields['cairan_13'],
-        'CAIRAN14'                    => $nama_cairan->fields['cairan_14'],
-        'CAIRAN15'                    => $nama_cairan->fields['cairan_15'],
-        'CAIRAN16'                    => $nama_cairan->fields['cairan_16'],
-        'CAIRAN17'                    => $nama_cairan->fields['cairan_17'],
-        'CAIRAN18'                    => $nama_cairan->fields['cairan_18'],
-        'CAIRAN19'                    => $nama_cairan->fields['cairan_19'],
-        'CAIRAN20'                    => $nama_cairan->fields['cairan_20'],
         'M<br>I<br>N<br>U<br>M'       => $base->getLang('M<br>I<br>N<br>U<br>M'),
         'S<br>O<br>N<br>D<br>E'       => $base->getLang('S<br>O<br>N<br>D<br>E'),
         'U<br>R<br>I<br>N'            => $base->getLang('U<br>R<br>I<br>N'),
@@ -1171,7 +1157,13 @@
         $record['modify_time']  = 'NOW()';
 
         $sqli = $base->db->GetUpdateSQL($rs, $record);
-        if ($ok) $ok = $base->db->Execute($sqli, array($mtdid));
+	if ($ok) {
+		//$ok = $base->db->Execute($sqli, array($mtdid));
+		// JSON data bisa mengandung '?' yang salah dianggap placeholder oleh ADOdb.
+    		// Inline mtdid (integer) alih-alih binding positional.
+    		$sqli = preg_replace('/mtdid\s*=\s*\?/i', 'mtdid = ' . intval($mtdid), $sqli, 1);
+    		$ok = $base->db->Execute($sqli);   // tanpa array bind
+	}
       }
 
       $newmtdid = $mtdid == 0 ? $base->dbGetOne("SELECT CURRVAL('monitoring_transfusi_darah_mtdid_seq')") : $mtdid;

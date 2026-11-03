@@ -2,36 +2,224 @@
 <script language="javascript">
 function ck(f)
 {
-	if(!checkBlank(f.tipe_perujuk,f.nama,f.telp)) return false;
+	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+	// PERUSAHAAN tidak punya field Nama/Telp (disembunyikan), jadi tidak wajib diisi
+	if ($('#fieldset_nama').is(':visible')) {
+		if(!checkBlank(f.tipe_perujuk,f.nama,f.telp)) return false;
+	} else {
+		if(!checkBlank(f.tipe_perujuk)) return false;
+	}
+	if ($('#fieldset_sub_tipe').is(':visible') && $('#sub_tipe_perujuk').val() == '') {
+		alert('Sub Tipe harus dipilih');
+		return false;
+	}
+	// institusi baru: sertakan Nama Perujuk yang sudah di-staging supaya ikut disimpan bersama submit ini
+	if (!currentPlid) {
+		$(f).find('input[name="mnpid_baru[]"]').remove();
+		for (var i = 0; i < stagedNamaPerujuk.length; i++) {
+			$('<input>').attr({ type: 'hidden', name: 'mnpid_baru[]', value: stagedNamaPerujuk[i].mnpid }).appendTo(f);
+		}
+	}
+	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 	return true;
 }
 
-$(document).ready(function() {
+// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+var subTipeMap = {SUBTIPEMAP};
+var defaultSubTipe = '{VSUBTIPE}';
+var tipeLabelMap = {TIPELABELMAP};
+
+function renderTipeRules()
+{
+  var tipeId = $('#tipe_perujuk').val();
+  var tipeLabel = tipeLabelMap[tipeId] || '';
+
+  // reset ke tampilan default
+  $('#fieldset_nama').show();
+  $('#dokter_luar_rujuk').show();
+  $('#fieldset_telp').show();
+  $('#fieldset_alamat').show();
+  $('#label_nama').text('Nama');
+  $('#label_nama_dokter').text('Nama Perujuk');
+
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  if (tipeLabel == 'DOKTER') {
+      $('#label_nama').text('Nama Dokter');
+      $('#label_nama_dokter').text('Nama Institusi');
+  } else if (tipeLabel == 'KOMUNITAS') {
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+      $('#label_nama').text('Nama Komunitas');
+  } else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
+      $('#fieldset_nama').hide();
+      $('#dokter_luar_rujuk').hide();
+      $('#fieldset_telp').hide();
+      $('#id_spesialis').hide();
+      $('#fieldset_alamat').hide();
+  } else if (tipeLabel == 'PRIVATE INSURANCE') {
+      $('#label_nama').text('Nama Agency');
+      $('#label_nama_dokter').text('Nama Agen Asuransi');
+      $('#id_spesialis').hide();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+      $('#fieldset_alamat').hide();
+      // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+  }
+
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+  // Tipe RS (c_type) dihilangkan dari form (dulu hanya muncul utk Sub Tipe RUMAH SAKIT, sekarang selalu hidden)
+  $('#c_type').hide();
+  // FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+}
+
+function renderTipe()
+{
+  var tipeId = $('#tipe_perujuk').val();
+  var subOptions = subTipeMap[tipeId];
+
+  if (subOptions && subOptions.length) {
+
+      var $sub = $('#sub_tipe_perujuk');
+      $sub.empty().append('<option value=""></option>');
+      for (var i = 0; i < subOptions.length; i++) {
+          $sub.append('<option value="' + subOptions[i].id + '">' + subOptions[i].nama + '</option>');
+      }
+      if (defaultSubTipe != '') { $sub.val(defaultSubTipe); defaultSubTipe = ''; }
+      $('#fieldset_sub_tipe').show();
+
+  } else {
+
+      $('#fieldset_sub_tipe').hide();
+      $('#sub_tipe_perujuk').empty().val('');
+
+  }
   showHideDok();
+}
+
+// Nama Perujuk: mapping banyak-ke-banyak dari masterdata mst_nama_perujuk ke institusi ini
+var allNamaPerujuk = {ALLNAMAPERUJUK};
+var mappedNamaPerujuk = {MAPPEDNAMAPERUJUK};
+var currentPlid = '{vplid}';
+// institusi baru (currentPlid kosong): Nama Perujuk di-staging dulu di sini, ikut terkirim saat form disubmit
+var stagedNamaPerujuk = [];
+
+function renderNamaPerujukList()
+{
+  $('#mapped_nama_perujuk_list').show();
+  $('#nama_perujuk_add_wrap').show();
+
+  var list = currentPlid ? mappedNamaPerujuk : stagedNamaPerujuk;
+
+  var html = '';
+  var mappedIds = [];
+  for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      mappedIds.push(String(m.mnpid));
+      var hapusCall = currentPlid
+          ? ('hapusNamaPerujuk(' + m.plnprid + ');')
+          : ('hapusStagedNamaPerujuk(\'' + m.mnpid + '\');');
+      html += '<div>' + m.nama + ' <a href="javascript:void(0);" onclick="' + hapusCall + '">[{HapusLabel}]</a></div>';
+  }
+  if (html == '') html = '<div><em>{{Belum ada Nama Perujuk}}</em></div>';
+  $('#mapped_nama_perujuk_list').html(html);
+
+  var $sel = $('#nama_perujuk_select');
+  $sel.empty().append('<option value=""></option>');
+  for (var j = 0; j < allNamaPerujuk.length; j++) {
+      var n = allNamaPerujuk[j];
+      if (mappedIds.indexOf(String(n.id)) === -1) {
+          $sel.append('<option value="' + n.id + '">' + n.nama + '</option>');
+      }
+  }
+}
+
+function tambahNamaPerujuk()
+{
+  var mnpid = $('#nama_perujuk_select').val();
+  var namaTerpilih = $('#nama_perujuk_select option:selected').text();
+  if (!mnpid) { alert('{{Pilih Nama Perujuk dulu}}'); return; }
+
+  if (!currentPlid) {
+      // institusi belum tersimpan: staging saja, akan diproses server pas tombol Simpan diklik
+      stagedNamaPerujuk.push({mnpid: mnpid, nama: namaTerpilih});
+      renderNamaPerujukList();
+      return;
+  }
+
+  $.post('?mod=popup_perujuk_luar&cmd=ajax_add_nama_perujuk', {
+      id_perujuk_luar: currentPlid,
+      mnpid: mnpid
+  }, function(data) {
+      if (data.ok) {
+          mappedNamaPerujuk.push({plnprid: data.plnprid, mnpid: data.mnpid, nama: data.nama});
+          renderNamaPerujukList();
+      } else {
+          alert(data.msg);
+      }
+  }, 'json');
+}
+
+function hapusStagedNamaPerujuk(mnpid)
+{
+  stagedNamaPerujuk = stagedNamaPerujuk.filter(function(m){ return String(m.mnpid) != String(mnpid); });
+  renderNamaPerujukList();
+}
+
+function hapusNamaPerujuk(plnprid)
+{
+  if (!confirm('{{Hapus Nama Perujuk ini}}?')) return;
+
+  $.post('?mod=popup_perujuk_luar&cmd=ajax_del_nama_perujuk', { plnprid: plnprid }, function(data) {
+      if (data.ok) {
+          mappedNamaPerujuk = mappedNamaPerujuk.filter(function(m){ return m.plnprid != plnprid; });
+          renderNamaPerujukList();
+      } else {
+          alert(data.msg);
+      }
+  }, 'json');
+}
+// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+
+$(document).ready(function() {
+  // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+  renderTipe();
+  renderNamaPerujukList();
+  // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 });
 
 function showHideDok ()
 {
-  var id_luar = $('#tipe_perujuk').val();
-
-  
+  // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+  var id_luar = $('#fieldset_sub_tipe').is(':visible') ? $('#sub_tipe_perujuk').val() : $('#tipe_perujuk').val();
+  // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
   $('#c_type').hide();
 
-  if (id_luar == 1 || id_luar == 2) 
-  {
-        if(id_luar == 1)
-        {
-            
-            $('#c_type').show();
-        }
+  if (id_luar == 1) {
 
-        $('#dokter_luar_rujuk').show();
+      $('#id_spesialis').show();
+      $('#dokter_luar_rujuk').show();
+      $('#c_type').show();
+
   }
-  else 
-  {
-        $('#combo_type').val('');
-        $('#dokter_luar_rujuk').hide();
+  else if (id_luar == 2) {
+
+      $('#dokter_luar_rujuk').show();
+
   }
+  else if (id_luar == 4 || id_luar == 5 || id_luar == 15) {
+
+      $('#id_spesialis').show();
+
+  }
+  else {
+
+      $('#combo_type').val('');
+
+  }
+
+  // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+  // dijalankan terakhir supaya aturan per Tipe (FASKES/KOMUNITAS/PERUSAHAAN/CORPORATE INSURANCE) menang
+  renderTipeRules();
+  // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+
 }
 </script>
 <div class="popwrap">
@@ -47,19 +235,33 @@ function showHideDok ()
                         {CBTIPE}
                     </div>
                 </fieldset>
-                <fieldset class="thd">
+                <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
+                <fieldset class="sxt" id="fieldset_sub_tipe" style="display:none">
                     <div>
-                        <label>{Nama}</label>
+                        <label>{SUBTIPELABEL}</label>
+                        <select name="sub_tipe_perujuk" id="sub_tipe_perujuk" class="textbox" onchange="showHideDok();"></select>
+                    </div>
+                </fieldset>
+                <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
+                <fieldset class="thd" id="fieldset_nama">
+                    <div>
+                        <label id="label_nama">{Nama}</label>
                         <input type="text" name="nama" id="nama" value="{vnama}">
                     </div>
                 </fieldset>
+                <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
                 <fieldset class="thd" id="dokter_luar_rujuk">
                     <div>
-                        <label>{Nama} Dokter</label>
-                        <input type="text" name="individu_perujuk" id="individu_perujuk" value="{VIND_PERJ}">
+                        <label id="label_nama_dokter">{{Nama Perujuk}}</label>
+                        <div id="mapped_nama_perujuk_list"></div>
+                        <div id="nama_perujuk_add_wrap">
+                            <select id="nama_perujuk_select" class="textbox" style="width:60%"></select>
+                            <input type="button" class="btn btn-small btn-default" value="{TambahLabel}" onclick="tambahNamaPerujuk();" />
+                        </div>
                     </div>
                 </fieldset>
-                <fieldset class="sxt">
+                <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
+                <fieldset class="sxt" id="fieldset_telp">
                     <div>
                         <label>{No. Telp}</label>
                         <input type="text" name="telp" id="telp" value="{vtelp}">
@@ -71,10 +273,17 @@ function showHideDok ()
                         {COMBO_TYPE}
                     </div>
                 </fieldset>
-                <fieldset class='hlf'>
+                <fieldset class='hlf' id="fieldset_alamat">
                     <div>
                         <label>{Alamat}</label>
                         <input type="text" name="alamat" id="alamat" value="{valm}">
+                    </div>
+                </fieldset>
+                <fieldset class='sxt' id='id_spesialis'>
+                    <div>
+                        <label>{{Spesialis}}</label>
+                        <!--<input type="text" name="spesialis" id="spesialis" value="{vspesialis}"> -->
+                        {CMB_SPECIALIST}
                     </div>
                 </fieldset>
             </div>

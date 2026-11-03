@@ -1,5 +1,7 @@
 <!-- START: laporan_jasa_perawat_prn.html -->
-
+<style>
+.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif;}
+</style>
 <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
 <div id="functions">
     <ul>
@@ -10,70 +12,64 @@
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
 <div id="previews">
-    <div id="lhd">
-        <div class="lgo" style="margin-bottom: 40px;"><img src="{RSLOGO}" style="width: 110px; height: 110px;"></div>
-        <div class="ttl" style="margin-left: 40px;">
-            <span class="nme">{RSNAME}</span>
-            <span>{RSADDR}</span>
-            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
-            <span>{RSCITY} - {RSPROV}</span>
-        </div>
-    </div>
-
-    <h2 class="bdr">
-        {TITLE}
-        <span>{PERIODE} : {TG1} S/D {TG2}</span>
-    </h2>
+		<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+			{header_excel}
+			{header_print}
+			<div style="font-size:13pt;">{TITLE}</div>
+			<div style="font-size:11pt;">{PERIODE}: {TG1} s/d {TG2}</div>
+		</div>
 
     <table width="100%" class="bdr1 pad">
         <thead>
 			<tr>
-		        <th width="3%">{NO}</th>
-	        	<th width="10%">{TGLBILL}</th>
-						<th width="10%">{TGLAR}</th>
-						<th width="10%">Tanggal PAR</th>
-	        	<th width="3%">{NOREG}</th>
-	        	<th width="3%">{NORM}</th>
-	        	<th width="15%">{NAMAPAS}</th>
-			<th>{{Nama Perawat}}</th>
-	        	<th width="15%">{DESC}</th>
-	        	<th width="15%">Ruangan/Poli</th>
-						<th width="10%">Komponen</th>
-          <th width="10%">Tipe Penjamin</th>
-	        	<th width="4%">{TYPEREG}</th>
-	        	<th width="5%">{GROSS}</th>
-				<th width="5%">{DISC}</th>
-	        	<th width="5%">{JP}</th>
-	    	</tr>
+				<th class="table-content" width="3%">{NO}</th>
+				<th class="table-content" width="10%">{TGLBILL}</th>
+				<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START -->
+				{TH_TGL_AR_PAR}
+				<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END -->
+				<th class="table-content" width="3%">{NOREG}</th>
+				<th class="table-content" width="3%">{NORM}</th>
+				<th class="table-content" width="15%">{NAMAPAS}</th>
+				<th class="table-content">{{Nama Perawat}}</th>
+				<th class="table-content" width="15%">{DESC}</th>
+				<th class="table-content" width="15%">Ruangan/Poli</th>
+				<th class="table-content" width="10%">Komponen</th>
+				<th class="table-content" width="10%">Tipe Penjamin</th>
+				<th class="table-content" width="4%">{TYPEREG}</th>
+				<th class="table-content" width="5%">{GROSS}</th>
+				<th class="table-content" width="5%">{DISC}</th>
+				<th class="table-content" width="5%">{JP}</th>
+			</tr>
 		</thead>
 		<tbody>
     		<!-- BEGIN DYNAMIC BLOCK: row -->
     		<tr {VLEGEND}>
-    			<td align="center">{VNO}</td>
-	        	<td align="center">{VTGLBILL}</td>
-						<td align="center">{VTGLAR}</td>
-						<td align="center">{VTGLPAR}</td>
-	        	<td align="center">{VNOREG}</td>
-	        	<td align="center">{VNORM}</td>
-	        	<td>{VNAMAPAS}</td>
-			<td>{VNAMAPER}</td>
-	        	<td>{VDESC}</td>
-	        	<td>{VRUANGAN}</td>
-						<td>{VHEADER}</td>
-          <td align="center">{VTIPE}</td>
-	        	<td align="center">{VTYPEREG}</td>
-	        	<td align="right">{VGROSS}</td>
-				<td align="right">{VDISC}</td>
-	        	<td align="right">{VJP}</td>
+    			<td class="table-content" align="center">{VNO}</td>
+					<td class="table-content" align="center">{VTGLBILL}</td>
+					<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] START -->
+					{TD_TGL_AR_PAR}
+					<!-- QC-246536-pengecekan_data_tidak_muncul_di_excel[AI] END -->
+					<td class="table-content" align="center">{VNOREG}</td>
+					<td class="table-content" align="center">{VNORM}</td>
+					<td class="table-content">{VNAMAPAS}</td>
+					<td class="table-content">{VNAMAPER}</td>
+					<td class="table-content">{VDESC}</td>
+					<td class="table-content">{VRUANGAN}</td>
+					<td class="table-content">{VHEADER}</td>
+          <td class="table-content" align="center">{VTIPE}</td>
+					<td class="table-content" align="center">{VTYPEREG}</td>
+					<td class="table-content" align="right">{VGROSS}</td>
+					<td class="table-content" align="right">{VDISC}</td>
+					<td class="table-content" align="right">{VJP}</td>
     		</tr>
     		<!-- END DYNAMIC BLOCK: row -->
     	</tbody>
     	<tfoot>
     		<tr>
-        		<td colspan="13" align="right"><b>{TOTAL}</b></td>
-        		<td align="right"><b>{VTOTGROSS}</b></td>
-				<td align="right"><b>{VTOTDISC}</b></td>
-        		<td align="right"><b>{VTOTJP}</b></td>
+					<td class="table-content" colspan="13" align="right"><b>{TOTAL}</b></td>
+					<td class="table-content" align="right"><b>{VTOTGROSS}</b></td>
+					<td class="table-content" align="right"><b>{VTOTDISC}</b></td>
+					<td class="table-content" align="right"><b>{VTOTJP}</b></td>
     		</tr>
     	</tfoot>
     </table>

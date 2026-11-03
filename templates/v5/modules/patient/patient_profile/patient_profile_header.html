@@ -110,10 +110,9 @@
 
     <div class="row no-margin" style="background: #fff;">
         
-        <div class="col-sm-1 col-xs-4 padding-10">
-
-            <img src="{photo}" alt="{name_real}" style="box-shadow: 0 0 2px rgba(0,0,0,.08); width: 100%; border: 5px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); border-radius: 5%; margin-top: -26px;" class="_patient_photo">
-        </div>
+	<div class="col-sm-2 col-xs-12 padding-10 patient-profile-container">
+	     <img src="{photo}" alt="{name_real}" style="width: 100%; border: 6px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,.1); border-radius: 5%; display: block; margin: 0 auto;" class="_patient_photo">
+     </div>
 
         <div class="col-sm-3 col-xs-8">
             
@@ -163,12 +162,10 @@
                         </h4>
                     </div>
                 </div>
-             
-
            </div>
         </div>
 
-        <div class="col-sm-5 col-xs-12">
+        <div class="col-sm-2 col-xs-12">
            <div class="row padding-10">
 
                 <span class="font-xs text-info">REGISTRATION INFO</span>
@@ -183,13 +180,42 @@
                 <p class="font-xs text-success" style="margin: 0; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
                     <strong>{tipe_pasien}</strong> <i class='text-danger' style='float:right'>{VPAKET}</i>
                 </p>
+                <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+                {VPENJAMIN_FLAGS}
+                <!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->
                 <p class="font-xs for-bpjs">STATUS PLAFON: <span class="plafon-status"></span> <!--a href="javascript:void(0);" class="refresh-plafon"><i class="fa fa-refresh"></i></a--><br>
                     PERSENTASE PLAFON: <span class="plafon-persentase"></span><br>
                     <span class="plafon-notes"></span>
                 </p>
+                <!-- FT-207932-Pengiriman_Satusehat_ANC[AI] START -->
+                <p class="font-xs" style="margin: 3px 0 0; display: {VNONE_EOC};">
+                    <span style="display:inline-block; padding:2px 8px; background:#e8f4fd; color:#1a6fa0; border:1px solid #b3d8f0; border-radius:5px; font-size:11px; font-weight:600;">
+                      Episode Perawatan | {VEOC_LABEL}
+                    </span>
+                </p>
+                <!-- FT-207932-Pengiriman_Satusehat_ANC[AI] END -->
            </div>
+
         </div>
 
+        <div class="col-sm-3 col-xs-12">
+            <div class="row padding-10">
+                <div class="col-sm-6 col-xs-6">
+                <p class="font-xs {VTEXT_IHS}">IHS PASIEN: <span>{VIHS_PASIEN}</span></p>
+                <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] START -->
+                <p class="font-xs text-danger" style='display:{VDISP_SBAR_NOTICE}'>{VSBAR_NOTICE}</p>
+                <!-- FT-233663-TC96958-CR_2418_-_SBAR/TBAK[AI] END -->
+            </div>
+        </div>
+        </div>
+
+        <div class="col-sm-3 col-xs-12" style='display:{VDISP_PRB}'>
+           <div class="row padding-10">
+               <div class="col-sm-6 col-xs-6">
+                       <p class="font-xs text-success"> <span>{KET_PRB}</span></p>
+               </div>   
+           </div>
+        </div>
     </div>
 
     <div class="row no-margin" id="patient-info" style="border-top: 1px solid #E2E2E2; background: #F5F7FA;">
@@ -239,7 +265,7 @@
 
         </div>
 
-        <div class="col-sm-3 padding-10">
+        <div class="col-sm-2 padding-10">
 
             <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">CATATAN PENTING</span>
         
@@ -252,13 +278,30 @@
         <div class="col-sm-2 padding-10">
 
             <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Alergi}}</span>
+            
+            <div style="display: flex; gap: 5px;">
+                <p class="font-xs" style="margin: 0;">
+                    <button type="button" class="btn {BTN_ALERGI} btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=his_alergi_pasien&pid={PID}&{sid}', 'alergi', 1200, 500, 'yes'); return false;">
+                        <i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alergi Pasien
+                    </button>
+                </p>
 
-            <p class="font-xs" style="margin: 0;">
-                <button type="button" class="btn btn-danger btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=his_alergi_pasien&pid={PID}&{sid}', 'alergi', 1200, 500, 'yes'); return false;"><i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alergi Pasien</button>
-                <!-- <strong><i class="text-danger">{VALERGI}</i></strong> -->
-            </p>
-
+            </div>
         </div>
+
+	<div class="clearfix"></div>
+
+	<div class="col-sm-3 padding-10">
+
+	    <span class="font-xs text-info" style="display: block; margin-bottom: 2px; text-transform: uppercase;">{{Alih Rawat}}</span>
+
+	    <p class="font-xs" style="margin: 0;">
+                    <button type="button" class="btn btn-success btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=history_alih&pid={PID}&regpid={REGPID}&{sid}', 'alih_rawat', 1200, 500, 'yes'); return false;">
+                        <i class="fa fa-bars"></i> &nbsp;&nbsp; Riwayat Alih Rawat
+                    </button>
+                </p>
+        </div>
+        
     </div>
 
 </div>

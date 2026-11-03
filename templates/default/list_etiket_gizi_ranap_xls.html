@@ -17,9 +17,10 @@
         <th rowspan="2">{DIAGNOSA_AWAL}</th>
         <th rowspan="2">Jenis Diet</th>
         <th rowspan="2">Bentuk Makanan</th>
-				<th rowspan="2">Alergi</th>
+	<th rowspan="2">Alergi</th>
         <th rowspan="2">Status</th>
-				<th rowspan="2">Keterangan</th>
+	<th rowspan="2">Keterangan</th>
+	<th rowspan="2">Skor Gizi</th>
         <th colspan="{COL}">Menu</th>
         <th rowspan="2">{TANGGAL_REG} </th>
         <!-- <th>{PENJAMIN} </th> -->
@@ -31,6 +32,9 @@
 				<th style="display: {snack_pagi}">S. Pagi</th>
 				<th style="display: {snack_siang}">S. Siang</th>
 				<th style="display: {snack_malam}">S. Malam</th>
+				<!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START -->
+				<th style="display: {minum_malam}">Minum Malam</th>
+				<!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END -->
       </tr>
     </thead>
     <tbody>
@@ -41,24 +45,28 @@
         <td align="center">{ROOMNO}</td>
         <td align="center" bgcolor="{CBEDTYPE}">{BEDNO}{BEDTYPE}</td>
         <!-- <td align="center" >{VKAMAR_MIN}</td> -->
-				<td align="center">{NOREG}</td>
+	<td align="center">{NOREG}</td>
         <td>{NAMA}</td>
-				<td>{BIRTHDATE}</td>
-				<td>{AGE}</td>
-				<td>{VPENJAMIN}</td>
+	<td>{BIRTHDATE}</td>
+	<td>{AGE}</td>
+	<td>{VPENJAMIN}</td>
         <td>{VDOK}</td>
         <td>{VDIAG}</td>
         <td>{VDIET}</td>
         <td>{VBENTUK}</td>
-				<td>{VALERGI}</td>
+	<td>{VALERGI}</td>
         <td>{VSTATUS}</td>
-				<td>{VKET}</td>
+	<td>{VKET}</td>
+	<td>{VSKORGIZI}</td>
         <td style="display: {pagi}">{VPAGI}</td>
         <td style="display: {siang}">{VSIANG}</td>
         <td style="display: {malam}">{VMALAM}</td>
 				<td style="display: {snack_pagi}">{VSPAGI}</td>
 				<td style="display: {snack_siang}">{VSSIANG}</td>
 				<td style="display: {snack_malam}">{VSMALAM}</td>
+				<!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] START -->
+				<td style="display: {minum_malam}">{VMINUM}</td>
+				<!-- FT-224490-TC91644-Perbaikan_Kelompok_Diet[AI] END -->
         <td align="center">{VTANGGAL_REG}</td>
         <!-- <td align="center">{VPENJAMIN}</td> -->
       </tr>

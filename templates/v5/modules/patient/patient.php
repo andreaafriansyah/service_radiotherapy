@@ -375,6 +375,25 @@
         }
       }
 
+      if($filename == 'modal_icd9'){
+	$type = $this->get_var('type', null, 'txt');
+        $tpl->assign(array(
+          'MYIDX' => $this->get_var('idx'),
+	  'MYINPUT_NAME' => $this->get_var('inputname'),
+	  'JUDUL' => $type == 'icd10' ? 'Pilih ICD 10' : 'Pilih ICD 9',
+	  'TYPE_ICD' => $type,
+        ));
+      }
+
+      if($filename == 'prosedure_icd9_laporan_operasi'){
+	$alid = $this->get_var('alid', null, 'int');
+	$tpl->assign(array(
+		'MYIDX' => $this->get_var('idx'),
+		'MYALID' => $alid,
+		'MYREGPID' => $regpid,
+	));
+      }
+
       if ($filename == 'patient_list_order_form')
       {
         $type = $this->get_var('type');
@@ -419,6 +438,8 @@
                 case 7: $head = $rs->fields['dept'] != '' ? $rs->fields['dept'] : "Procedure";
                   break;
                 case 9: $head = "Resep Pasien";
+                  break;
+                case 10: $head = "OT/IBS/Kamar Bedah";
                   break;
                 default:
 									$head = $this->get_var('judul');
@@ -788,7 +809,7 @@
 
 
 
-      $CBDOK_TDK_REHAB = '<select name="doc_id" id="tdk_doc_id" class="input-sm rehab_doc"><option value=""></option>';
+      $CBDOK_TDK_REHAB = '<select name="doc_id" id="tdk_doc_rehab" class="input-sm rehab_doc"><option value=""></option>';
 
       if (!empty($arr_data_doctor_rehab))
       {
@@ -915,7 +936,7 @@
       );
 
       $this->P['tgl'] = $tgl;
-      if ( $filename == 'patient_konsul_form_ranap' )
+      if ( $filename == 'patient_konsul_form_ranap' || $filename == 'patient_konsul_form_igd' )
       {
         $CBDOKAV  = '<select name="konsul_dsid" id="konsul_dsid" class="input-sm" style="width:400px;" multiple>'; # myTask : multi konsul dokter
 
@@ -1051,6 +1072,12 @@
                                         WHERE pid = ".$pid);
         $umur_pasien = intval($umur_pasien);
       }
+      else
+      {
+        // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+        $umur_pasien = 0;
+        // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
+      }
 
 			$nopeg = $base->dbGetOne("SELECT (CASE WHEN a.nopeg IS NOT NULL AND a.nopeg <> '' THEN a.nopeg ELSE b.nopeg END) as nopeg FROM regpatient a, person b WHERE a.pid = b.pid AND a.regpid = ".$regpid." ");
       $rsdept = $base->dbQuery("SELECT xx.name_formal, xx.did FROM department xx WHERE xx.bpjs_dept_code IS NOT NULL AND xx.bpjs_dept_code <> ''
@@ -1095,8 +1122,10 @@
 			$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 			if($cek_ifirm == $ifirm_bpjs){
 				$disp_bpjs = 'none;';
+        			$is_bpjs = '1';
 			}else{
 				$disp_bpjs = '';
+			        $is_bpjs = '0';
 			}
       
       $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
@@ -1120,6 +1149,17 @@
 			$rs_hl7_lab = $base->dbquery("SELECT * FROM (VALUES ('Normal', 'N'), ('Abnormal', 'A')) AS hl7 (display, id)");
 			$cb_hl7_lab = $rs_hl7_lab->getMenu2('finish_note_lab[hl7]',(false),true,false,0, ' id="finish_note_lab_hl7" class="textbox" style="width: 100%;" ');
 
+      $rs_dept = $base->dbQuery("SELECT 'ALL' AS name_formal, -1 AS did UNION ALL
+                                SELECT xx.name_formal, xx.did 
+                                FROM department xx 
+                                WHERE dept_type='0' and is_inactive is not true and xx.is_dept_list = '2'
+                                ORDER BY name_formal ASC");
+
+      $rs_diagnosa = $base->dbQuery("SELECT MAX(CASE WHEN tipe = 'DIAGNOSIS' THEN data_text END) as diagnosa_icd10,
+                                    MAX(CASE WHEN tipe = 'DIAGNOSIS_FREETEXT' THEN data_text END) as diagnosa_freetext
+                                    FROM temp_soap_data 
+                                    where regpid = $regpid AND tipe IN ('DIAGNOSIS','DIAGNOSIS_FREETEXT')");
+
       $tpl->assign(array(
         'tol_start_hour'                  => $hour_start, # myTask : multi konsul dokter
         'tol_start_min'                   => $minute_start, # myTask : multi konsul dokter
@@ -1133,6 +1173,9 @@
         'idx'                             => $idx,
         'REGPID'                          => $regpid,
         'PID'                             => $pid,
+        /* FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START */
+        'VUMUR_PASIEN'                    => $umur_pasien,
+        /* FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END */
         'DISPKELUHANUTAMA'                => ($from=='nurse_worklist') ? '' : 'display:none;', 
         'CBDOK_LAB'                       => $CBDOK_LAB,
         'CBDOK_LAB_PA'                    => $CBDOK_LAB_PA,
@@ -1166,6 +1209,7 @@
         'VVKPPID'                         => ($vk_ppid=='') ? 0 : $vk_ppid,
         'VOOID'                           => $ooid,
         'VLAMA_OK'                        => $lama_ok,
+        'CB_DEPT_RANAP'                   => $rs_dept->getMenu2('dept', $current_dept_nr, true, false, 0, 'class="input-sm" id="dept" style="width: 400px;background-color: white"'),
         'VTGL_OP'                         => $tgl_op,
         'VJAM_OP'                         => $jam_op,
         'VBERAT_BADAN'                    => $berat_badan,
@@ -1175,16 +1219,14 @@
         'VTENSI_SUHU'                     => $tensi_suhu,
         'VCHK_SPO1'                       => $spo == 1 ? 'checked="checked"' : '',
         'VCHK_SPO0'                       => $spo == 0 ? 'checked="checked"' : '',
-
         'VORVKID'                         => $orvkid,
         'VTGL_VK'                         => $tgl_vk,
         'VJAM_VK'                         => $jam_vk,
-        
+        'IS_BPJS'                         => $is_bpjs,
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
 				'VNOKA_PASIEN'                    => $nopeg,
         'CBDEPT'                          => $rsdept->getMenu2('did', $current_dept_nr, false, false, 0, 'class="textbox" id="did"'),
-
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),
 	 'hide_rdt_perj'                => $from != 'soap' ? 'style="display:none;"' : '',
@@ -1193,7 +1235,8 @@
         // 'gcs'                             => $gcs, // new layout tidak perlu
         // 'weight'                           => $weight, // new layout tidak perlu
         // 'height'                           => $height, // new layout tidak perlu
-
+        'VDIAG_10'        => $rs_diagnosa->fields['diagnosa_icd10'],
+        'VDIAG_FT'        => $rs_diagnosa->fields['diagnosa_freetext'],
         'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
 				'DISPBPJS'	=> $disp_bpjs, 
         'cbreact' => $cbreact,
@@ -1212,39 +1255,106 @@
   		$tpl->echoParsedPage();
   	}
 
-    function sub_getJadwalDokterByTgl($base)
-    {
+    function sub_getDokterByDept($base){
       $tgl  = $this->get_var('tgl', date('d-m-Y'));
+      $today = date('d-m-Y');
       $ajax = $this->get_var('ajax', false);
+      $did = $this->get_var('did', '');
+
 
       $weekday  = date('w', strtotime($tgl));
       $n_hour   = date('H');
       $n_minute = date('i');
-      $s_dok_av = "SELECT COALESCE(a.dsid, c.dsid_change) as dsid
-                    , get_name(COALESCE(a.pid, c.pid_change)) || ' (' || LPAD(a.start_hour::text, 2, '0') || '.00 - ' || LPAD(a.end_hour::text, 2, '0') || '.00) ' as doc
-                    , b.name_formal as dept
-                   FROM doctor_schedule a
-                    INNER JOIN emp y ON y.pid = a.pid AND y.is_discharged IS NOT TRUE
-                    INNER JOIN department b ON b.did = a.did
-                    LEFT JOIN (SELECT x.dsid_change, x.pid_change, x.pid, x.mulai, x.akhir
-                               FROM doctor_unschedule x
-                               WHERE DATE(NOW()) BETWEEN DATE(x.mulai) AND DATE(x.akhir)
-                              ) c ON c.pid = a.pid AND DATE_PART('hour',c.mulai)::int <= a.start_hour::int AND DATE_PART('hour',c.akhir)::int >= a.start_hour::int
-                   WHERE a.weekday = $weekday
-                     AND ( ((a.end_hour + 24) = $n_hour AND a.end_minute >= $n_minute) OR (a.end_hour + 24) > $n_hour )
-                     and c.pid_change is null
-                    --AND ( (a.end_hour = $n_hour AND a.end_minute >= $n_minute) OR (a.end_hour > $n_hour ) )
-                   ORDER BY b.name_formal, get_name(COALESCE(a.pid, c.pid_change)) || ' (' || LPAD(a.start_hour::text, 2, '0') || '.00 - ' || LPAD(a.end_hour::text, 2, '0') || '.00) '";
-      $r_dok_av = $base->dbQuery($s_dok_av);
 
+      $addSql = '';
+      if($did != '' && $did > 0){
+        $addSql = " AND a.did = $did";
+      }
+
+      $s_dok_av = "SELECT COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid) AS doc_id,
+                        get_name(COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid)) AS doc,
+                        b.name_formal AS dept
+                    FROM doctor_schedule a
+                    INNER JOIN emp y
+                        ON y.pid = a.pid
+                        AND y.is_discharged IS NOT TRUE
+                    INNER JOIN department b
+                        ON b.did = a.did
+                    LEFT JOIN doctor_unschedule c
+                        ON c.pid = a.pid
+                        AND CURRENT_DATE BETWEEN DATE(c.mulai) AND DATE(c.akhir)
+                        AND EXTRACT(HOUR FROM c.mulai) <= a.start_hour
+                        AND EXTRACT(HOUR FROM c.akhir) >= a.start_hour
+                    WHERE 1=1
+                      $addSql
+                    GROUP BY COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid), b.name_formal
+                    ORDER BY b.name_formal, get_name(COALESCE((CASE WHEN c.pid_change = 0 THEN null ELSE c.pid_change END), a.pid));";
+      $r_dok_av = $base->dbQuery($s_dok_av);
+      
       $p_dept   = '';
       $CBDOKAV  = '<select name="konsul_dsid" id="konsul_dsid" class="input-sm" multiple>';
       while( !$r_dok_av->EOF )
       {
         if ( $p_dept != $r_dok_av->fields['dept'] )
           $CBDOKAV .= '<optgroup label="'.$r_dok_av->fields['dept'].'">';
+        $CBDOKAV .= '<option value="'.$r_dok_av->fields['doc_id'].'"> '.$r_dok_av->fields['doc'].' </option>';
 
-        $CBDOKAV .= '<option value="'.$r_dok_av->fields['dsid'].'"> '.$r_dok_av->fields['doc'].' </option>';
+        $p_dept = $r_dok_av->fields['dept'];
+        
+        $r_dok_av->moveNext();
+      }
+      $CBDOKAV .= '</select> <i></i>';
+
+      if ( $ajax )
+        die(json_encode(array('success'=>true, 'data'=>$CBDOKAV)));
+      else
+        return $CBDOKAV;
+    }
+
+    function sub_getJadwalDokterByTgl($base)
+    {
+      // if($this->S['userdata']->pid == 1)$base->db->debug = true;
+      $tgl  = $this->get_var('tgl', date('d-m-Y'));
+      $today = date('d-m-Y');
+      $ajax = $this->get_var('ajax', false);
+
+      $addSql = "";
+      if($tgl == $today){
+        $addSql = "AND (
+                  make_time(a.end_hour, a.end_minute, 0) - CURRENT_TIME::time
+                ) > interval '15 minutes'";
+      }  
+      
+      $weekday  = date('w', strtotime($tgl));
+      $n_hour   = date('H');
+      $n_minute = date('i');
+      $s_dok_av = "SELECT COALESCE(a.dsid, c.dsid_change) as dsid
+                    , get_name(COALESCE(a.pid, c.pid_change)) as doc
+                    , ' (' || LPAD(a.start_hour::text, 2, '0') || '.00 - ' || LPAD(a.end_hour::text, 2, '0') || '.00) ' as waktu_praktek
+                    , b.name_formal as dept
+                   FROM doctor_schedule a
+                    INNER JOIN emp y ON y.pid = a.pid AND y.is_discharged IS NOT TRUE
+                    INNER JOIN department b ON b.did = a.did
+                    LEFT JOIN (SELECT x.dsid_change, x.pid_change, x.pid, x.mulai, x.akhir
+                      FROM doctor_unschedule x
+                      WHERE DATE(NOW()) BETWEEN DATE(x.mulai) AND DATE(x.akhir)
+                    ) c ON c.pid = a.pid AND DATE_PART('hour',c.mulai)::int <= a.start_hour::int 
+                    AND DATE_PART('hour',c.akhir)::int >= a.start_hour::int
+                   WHERE a.weekday = $weekday
+                     AND ( ((a.end_hour + 24) = $n_hour AND a.end_minute >= $n_minute) OR (a.end_hour + 24) > $n_hour )
+                     $addSql
+                     and c.pid_change is null
+                   ORDER BY b.name_formal, get_name(COALESCE(a.pid, c.pid_change)) || ' (' || LPAD(a.start_hour::text, 2, '0') || '.00 - ' || LPAD(a.end_hour::text, 2, '0') || '.00) '";
+      $r_dok_av = $base->dbQuery($s_dok_av);
+
+      $p_dept   = '';
+      $CBDOKAV  = '<select name="konsul_dsid" id="konsul_dsid" class="input-sm" style="width:500px;" multiple>';
+      while( !$r_dok_av->EOF )
+      {
+        if ( $p_dept != $r_dok_av->fields['dept'] )
+          $CBDOKAV .= '<optgroup label="'.$r_dok_av->fields['dept'].'">';
+
+          $CBDOKAV .= '<option value="'.$r_dok_av->fields['dsid'].'"> '.$r_dok_av->fields['doc'].' || '.$r_dok_av->fields['waktu_praktek'].' </option>';
 
         $p_dept = $r_dok_av->fields['dept'];
 
@@ -1948,7 +2058,7 @@
 
       $q = "SELECT bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') as tgl, TO_CHAR(entry_time, 'DD-MM-YYYY') as entry_time, pvsid as id,
               gcse, gcsm, gcsv, gcs, pain_level, map, COALESCE(keluhan_utama,'-') AS keluhan_utama, structure, bp_interpretation, bp_diastolik_interpretation, pr_interpretation,
-              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, head_circumference,
+              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, bmi_interpretation_code, head_circumference,
               arm_circumference, waist_circumference, hip_circumference, gcs_interpretation, person.name_real as entry_user
             FROM patient_vital_signs
             LEFT JOIN person ON person.pid = patient_vital_signs.entry_by
@@ -2039,6 +2149,9 @@
       $height = $this->get_var('height','','txt');
       $bmi = $this->get_var('bmi','','txt');
       $bmi_interpretation = $this->get_var('bmi_interpretation','','txt');
+      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] START
+      $bmi_interpretation_code = $this->get_var('bmi_interpretation_code','','txt');
+      // FT-234460-Melakukan_penyesuaian_terhadap_Composition_SATUSEHAT[AI] END
       $head_circumference = $this->get_var('head_circumference', 0, 'int');
       $head_circumference = $head_circumference < 1 ? 'NULL' : $head_circumference;
       $arm_circumference = $this->get_var('arm_circumference', 0, 'int');
@@ -2081,13 +2194,13 @@
 			// TID 129025 add spo2
       $q = "INSERT INTO patient_vital_signs(pid, regpid, bp, bp_diastolik, rr, pr, temperature, weight, height, bmi,
               entry_by, gcse, gcsm, gcsv, gcs, pain_level, map, keluhan_utama, structure, bp_interpretation, bp_diastolik_interpretation, pr_interpretation,
-              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation,
+              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, bmi_interpretation_code,
               head_circumference, arm_circumference, waist_circumference, hip_circumference, gcs_interpretation, entry_time)
             VALUES
               ($pid, $regpid, '$bp', '$bp_diastolik', '$rr', '$pr', '$temperature', '$weight', '$height', '$bmi',
               $entry_by, '$gcse', '$gcsm', '$gcsv', '$gcs', '$pain_level', '$map', '$keluhan_utama',
               '$structure', '$bp_interpretation', '$bp_diastolik_interpretation', '$pr_interpretation', '$rr_interpretation', '$temperature_interpretation',
-              $oxygen_saturation, '$oxygen_saturation_interpretation', '$bmi_interpretation', $head_circumference, $arm_circumference,
+              $oxygen_saturation, '$oxygen_saturation_interpretation', '$bmi_interpretation', '$bmi_interpretation_code', $head_circumference, $arm_circumference,
               $waist_circumference, $hip_circumference, '$gcs_interpretation', $entry_time)";
       $ok = $base->dbQuery($q);
 
@@ -2233,7 +2346,7 @@
 
     }/*}}}*/
 
-    function sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan)
+    function sub_apiSaveKonsulSingle($base, $regpid, $tipe, $tgl_konsul, $dsid, $d_perujuk, $catatan, $is_rujuk = false)
     {
       # $base->db->debug = true;
 
@@ -2259,13 +2372,17 @@
 
       $record = array();
 
+      $today = date('d-m-Y');
+      
+      $tgl_konsul_date = date('d-m-Y', strtotime($tgl_konsul));
+
       $ok = true;
+      
+      $sql_info = "SELECT * FROM regpatient WHERE regpid = $regpid";
+      $rs_info  = $base->dbquery($sql_info);
 
-      if ( $tipe == 'now' )
-      {
-        $sql_info = "SELECT * FROM regpatient WHERE regpid = $regpid";
-        $rs_info  = $base->dbquery($sql_info);
-
+      if ( $tgl_konsul_date == $today )
+      {      
         $record['regpid']                     = $newregpid;
         $record['doctor_id']                  = $doctor_id;
         $record['pid']                        = $pid;
@@ -2303,22 +2420,21 @@
         $record['kode_provider']              = $rs_info->fields['kode_provider'];
         $record['nama_provider']              = $rs_info->fields['nama_provider'];
         $record['alamat_provider']            = $rs_info->fields['alamat_provider'];
+        // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+        $record['coorperate_id']              = $rs_info->fields['coorperate_id'];
+        // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
         $record['reg_date']                   = "now()";
         $record['kartu_pasien']               = 'f';
         $record['bebas_biaya_reg']            = 't';
         $record['surat_rujukan']              = 'f';
         $record['catatan_tambahan']           = $catatan;
 	$record['referral_registration']      = $regpid;
+        $record['is_rujuk'] = $is_rujuk;
 
         $lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $doctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
         $base->dbQuery($lock_sql);
 
-        /* s: que reg */   
-        //$que = $this->_quereg($base, $dsid, date('d'), date('m'), date('Y'), 'f', 0);
-        //$urutan = $que['quereg'];
-        /* e : que reg */
-
-	                                                    //B: Cek antrian perjanjian dan registrasi dari perjanjian
+        //B: Cek antrian perjanjian dan registrasi dari perjanjian
         $no_urut_sequence = $base->dbGetOne("SELECT MAX(urutan) FROM regpatient_sequence
                         WHERE dsid = $dsid AND date(reg_date) =date(now())
                         AND urutan NOT IN
@@ -2460,6 +2576,12 @@
         $urutan = $que['quereg'];
         /* e : que reg */
 
+        if($is_rujuk == true){
+          $notes = 'Rujuk Internal - ' . $this->S['userdata']->real_name;
+        }else{
+          $notes = 'Konsul Internal - ' . $this->S['userdata']->real_name;
+        }
+
         $record['peid']             = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
         $record['pid']              = $pid;
         $record['nama']             = $p_info->fields['name_real'];
@@ -2474,12 +2596,14 @@
         $record['create_id']        = $this->S['userdata']->pid;
         $record['dsid']             = $dsid;
         $record['sex']              = $p_info->fields['sex'];
-        $record['notes']            = 'Pasien Kontrol Dari Tanggal : ' . $tgl_konsul . ', ' . $d_perujuk;
+        $record['notes']            = $notes;
         $record['urutan']           = $urutan;
         $record['tipe_janji']       = 0;
         $record['tgl_janji']        = $tgl_konsul;
-        $record['catatan_tambahan'] = $catatan;
-
+	$record['catatan_tambahan'] = $catatan;
+	$record['regpid']	    = $regpid;
+        $record['is_rujuk'] = $is_rujuk;
+        $record['ifirm_id']         = $rs_info->fields['ifirm_id'];
         $base->kcfg['soft_error'] = true;
         
         $sql  = "SELECT * FROM perjanjian WHERE 1 = 2";
@@ -2499,7 +2623,7 @@
 
     function sub_apiSaveKonsulNew($base)
     {
-      # $base->db->debug = true;
+      $base->db->debug = true;
 
       $regpid     = @intval($this->get_var('regpid'));
 
@@ -2510,6 +2634,7 @@
       $dsid       = $this->get_var('konsul_dsid');
       $d_perujuk  = $this->get_var('diagnosa_perujuk');
       $catatan    = $this->get_var('catatan','');
+      $konsul_now = $this->get_var('konsul_now','');
       $pid        = @intval($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid"));
 
       # cek doble registrasi yang sudah ke rawat inap
@@ -2531,7 +2656,7 @@
       {
         $record = array();
 
-        if ( $tipe == 'now' )
+        if ( $konsul_now === true )
         {
 
           $doctor_id  = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $v");
@@ -2577,6 +2702,9 @@
           $record['kode_provider']              = $rs_info->fields['kode_provider'];
           $record['nama_provider']              = $rs_info->fields['nama_provider'];
           $record['alamat_provider']            = $rs_info->fields['alamat_provider'];
+          // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] START
+          $record['coorperate_id']              = $rs_info->fields['coorperate_id'];
+          // FT-226854-Melakukan_penyesuaian_terhadap_TPA_atas_beberapa_kondisi[AI] END
           $record['reg_date']                   = "now()";
           $record['kartu_pasien']               = 'f';
           $record['bebas_biaya_reg']            = 't';
@@ -2661,17 +2789,19 @@
 
     function sub_apiSaveKonsulTemp($base)
     {
-      # $base->db->debug = true;
+      // $base->db->debug = true;
 
       $regpid     = @intval($this->get_var('regpid'));
 
       if ( !$regpid ) die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
 
-      $tipe_konsul= $this->get_var('tipe_regis');
+      $tipe_konsul = $this->get_var('tipe_regis');
       $tgl_konsul = $this->get_var('tgl_konsul', date('d-m-Y'));
       $dsid       = $this->get_var('konsul_dsid');
       $d_perujuk  = $this->get_var('diagnosa_perujuk');
+      $d_ft  = $this->get_var('diagnosa_ft');
       $catatan    = $this->get_var('catatan','');
+      $konsul_now = $this->get_var('konsul_now','');
       $pid        = @intval($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid"));
       $user       = $_SESSION['userdata']->pid;
       $inp        = $this->get_var('inp');
@@ -2720,6 +2850,7 @@
           $rec['tgl_konsul']  = 'now()';
           $rec['user_id']     = $user;
           $rec['grup']        = 'planning';
+          $rec['notes_freetext'] = $d_ft;
 
           $rs   = $base->dbQuery("SELECT * FROM temp_soap_data WHERE 1 = 2");
           $sqli = $base->db->getInsertSQL($rs, $rec);
@@ -2738,18 +2869,31 @@
       {
         foreach ($dsid as $k => $v)
         {
+          $data_doc = $base->dbQuery("SELECT get_name(pid) as nama_dokter, b.name_formal
+                                      FROM doctor_schedule a
+                                      JOIN department b ON a.did = b.did
+                                      WHERE dsid = $v");
+
           $rec = array();
+
+          if($tipe_konsul == 'rujuk_internal'){
+            $is_rujuk = 'true';
+          }else{
+            $is_rujuk = 'false';
+          }
 
           $rec['tipe']        = 'KONSUL';
           $rec['regpid']      = $regpid;
           $rec['data_id']     = $v;
-          $rec['data_text']   = $base->dbGetOne("SELECT get_name(pid) FROM doctor_schedule WHERE dsid = $v") . " \n Tgl. Konsul : " . $tgl_konsul . " \n Catatan : " . $catatan;
+          $rec['data_text']   = $data_doc->fields['name_formal'] . "\n". $data_doc->fields['nama_dokter'] . " \n Tgl. Konsul : " . $tgl_konsul . " \n Catatan : " . $catatan;
           $rec['other_notes'] = $d_perujuk;
           $rec['notes']       = $catatan;
           $rec['tipe_konsul'] = $tipe_konsul;
           $rec['tgl_konsul']  = $tgl_konsul;
           $rec['user_id']     = $user;
           $rec['grup']        = 'planning';
+          $rec['other_data'] = $is_rujuk;
+          $rec['notes_freetext'] = $d_ft;
 
           $rs   = $base->dbQuery("SELECT * FROM temp_soap_data WHERE 1 = 2");
           $sqli = $base->db->getInsertSQL($rs, $rec);
@@ -2995,7 +3139,7 @@
         $update_dpjp = true;
         $dr_from = $this->_get_doctor_name($base, $doc_dpjp);
         $dr_to = $this->_get_doctor_name($base, $doc_id);
-        $alasan = "Konsul : Alih Rawat ".$dr_from." Ke ".$dr_to;
+        // $alasan = "Konsul : Alih Rawat ".$dr_from." Ke ".$dr_to;
       }
       else $update_dpjp = false;
 
@@ -3011,7 +3155,7 @@
         if ($ok) $ok = $base->dbquery($sql);
 
         $sql = "INSERT INTO history_edit_dpjp (regpid, dpjp_from, dpjp_to, alasan, create_id, modify_id)
-                VALUES ($regpid, $doc_dpjp, $doc_id, '$alasan', {$_SESSION['userdata']->pid}, {$_SESSION['userdata']->pid})";
+                VALUES ($regpid, $doc_dpjp, $doc_id, '$konsul_note', {$_SESSION['userdata']->pid}, {$_SESSION['userdata']->pid})";
         if ($ok) $ok = $base->dbquery($sql);
       }
 
@@ -3568,15 +3712,23 @@
 
 		function _getListOrder($base, $type, $regpids = array(0), $return_type = null) /*{{{*/
 		{
+			#$base->db->debug = 1;
 			$in_regpid = implode(',', $regpids);
 
 			$addsql = " WHERE x.id = ".$type;
+
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
 			if ($this->get_var('bypass_default') != 't') {
 				if ($type == 6)
 					$addsql = " WHERE x.id IN (1, 2)";
 				elseif ($type == 5)
 					$addsql = " WHERE x.id IN (5, 6, 7)";
+				elseif ($type == 4)
+                                        $addsql = " WHERE x.id IN (10, 6, 7)";
+				elseif ($type == 'icd9'){
+					$addsql = " WHERE x.id IN (9)";
+				}
 			}
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
@@ -3620,21 +3772,47 @@
 				$sql = "SELECT *
 					FROM (
 						-- LAB
-						SELECT 1 AS id, locd.lodid AS id_order, lp.lpname AS nama, FALSE AS utama, NULL AS dept
+						SELECT 1 AS id, locd.lodid AS id_order
+						,  CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        lp.lpname
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        lp.lpname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        lp.lpname
+                                                 END AS nama 
+						, FALSE AS utama, NULL AS dept
 						FROM laboratory_order_chem loc
 						JOIN laboratory_order_chem_detail locd ON loc.locid = locd.locid
 						JOIN laboratory_param lp ON lp.lpid = locd.lpid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = lp.lpid AND d.bphid = 4
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON loc.regpid = r.regpid
 						WHERE locd.lpid_parent IS NULL AND locd.is_billed = 't'
 							AND loc.regpid IN ($in_regpid)
+						GROUP BY id_order, lp.lpname, r.ifirm_id
 
 						UNION ALL
 
 						-- RAD
-						SELECT 2 AS id, rom.romid AS id_order, rs.jenis_periksa AS nama, FALSE AS utama, NULL AS dept
+						SELECT 2 AS id, rom.romid AS id_order
+							, CASE
+	                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+        	                                                rs.jenis_periksa
+                	                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                        	                                rs.jenis_periksa || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                	                    ELSE
+                                        	                rs.jenis_periksa
+                                                	   END AS nama 
+							, FALSE AS utama, NULL AS dept
 						FROM radiologi_order_mst rom
 						JOIN radiologi_order ro ON rom.romid = ro.romid
 						JOIN radiologi_setup rs ON rs.rsid = ro.rsid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = rs.rsid AND d.bphid = 5
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON rom.regpid = r.regpid
 						WHERE rom.regpid IN ($in_regpid)
+						GROUP BY id_order, rs.jenis_periksa, r.ifirm_id
 
 						UNION ALL
 
@@ -3660,11 +3838,24 @@
 						UNION ALL
 
 						-- OK
-						SELECT 5 AS id, b.ootid AS id_order, c.tdkname AS nama, FALSE AS utama, NULL AS dept
+						SELECT 5 AS id, b.ootid AS id_order
+					 	, CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        c.tdkname
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        c.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        c.tdkname
+                                                 END AS nama	
+						, FALSE AS utama, NULL AS dept
 						FROM or_order a
 						JOIN or_order_tdk b ON a.ooid = b.ooid
 						JOIN or_tindakan c ON c.otdkid = b.otdkid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, c.tdkname, r.ifirm_id
 
 						UNION ALL
 
@@ -3679,12 +3870,25 @@
 						UNION ALL
 
 						-- Procedures & Other Penunjang
-						SELECT 7 AS id, a.ptid AS id_order, b.tdkname AS nama, FALSE AS utama,
+						SELECT 7 AS id, a.ptid AS id_order
+							, CASE
+                                                            WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                                b.tdkname
+                                                            WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                                b.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                            ELSE
+                                                                b.tdkname
+                                                         END AS nama	
+							, FALSE AS utama,
 							(CASE WHEN c.dept_type = '1' AND c.is_dept_list = '3' THEN c.name_formal ELSE NULL END) AS dept
 						FROM patient_tindakan a 
 						JOIN poly_tdk_list b ON b.ptiid = a.ptiid
 						JOIN department c ON c.did = a.did
+                                                LEFT JOIN icd9_for_mst d ON d.reff_id = b.ptiid AND d.bphid = 3
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid	
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, b.tdkname, dept, r.ifirm_id
 
 						UNION ALL
 
@@ -3697,6 +3901,37 @@
 						JOIN mst_barang c ON c.kode_brg = a.kode_brg
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
+
+						UNION ALL
+						
+						-- OK NON CATHLAB, ESWL, ENDOSKOPI
+                                                SELECT 10 AS id, b.ootid AS id_order	
+						, CASE
+                                                      WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                            c.tdkname
+                                                       WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                            c.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                       ELSE
+                                                            c.tdkname
+                                                END AS nama
+                                                , FALSE AS utama, NULL AS dept
+                                                FROM or_order a
+                                                JOIN or_order_tdk b ON a.ooid = b.ooid
+                                                JOIN or_tindakan c ON c.otdkid = b.otdkid
+                                                LEFT JOIN or_sub_jenis f ON f.osjid = a.osjid
+                                                LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
+                                                WHERE a.regpid IN ($in_regpid) AND f.osjid IN (2,3,4)
+                                                GROUP BY id_order, c.tdkname, r.ifirm_id
+
+						UNION ALL
+
+						-- ICD9
+                                                SELECT 9 AS id, -1 AS id_order, icd.code || ' - ' || icd.str AS nama,
+                                                        NULL AS utama, NULL AS dept
+                                                FROM icd9_rel icd
+                                                WHERE icd.is_aktif IS TRUE
 
 					) x
 					$addsql
@@ -3713,6 +3948,134 @@
 					return $rs;
 			}
 		} /*}}}*/
+
+		function sub_getICD9($base){
+
+			#$base->db->debug = 1;
+			$fsearch = $this->get_var('fsearch', null, 'txt');
+			$type = $this->get_var('type', 'icd9', 'txt');
+
+			if($fsearch){
+				if($type == 'icd10'){
+					$addSql = "AND (LOWER(nama) LIKE LOWER('%$fsearch%') OR kode = '$fsearch')";
+				} else {
+					$addSql = "AND (LOWER(str) LIKE LOWER('%$fsearch%') OR code = '$fsearch')";
+				}
+			}
+
+			if($type == 'icd10'){
+				$sql = "SELECT kode as code, nama as name, icdid as id
+                        	FROM icd10
+                        	WHERE is_aktif IS TRUE $addSql";
+			} else {
+				$sql = "SELECT code as code, str as name, code as id
+                                FROM icd9_rel
+                                WHERE is_aktif IS TRUE $addSql";
+			}
+
+			$rs = $base->dbQuery($sql);
+
+			$result = array();
+			while(!$rs->EOF){
+				$res = array(
+					'code' => $rs->fields['code'],
+					'str' => $rs->fields['name'],
+					'id' => $rs->fields['id'],
+				);
+				$result[] = $res;
+				$rs->moveNext();
+			}
+
+			die(json_encode($result));
+		}
+
+		function sub_getLaporanOperasi($base){
+			#$base->db->debug = 1;
+			$alid = $this->get_var('alid', null, 'int');
+			$regpid = $this->get_var('regpid', null, 'int');
+
+			$rs = $base->dbQuery("SELECT DISTINCT ON (b.alid) b.alid, b.listname, a.data_json, a.adlid, b.iform
+			FROM askep_data_list a 
+			JOIN askep_list b ON b.alid = a.alid
+			WHERE a.regpid = $regpid AND b.iform IN ('Laporan Operasi','SMHG.02.064_04','SMHG.02.064_03','SMHG.02.064_02')
+			ORDER BY alid ASC, adlid DESC");
+
+			$actual_data = array();
+			while(!$rs->EOF){
+				$nama_form = $rs->fields['listname'];
+				$data_json = $rs->fields['data_json'];
+				$data_json = json_decode($data_json, true);
+				if($rs->fields['iform'] === 'Laporan Operasi'){
+					foreach($data_json as $key => $data){
+						if(strpos($key, 'tindakan_') === 0 && $data){
+							$explode_key = explode("_", $key);
+							$getno = $explode_key[1];
+							$get_icd = $data_json['diagnosa9_' . $getno];
+
+							if($get_icd){
+								$get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+								$inject_icd = " -- ICD9 : $get_icd";
+							} else $inject_icd = "";
+
+							$temp = array(
+								'nama_form' => $nama_form,
+								'nama' => $data.$inject_icd
+							);
+
+							$actual_data[] = $temp;
+						}
+					}
+				} else if ($rs->fields['iform'] === 'SMHG.02.064_04'){
+					foreach($data_json as $key => $data){
+						if($key === 'tindakan_pembedahan' && $data){
+							$get_icd = $data_json['diagnosa9'];
+							if($get_icd){
+                                                                $get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+                                                                $inject_icd = " -- ICD9 : $get_icd";
+                                                        } else $inject_icd = "";
+
+                                                        $temp = array(
+                                                                'nama_form' => $nama_form,
+                                                                'nama' => $data.$inject_icd
+							);
+
+							$actual_data[] = $temp;
+						} else if(strpos($key, 'tindakan_pembedahan') === 0 && $data){
+							$getno = substr($key, -1);
+							$get_icd = $data_json['diagnosa9_' . $getno];
+
+							if($get_icd){
+                                                                $get_icd = str_replace(array("\r\n", "\r", "\n"), ", ", $get_icd);
+                                                                $inject_icd = " -- ICD9 : $get_icd";
+                                                        } else $inject_icd = "";
+
+                                                        $temp = array(
+                                                                'nama_form' => $nama_form,
+                                                                'nama' => $data.$inject_icd
+                                                        );
+
+                                                        $actual_data[] = $temp;
+						}
+					}
+				}
+				$rs->moveNext();
+			}
+
+			$fsearch = $this->get_var('fsearch', null, 'txt');
+
+			$filtered = $actual_data;
+			if($fsearch){
+				$filtered = array();
+				foreach($actual_data as $data){
+					$nama = strtolower(trim($data['nama']));
+					if (strpos($nama, strtolower($fsearch)) !== false) {
+						$filtered[] = $data;
+					}
+				}
+			}
+
+			die(json_encode($filtered));
+		}
 
 		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
 		{
@@ -3742,29 +4105,58 @@
 
 	function sub_apiGetDataPenunjangByRegpid($base) {
 
+		if($this->S['userdata']->pid == 1) $base->db->debug = 1;
         $in_regpid = $this->get_var('regpid'); // bisa array atau string yang dipisahkan koma
+
+	$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");	
 
         $sql = "SELECT *
 					FROM (
 						-- LAB
-						SELECT 1 AS id, locd.lodid AS id_order, lp.lpname AS nama, FALSE AS utama, NULL AS dept, CASE 
+						SELECT 1 AS id, locd.lodid AS id_order
+						, CASE 
+						    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN 
+						        lp.lpname
+						    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+						        lp.lpname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+						    ELSE
+						        lp.lpname
+						 END AS nama
+						, FALSE AS utama, NULL AS dept, CASE 
 				         WHEN  finish_date IS NOT NULL THEN 'Hasil Terlampir'
 				         ELSE 'Belum ada Hasil'
 				       END as st_hs_ord, loc.locid as id_st_hs_ord, 'lab' as alias_st_hs_order
 						FROM laboratory_order_chem loc
 						JOIN laboratory_order_chem_detail locd ON loc.locid = locd.locid
 						JOIN laboratory_param lp ON lp.lpid = locd.lpid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = lp.lpid AND d.bphid = 4
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON loc.regpid = r.regpid
 						WHERE locd.lpid_parent IS NULL AND locd.is_billed = 't'
 							AND loc.regpid IN ($in_regpid)
+						GROUP BY id_order, lp.lpname, st_hs_ord, id_st_hs_ord, r.ifirm_id
 
 						UNION ALL
 
 						-- RAD
-						SELECT 2 AS id, rom.romid AS id_order, rs.jenis_periksa AS nama, FALSE AS utama, NULL AS dept, CASE WHEN rom.tgl_selesai IS NOT NULL THEN 'Hasil Terlampir' ELSE 'Belum ada Hasil' END as st_hs_ord, null as id_st_hs_ord, 'rad' as alias_st_hs_order
+						SELECT 2 AS id, rom.romid AS id_order
+						, CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        rs.jenis_periksa
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        rs.jenis_periksa || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        rs.jenis_periksa
+                                                 END AS nama
+						, FALSE AS utama, NULL AS dept, CASE WHEN rom.tgl_selesai IS NOT NULL THEN 'Hasil Terlampir' ELSE 'Belum ada Hasil' END as st_hs_ord, null as id_st_hs_ord, 'rad' as alias_st_hs_order
 						FROM radiologi_order_mst rom
 						JOIN radiologi_order ro ON rom.romid = ro.romid
 						JOIN radiologi_setup rs ON rs.rsid = ro.rsid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = rs.rsid AND d.bphid = 5
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON rom.regpid = r.regpid
 						WHERE rom.regpid IN ($in_regpid)
+						GROUP BY id_order, rs.jenis_periksa, r.ifirm_id
 
 						UNION ALL
 
@@ -3790,11 +4182,24 @@
 						UNION ALL
 
 						-- OK
-						SELECT 5 AS id, b.ootid AS id_order, c.tdkname AS nama, FALSE AS utama, NULL AS dept, null as st_hs_ord, null as id_st_hs_ord, 'ok' as alias_st_hs_order
+						SELECT 5 AS id, b.ootid AS id_order
+						, CASE
+                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+                                                        c.tdkname
+                                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                                                        c.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                                    ELSE
+                                                        c.tdkname
+                                                 END AS nama	
+						, FALSE AS utama, NULL AS dept, null as st_hs_ord, null as id_st_hs_ord, 'ok' as alias_st_hs_order
 						FROM or_order a
 						JOIN or_order_tdk b ON a.ooid = b.ooid
 						JOIN or_tindakan c ON c.otdkid = b.otdkid
+						LEFT JOIN icd9_for_mst d ON d.reff_id = c.otdkid AND d.bphid = 9
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, c.tdkname, r.ifirm_id
 
 						UNION ALL
 
@@ -3809,12 +4214,25 @@
 						UNION ALL
 
 						-- Procedures & Other Penunjang
-						SELECT 7 AS id, a.ptid AS id_order, b.tdkname AS nama, FALSE AS utama,
+						SELECT 7 AS id, a.ptid AS id_order
+							, CASE
+	                                                    WHEN r.ifirm_id IN ($ifirm_bpjs) THEN
+        	                                                b.tdkname
+                	                                    WHEN STRING_AGG(e.code || ' ' || e.str, ', ') IS NOT NULL THEN
+                        	                                b.tdkname || ' -- ICD9 : ' || STRING_AGG(e.code || ' ' || e.str, ', ')
+                                	                    ELSE
+                                        	                b.tdkname
+                                                	 END AS nama
+							, FALSE AS utama,
 							(CASE WHEN c.dept_type = '1' AND c.is_dept_list = '3' THEN c.name_formal ELSE NULL END) AS dept, null as st_hs_ord, null as id_st_hs_ord, 'pop' as alias_st_hs_order
 						FROM patient_tindakan a 
 						JOIN poly_tdk_list b ON b.ptiid = a.ptiid
 						JOIN department c ON c.did = a.did
+						LEFT JOIN icd9_for_mst d ON d.reff_id = b.ptiid AND d.bphid = 3
+						LEFT JOIN icd9_rel e ON e.code = d.code AND e.is_aktif IS TRUE
+						JOIN regpatient r ON a.regpid = r.regpid
 						WHERE a.regpid IN ($in_regpid)
+						GROUP BY id_order, b.tdkname, dept, r.ifirm_id
 
 						UNION ALL
 
@@ -3828,7 +4246,7 @@
 						JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) AND d.jns_resep = 3
 
-					) x WHERE x.id IN (1, 2) ORDER by x.id, x.dept";
+					) x WHERE x.id IN (1, 2, 7) ORDER by x.id, x.dept";
 
        
         $rs = $base->dbQuery($sql);

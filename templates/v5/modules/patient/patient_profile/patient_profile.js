@@ -354,6 +354,32 @@ var PatientProfile = {
                 }
               }
 
+	      if (k === 'ihs_pasien') {
+                if (v != '' && v != 'null' && v != null) {
+                  $('#status_ihs').html(v);
+                  $('#status_ihs').removeClass('label-danger');
+                  $('#status_ihs').addClass('label-primary');
+                  $('#btn-info-ihs').show();
+                } else {
+                  $('#status_ihs').html('IHS PASIEN BELUM TERISI');
+                  $('#status_ihs').removeClass('label-primary');
+                  $('#status_ihs').addClass('label-danger');
+                  $('#btn-info-ihs').hide();
+                }
+              }	
+
+	      if (k === 'verifikasi_satusehat') {
+                if (v === 't') {
+                  $('#status_verifikasi_satusehat').html('TERVERIFIKASI');
+                  $('#status_verifikasi_satusehat').removeClass('label-danger');
+                  $('#status_verifikasi_satusehat').addClass('label-primary');
+                } else {
+                  $('#status_verifikasi_satusehat').html('BELUM TERVERIFIKASI');
+                  $('#status_verifikasi_satusehat').removeClass('label-primary');
+                  $('#status_verifikasi_satusehat').addClass('label-danger');
+                }
+              }
+
           });
         }
       }
@@ -623,7 +649,8 @@ var PatientProfile = {
         });
       }
 
-      function registerPrivyUser() {
+      function registerPrivyUser(email, phone) {
+	      console.log('email:', email, 'phone:', phone);
         return $.ajax({
           type: 'POST',
           url: 'index.php?mod=e_sign&cmd=register_user',
@@ -685,7 +712,7 @@ var PatientProfile = {
 
             showLoadingAlert();
 
-            registerPrivyUser()
+            registerPrivyUser(email, phone)
               .then(response => {
                 if (response.status === 'ok') {
                   showAlert('success', 'Berhasil', 'Registrasi user e-Sign berhasil').then(() => {

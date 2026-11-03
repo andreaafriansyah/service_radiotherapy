@@ -363,6 +363,7 @@ class upload_data extends Modules
 
 		if(is_array($arr_data['data'])){
 			$json_data = json_encode($arr_data);
+			$json_data = str_replace("'", "''", $json_data);
 
 			$result_push = $this->sub_PushApi($base, '/push/hospital_save_person', $item_act, $json_data);
 
@@ -657,7 +658,7 @@ class upload_data extends Modules
 
 	function _PushTenagaMedis ($base, $item_id, $item_act) /*{{{*/
 	{
-		//$base->db->debug=true;
+		$base->db->debug=true;
 		$data_db = array();
 
       	$config = $this->set_config_api_upload($base);
@@ -707,7 +708,7 @@ class upload_data extends Modules
 
 		if(is_array($arr_data['data'])){
 			
-			$json_data = json_encode($arr_data);
+			$json_data = json_encode($arr_data, JSON_UNESCAPED_UNICODE);
 
 			// die($json_data);
 

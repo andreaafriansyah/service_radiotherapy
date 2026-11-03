@@ -1,0 +1,49 @@
+<div class="general-container">
+    <form class="forms" id="update_stausehat_loinc" action="" method="POST">
+        <input type="hidden" name="rsid" value="{rsid}">
+        <div class="form-bg" id="div_edit_loinc_satusehat">
+            <header>Edit LOINC Satusehat</header>
+            
+            <fieldset>
+				<div>
+					<label>{Kode Satusehat}</label>
+					<input type="text" name="kode_rad_loinc" id="kode_rad_loinc" size="20" value="{kode_rad_loinc}"/>
+				</div>
+                <div>
+                    <label>{Nama Satusehat}</label>
+					<input type="text" name="nama_rad_loinc" id="nama_rad_loinc" size="20" value="{nama_rad_loinc}"/>
+				</div>
+                <div>
+                    <label>{Group Satusehat}</label>
+					<input type="text" name="group_rad_loinc" id="group_rad_loinc" size="20" value="{group_rad_loinc}"/>
+				</div>
+                <div>
+                    <label>{Display Satusehat}</label>
+                    <input type="text" name="display_rad_loinc" id="display_rad_loinc" size="20" value="{display_rad_loinc}"/>
+                </div>
+			</fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="submit" value="{Simpan}" />
+        </footer>
+    </form>
+</div>
+
+<script>
+    $(() => {
+        $('#update_stausehat_loinc').submit(async (e) => {
+            e.preventDefault();
+
+            try {
+                const response = await $.post('?mod=satusehat&cmd=update_satusehat_radiologi_loinc&from={from}', $(e.currentTarget).serialize());
+                const { message } = JSON.parse(response);
+                window.opener.location.reload();
+                alert(message);
+                window.close();
+            } catch (error) {
+                console.error(error);
+            }
+        })
+    })
+</script>

@@ -142,7 +142,7 @@ function otorisasi(id, autgid = 1){
 	</header> 
     
 	<!-- BEGIN DYNAMIC BLOCK: singel -->
-	<ul class="pages-tab four">
+	<ul class="pages-tab three">
 		<li><a href="?mod=kasir_lihat_bill{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></li>
 		<li><a class="current" href="?mod=kasir_payment{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{PEMBAYARAN} </a></li>
 		<li><a href="?mod=kasir_down_payment{NOMENU}&from={FROM}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></li>
@@ -186,7 +186,7 @@ function otorisasi(id, autgid = 1){
 	    </tr>
 	    <tr style="background: #FAFAFA; border-bottom: 2px solid #CCC;">
 	    	<td colspan="4">
-				<input class="btn btn-small btn-default" style="{VDISP_STAT}" onClick="popFullScreen('cetak.php?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&tipe=a&dijamin={DIJAMIN}&language=id&{SID}');return false;" name="submit222" type="button"  value="{INVOICE}">  {PAYBILLFIRM_2} {PAYBILLALL_2} {BILL_FIRM} {ANTRIAN_FARMASI}
+				<input class="btn btn-small btn-default" style="{VDISP_STAT}" onClick="popFullScreen('cetak.php?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=notyet&tipe=a&dijamin={DIJAMIN}&language=id&{SID}');return false;" name="submit222" type="button"  value="{INVOICE}">  {PAYBILLFIRM_2} <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START --> {PRINT_INHEALT} <!-- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END --> {PAYBILLALL_2} {BILL_FIRM} {ANTRIAN_FARMASI}
 	        </td>
 	        <td colspan="5">
 	        	<div style="float: right;">

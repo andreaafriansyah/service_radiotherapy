@@ -21,3 +21,8 @@ INSERT INTO rl_type_mapping (rtmid,type_name) VALUES
 	 (12,'KELAS'),
 	 (13,'TIPE_OPERASI'),
 	 (14,'KIA');
+INSERT INTO rl_type_mapping (rtmid,type_name)
+	VALUES (15,'FORNAS');
+INSERT INTO rl_type_mapping (rtmid,type_name) VALUES 
+	(16,'KB'),
+	(17,'STATUS_PERSALINAN');

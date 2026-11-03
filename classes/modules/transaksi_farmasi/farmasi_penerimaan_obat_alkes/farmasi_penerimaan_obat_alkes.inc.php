@@ -1255,7 +1255,7 @@ ORDER BY date(c.trans_date) DESC";
 
   function sub_farmasi_add_penerimaan_obat_alkes($base) /*{{{*/
     {
-        // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+         //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('farmasi_add_penerimaan_obat_alkes_rev.html');
         $tpl->defineDynamicBlock('row');
         $aksi   = $this->get_var('act');
@@ -1448,7 +1448,7 @@ ORDER BY date(c.trans_date) DESC";
                       a.kode_gk, a.coid, a.gttid_type, a.other_code, a.reff_code, a.other_reff_code, a.other_id, a.other_value, a.other_text, a.trans_date,
                       a.reff_date, a.other_date, glt.reff_date, b.nama_brg, spbd.harga_satuan, spbd.harga_satuan_curr, spb.lain_lain, a.vol, glt.other_data,
                       glt.other_value, c.nama_supp, glt.description, d.name_real, a.gttid_sub_type, e.is_consignee, glt.other_data2, a.other_subtotal,
-                      spbd.ppn, spb.term, e.is_fixed_asset, b.kel_brg, e.is_service, spb.po_id, spb.bedaharga, ket_item,COALESCE(glt.is_ptkp,'f')
+                      spbd.ppn, spb.term, e.is_fixed_asset, b.kel_brg, e.is_service, spb.po_id, spb.bedaharga, ket_item,COALESCE(glt.is_ptkp,'f'), a.ppn_persen_barang
               ORDER BY b.nama_brg ";
             $rs = $base->dbQuery($sql);
             //var_dump($sql);
@@ -3914,6 +3914,11 @@ ORDER BY date(c.trans_date) DESC";
         $tgl_jatuh_tempo = NULL; // TID 109504
         $asal_bayar      = $this->get_var('asal_bayar');
         $no_po           = (($asal_bayar=='2')OR($asal_bayar=='4') OR ($asal_bayar=='5'))?$base->dbGetOne("SELECT get_next_kodespbgb('TANPAPO','now()')"): $this->get_var('no_po');
+        // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+        // tanggal PO untuk fixed asset yang otomatis terbentuk dari penerimaan (diambil sekali, di luar loop item)
+        $tgl_po_asset     = $base->dbGetOne("SELECT to_char(tgl_spbgb,'YYYY-MM-DD') FROM spb_gudang_besar WHERE kode_spbgb = '".$no_po."'");
+        $val_tgl_po_asset = ($tgl_po_asset != '') ? "'".$tgl_po_asset."'" : 'NULL';
+        // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
         $coid            = $this->get_var('coid');
         $kode_supp       = $this->get_var('kode_supp');
         $pid             = $_SESSION['userdata']->pid;
@@ -4196,9 +4201,11 @@ ORDER BY date(c.trans_date) DESC";
                                 $original_amount = $subtotal_curr[$id] / $jumlah[$id] ; //$original_amount = $harga[$id] - $disc_rp[$id];
                                 $age_month = ($rs_fa->fields['taksir_umur_tahun']*12) + $rs_fa->fields['taksir_umur_bulan'];
                                 //revisi cv, tambah lokasi
-                                $sql_fixed_asset = "INSERT INTO gl_fixed_asset (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location, gltid, kode_spbgb) values
+                                // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+                                $sql_fixed_asset = "INSERT INTO gl_fixed_asset (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location, gltid, kode_spbgb, tgl_po) values
                                                                     (".$rs_fa->fields['coaid_depreciation'].",".$rs_fa->fields['coaid_accumulated'].",0,'".$nama_brg[$id]."','".$kode_fixed_asset."',".$original_amount.",0,'   Purchasing Receive PO: ".$no_po. " Faktur:".$no_faktur." Item:[".$kode_brg[$id]."]".$nama_brg[$id]."','".$tgl_terima."','".$rs_fa->fields['is_monthly']."',
-                                                                    2,".$rs_fa->fields['coaid_fa'].",".$rs_fa->fields['fatid'].",".$age_month.",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$rs_fa->fields['dccid'].",'".date('d-m-Y',strtotime('now'))."','".$lokasi[$id]."',".$gltid.", '".$no_po."')";
+                                                                    2,".$rs_fa->fields['coaid_fa'].",".$rs_fa->fields['fatid'].",".$age_month.",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$rs_fa->fields['dccid'].",'".date('d-m-Y',strtotime('now'))."','".$lokasi[$id]."',".$gltid.", '".$no_po."', ".$val_tgl_po_asset.")";
+                                // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
                                     
                                     $ok = $base->dbQuery($sql_fixed_asset);
                         }
@@ -4213,9 +4220,11 @@ ORDER BY date(c.trans_date) DESC";
 
 
                             $age_month = ($rs_fa->fields['taksir_umur_tahun']*12) + $rs_fa->fields['taksir_umur_bulan'];
-                            $sql_fixed_asset = "INSERT INTO gl_fixed_asset (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location, gltid, kode_spbgb) values
+                            // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
+                            $sql_fixed_asset = "INSERT INTO gl_fixed_asset (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location, gltid, kode_spbgb, tgl_po) values
                                                                         (".$rs_fa->fields['coaid_depreciation'].",".$rs_fa->fields['coaid_accumulated'].",0,'".$nama_brg[$id]."','".$kode_fixed_asset."',".$original_amount.",0,' Purchasing Receive PO: ".$no_po. " Faktur:".$no_faktur." Item:[".$kode_brg[$id]."]".$nama_brg[$id]."','".$tgl_terima."','".$rs_fa->fields['is_monthly']."',
-                                                                            2,".$rs_fa->fields['coaid_fa'].",".$rs_fa->fields['fatid'].",".$age_month.",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$rs_fa->fields['dccid'].",'".date('d-m-Y',strtotime('now'))."','',".$gltid.", '".$no_po."')";
+                                                                            2,".$rs_fa->fields['coaid_fa'].",".$rs_fa->fields['fatid'].",".$age_month.",".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$rs_fa->fields['dccid'].",'".date('d-m-Y',strtotime('now'))."','',".$gltid.", '".$no_po."', ".$val_tgl_po_asset.")";
+                            // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
 
                             $ok = $base->dbQuery($sql_fixed_asset);
                         }
@@ -6115,12 +6124,13 @@ ORDER BY date(c.trans_date) DESC";
         $nama_supplier = $this->get_var('nama_supplier');
         $kode_supplier = $this->get_var('kode_supplier');
         $no_po         = $this->get_var('no_po');
-        $tgl_po        = $this->get_var('tgl_po');
+        $tgl_po        = $this->get_var('tgl_po', '', 'txt');
         $nama_item     = $this->get_var('nama_item');
         $tp            = $this->get_var('tp');
         $konsinyasi    = $this->get_var('konsinyasi');
         $is_log        = $this->get_var('is_log');
-        $is_inpatient  = $this->get_var('is_inpatient');
+	$is_inpatient  = $this->get_var('is_inpatient');
+	$cari = $this->get_var('btn_search', null, 'txt');
 
         if ($is_log == 't') {
           $is_medis = 'f';
@@ -6316,7 +6326,7 @@ ORDER BY date(c.trans_date) DESC";
             $QUERY_STRING = $link; 
       $first_run = false;
 //      if ($nama_item == '' && $no_po == '' && $tgl_po == '' && $nama_supplier == '')
-		  if (1==2)
+	if($cari == null)
       {
         $first_run = true;
         $sql = "SELECT 1 where 1=2";
@@ -9374,11 +9384,13 @@ ORDER BY date(c.trans_date) DESC";
     function sub_input_faktur($base){
         $tpl        = $base->_get_tpl('input_faktur.html');
 
-        $no_faktur  = $this->get_var('no_faktur');
+        $no_faktur  = $this->get_var('no_faktur',null,'txt');
         $act        = $this->get_var('act');
         $gltid      = $this->get_var('gltid');
 
-        $cek_faktur = $base->dbGetone("SELECT count(other_code) FROM gl_trans where other_code='".$no_faktur."'");
+	if($no_faktur){
+		$cek_faktur = $base->dbGetone("SELECT count(other_code) FROM gl_trans where other_code='".$no_faktur."'");
+	} else $cek_faktur = null;
 
         $tpl->Assign(array(
             'GLTID'     => $gltid,

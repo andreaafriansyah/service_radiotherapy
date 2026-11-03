@@ -1,0 +1,97 @@
+<!-- start report_bridging_hamster -->
+<!-- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] START -->
+<div class="general-container">
+
+	<FORM METHOD="GET" action="?mod=fixed_asset&cmd=report_bridging_hamster&{SID}" name="report_bridging_hamster" class="forms">
+		<header>{FIXED_ASSET_BRIDGING_REPORT}</header>
+		<input type='hidden' name='mod' value='fixed_asset'>
+		<input type='hidden' name='cmd' value='report_bridging_hamster'>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+                    <label class="float-fix">{{Periode}}</label>
+                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">s/d</span>
+                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                </div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{ASSET_NO}</label>
+					<input type="text" name="ass_no" value="{ASSNO}">
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="to_excel" value="Simpan Ke Excel" onclick="window.location.replace('?mod=fixed_asset_noheader2&cmd=report_bridging_hamster&xls=yes&{SID}&ass_no={ASSNO}&mydate1={MYDATE1}&mydate2={MYDATE2}');">
+			<input class="btn btn-primary" type="submit" name="cari" value="Cari">
+		</footer>
+	</FORM>
+
+	<table width="100%" align="center" class="typ1 strp">
+		<thead>
+			<tr>
+				<th align="center">{NO}</th>
+				<th align="center">{ASSET_NO}</th>
+				<th align="center">{RELASI_ASSET}</th>
+				<th align="center">{OR_CODE}</th>
+				<th align="center">{OR_AC_DATE}</th>
+				<th align="center">{ASSET_NAME}</th>
+				<th align="center">{QTY}</th>
+				<th align="center">{TIPE_FIXED_ASSET}</th>
+				<th align="center">{AGE}</th>
+				<th align="center">{DPR_COUNT}</th>
+				<th align="center">{PUR_VAL}</th>
+				<th align="center">{KODE_PO}</th>
+				<th align="center">{TGL_PO}</th>
+				<th align="center">{NAMA_SUPPLIER}</th>
+				<th align="center">{NAMA_LOKASI}</th>
+				<th align="center">{NAMA_GEDUNG}</th>
+				<th align="center">{NAMA_LANTAI}</th>
+				<th align="center">{COST_CENTER}</th>
+				<th align="center">{TGL_APPROVED}</th>
+				<th align="center">{TGL_TERIMA_HAMSTER}</th>
+				<th align="center">{STATUS_HAMSTER}</th>
+				<th align="center">{ALASAN_HAMSTER}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VASSET_NO}</td>
+				<td>{VRELASI_ASSET}</td>
+				<td>{VOR_CODE}</td>
+				<td>{VOR_AC_DATE}</td>
+				<td>{VASSET_NAME}</td>
+				<td align="center">{VQTY}</td>
+				<td>{VTIPE_FIXED_ASSET}</td>
+				<td>{VAGE}</td>
+				<td align="right">{VDPR_COUNT}</td>
+				<td align="right">{VPUR_VAL}</td>
+				<td>{VKODE_PO}</td>
+				<td>{VTGL_PO}</td>
+				<td>{VNAMA_SUPPLIER}</td>
+				<td>{VNAMA_LOKASI}</td>
+				<td>{VNAMA_GEDUNG}</td>
+				<td>{VNAMA_LANTAI}</td>
+				<td>{VCOST_CENTER}</td>
+				<td>{VTGL_APPROVED}</td>
+				<td>{VTGL_TERIMA_HAMSTER}</td>
+				<td>{VSTATUS_HAMSTER}</td>
+				<td>{VALASAN_HAMSTER}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="21" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- FT-226753-TC92824-CR_2413_-_Report_Pengiriman_Fata_ke_Hamster[AI] END -->
+<!-- end report_bridging_hamster -->

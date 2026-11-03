@@ -41,6 +41,22 @@ class farmasi_report extends modules
   function sub_print_report_penerimaan($base)/*{{{*/
   {
       // if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
+
       //B : cv 180215
       $itemprice   = $this->get_var('itemprice','f');
       $gizi   = $this->get_var('gizi','f');
@@ -433,6 +449,12 @@ class farmasi_report extends modules
             'VNAMA_BRG'   => $nama_brg,
             'VGRAND_TOT2' => ($excel=='t')? number_format($total,2,',','') : number_format($total,2,',','.')
       ));
+
+      if($this->use_db_mirror == 't') {
+	      $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	      $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	      $base->db = $db; // kembalikan variabel $base->db ke state awal
+      }
       
       
       $this->tpl = $tpl;  
@@ -733,6 +755,22 @@ class farmasi_report extends modules
   function sub_print_report_penerimaan_rekap ($base) /*{{{*/
   {
 //    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	  //
+
+
+	  set_time_limit(0);
+	  $sql = "set statement_timeout=0";
+	  $base->dbquery($sql);
+
+	  //B: use_db_mirror
+	  $this->_check_use_db_mirror($base);
+	  if($this->use_db_mirror == 't') {        $db = $base->db; // simpan state $base->db ke variabel sementara
+	  $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+	  $base->dbQuery("set statement_timeout=0"); // no timeout
+	  $base->dbQuery("set work_mem to '1GB'"); // set work memory
+	  }
+	  //E: use_db_mirror
 
 
     $tpl  = $base->_get_tpl('print_report_penerimaan_rekap.html');
@@ -966,6 +1004,12 @@ class farmasi_report extends modules
       'VTONGKIR'       => number_format($vtongkir,2,',','.'),
       'VTDISKON'       => number_format($vtdiskon,2,',','.'),
     ));
+
+    if($this->use_db_mirror == 't') {
+	    $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+	    $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+	    $base->db = $db; // kembalikan variabel $base->db ke state awal
+    }
 
     $this->tpl = $tpl;
   } /*}}}*/
@@ -4344,7 +4388,7 @@ class farmasi_report extends modules
 
   function sub_lap_cancel_resep($base)/*{{{*/
   {
-  //  $base->db->debug = true;
+    if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl=$base->_get_tpl('lap_cancel_resep.html');
         $is_excel = $this->get_var('is_excel');
         $du = $this->get_var('du');

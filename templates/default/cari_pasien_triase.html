@@ -1,0 +1,99 @@
+<script>
+$(document).ready(function () {
+    $('#date_birth').on('input', function (e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 8) value = value.slice(0, 8);
+        let formatted = '';
+        if (value.length > 0) formatted = value.slice(0, 2);
+        if (value.length >= 3) formatted += '-' + value.slice(2, 4);
+        if (value.length >= 5) formatted += '-' + value.slice(4, 8);
+        e.target.value = formatted;
+    });
+});
+
+function daftarkanPasienBaru(ptrid, pidPusat) {
+    var url = '?mod=person_add&ptrid=' + ptrid;
+    if (pidPusat) url += '&from_konsol=t&pid_pusat=' + pidPusat;
+    NewWindow(url, 'register_pasien', '1000', '650', 'yes');
+    window.close();
+}
+</script>
+
+<div class="general-container">
+
+    <form class="forms" name="form1" method="GET" action="?">
+        <input type="hidden" name="mod"   value="patient_admit_ugd">
+        <input type="hidden" name="cmd"   value="cari_pasien_triase">
+        <input type="hidden" name="ptrid" value="{PTRID}">
+        <input type="hidden" name="searched" value="1">
+
+        <header>
+            <img src="img/system/icons/analyze.png" alt=""> Pencarian Data Pasien Triase
+        </header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fot">
+                <div>
+                    <label>NIK</label>
+                    <input type="text" name="nik" value="{VNIK}">
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>No. RM</label>
+                    <input type="text" name="pid" value="{VNORM}">
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Nama Pasien</label>
+                    <input type="text" name="keyword1" value="{VNAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>Tgl. Lahir</label>
+                    <input type="text" name="date_birth" id="date_birth"
+                           value="{VTGL_LAHIR}" placeholder="(Contoh: 21-12-1998)">
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+        </div>
+
+        <footer>
+            <div class="padding-5h">
+                {BTN_DAFTAR_BARU}
+                <input type="submit" class="btn btn-primary" value="Cari">
+            </div>
+        </footer>
+    </form>
+
+    <!-- Hasil Pencarian -->
+    <div style="display:{VDISP_HASIL}; margin-top: 10px;">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th>Sumber</th>
+                    <th>No. RM</th>
+                    <th>Nama Pasien</th>
+                    <th>NIK</th>
+                    <th>Tgl. Lahir</th>
+                    <th>Fungsi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VSUMBER}</td>
+                    <td>{VNO_RM}</td>
+                    <td>{VNAMA_PASIEN}</td>
+                    <td>{VNIK_PASIEN}</td>
+                    <td>{VTGL_LAHIR_PASIEN}</td>
+                    <td style="white-space: nowrap;">{VBTN}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+
+</div>

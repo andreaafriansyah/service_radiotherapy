@@ -48,13 +48,14 @@ function do_merge ()
         obj = MWJ_findObj("mpid" + i);
 				let target = $(obj);
 
-				if (target.data('is-askep') == 't' && obj.checked) {
+				if (target.data('isaskep') == 't' && obj.checked) {
 					askep_arr.push(obj.value);
 				} else if (obj.checked) {
 					arr.push(obj.value);
         }
       }
-			addUrl += arr.join(',') + '&askep_adlid=' + askep_arr.join(',');
+
+     addUrl += arr.join(',') + '&askep_adlid=' + askep_arr.join(',');
 
       var url = "index.php?mod=kelengkapan_berkas&cmd=mergepdf&regpid={regpid}&"+addUrl+"&{SID}";
 
@@ -385,7 +386,8 @@ function do_merge ()
                 </td>
             </tr>
         </table>
-            <header>List File PDF <input type="button" class="btn btn-small btn-primary" name="" value="MERGE PDF" onclick="do_merge();" style="float: right;margin-top: -5px;display:">&nbsp;<input type="button" class="btn btn-small btn-success" name="" value="Upload File Lainnya" onclick="popFullScreen('index5.php#m/patient/patient_medical_document/?cmd=form_askep_scan&pid={pid}&regnum={no_reg}&alid=209&regpid={regpid}&')" style="float: ;margin-top: -5px;display:">&nbsp;</header>
+            <header>List File PDF <input type="button" class="btn btn-small btn-primary" name="" value="MERGE PDF" onclick="do_merge();" style="float: right;margin-top: -5px;display:">&nbsp;
+	    <input type="button" class="btn btn-small btn-success" name="" value="Upload File Lainnya" onclick="popFullScreen('index5.php#m/patient/patient_medical_document/?cmd=form_askep_scan&pid={pid}&regnum={no_reg}&alid=496&regpid={regpid}&')" style="float: ;margin-top: -5px;display:">&nbsp;</header>
         <table width="100%" class="typ1 strp">
                         <thead>
                         <Tr>
@@ -416,7 +418,7 @@ function do_merge ()
                 </tr>
                         <!-- BEGIN DYNAMIC BLOCK: row -->
                 <tr>
-                    <td><input type="checkbox" name="mpid{VNO}" id="mpid{VNO}" value="{VMPID}" {CHK_FORM}/></td>
+			<td><input type="checkbox" data-isaskep="{VIS_ASKEP}" name="mpid{VNO}" id="mpid{VNO}" value="{VMPID}" {CHK_FORM}/></td>
                     <td width="5%">{VKODE}</td>
                     <td>{VFORM}</td>
                     <td>{VSTATUS_PDF}</td>

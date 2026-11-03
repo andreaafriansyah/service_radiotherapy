@@ -1,0 +1,73 @@
+<!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+<!-- start penjamin_verifikasi_list.html -->
+<div class="general-container">
+
+    <form name="keyform" id="keyform" onsubmit="return false;" class="forms">
+        <header>{TITLE_PENJAMIN_VERIFIKASI_LIST}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{LABEL_NAMA}</label>
+                    <input name="key" type="text" id="key" value="{key}" size="40" onKeyPress="if(event.keyCode==13) window.location.replace('?mod={mod}&cmd=penjamin_verifikasi_list&key=' + MWJ_findObj('key').value + '&status_verifikasi=' + MWJ_findObj('status_verifikasi').value + '&tipe_penjamin=' + MWJ_findObj('tipe_penjamin').value + '&tgl1=' + MWJ_findObj('tgl1').value + '&tgl2=' + MWJ_findObj('tgl2').value + '&{SID}');">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{LABEL_STATUS_VERIFIKASI}</label>
+                    {CBSTATUS_VERIFIKASI}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{LABEL_TIPE_PENJAMIN}</label>
+                    {CBTIPE_PENJAMIN}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{LABEL_TANGGAL_INPUT}</label>
+                    <input class="float" style="width: 30%;" type="text" id="tgl1" name="tgl1" value="{tgl1}" maxlength="10" size="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 30%;" type="text" id="tgl2" name="tgl2" value="{tgl2}" maxlength="10" size="10" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="button" name="Submit" value="Search" onClick="window.location.replace('?mod={mod}&cmd=penjamin_verifikasi_list&key=' + MWJ_findObj('key').value + '&status_verifikasi=' + MWJ_findObj('status_verifikasi').value + '&tipe_penjamin=' + MWJ_findObj('tipe_penjamin').value + '&tgl1=' + MWJ_findObj('tgl1').value + '&tgl2=' + MWJ_findObj('tgl2').value + '&{SID}');">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="2%">{NO}</th>
+                <th width="20%">{LABEL_NAMA}</th>
+                <th width="12%">{LABEL_TIPE_PENJAMIN}</th>
+                <th width="18%">{LABEL_ALAMAT}</th>
+                <th width="10%">{LABEL_PHONE}</th>
+                <th width="8%">{LABEL_TANGGAL_INPUT}</th>
+                <th width="8%">{LABEL_STATUS_VERIFIKASI}</th>
+                <th width="24%">{LABEL_MAPPED_NAMES}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>{VNAMA}</td>
+                <td>{VTIPE}</td>
+                <td>{VALAMAT}</td>
+                <td>{VPHONE}</td>
+                <td align="center">{VCREATE_TIME}</td>
+                <td align="center">{VSTATUS}</td>
+                <td>{VMAPPED_NAMES}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+
+</div>
+<!-- end penjamin_verifikasi_list.html -->
+<!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->

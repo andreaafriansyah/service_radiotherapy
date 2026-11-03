@@ -15,15 +15,14 @@
 		popFullScreen($link);
 	}
 
-	function print_doc ()
+	function print ()
 	{
-		$link = 'print.php?mod=laporan_poliklinik';
-		$link += '&mydate='+frm.mydate.value;
-		$link += '&mydate2='+frm.mydate2.value;
-		$link += '&did='+frm.did.value;
-		$link += '&doc_id='+frm.doc_id.value;
-		$link += '&jamin='+frm.jamin.value;
-		$link += '&print=2&{MYSID}';
+		$link = 'print.php?mod=umar';
+		$link += '&tgl1='+frm.tgl1.value;
+		$link += '&tgl1='+frm.tgl2.value;
+		$link += '&pid='+frm.pid.value;
+		$link += '&tdk='+frm.tdk.value;
+		$link += '&print=t&{MYSID}';
 
 		popFullScreen($link);
 	}

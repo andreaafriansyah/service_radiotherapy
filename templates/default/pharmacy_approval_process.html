@@ -327,65 +327,41 @@ function getCheckedValue(radioObj) {
 
 function cek_angka(e){
     var ank=e.charCode? e.charCode : e.keyCode;
-    
-    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){
-        if (ank<48||ank>57){ 
+
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+    // Izinkan koma (44) sebagai pemisah desimal format Rupiah (titik dipakai utk ribuan)
+    if ((ank!=8) && (ank!=44) && (ank!=46) && (!(ank>=37)||!(ank<=40))){
+    // PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
+        if (ank<48||ank>57){
             return false;
         }
     }
 }
 
 
+// PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START
+// restore_moneyval/set_moneyval sekarang pakai restoreMoneyValueFloat & float2FormatMoney
+// (adm.js) yang aware desimal & format Indonesia eksplisit (titik=ribuan, koma=desimal),
+// bukan restoreMoneyValue2/float2FormatMoney2 lokal yang cuma strip semua titik/koma
+// (bikin titik ribuan & titik desimal ketuker, juga locale-dependent).
 function restore_moneyval()
 {
   $('.moneyval').each(function(){
-    restoreMoneyValue2($(this));
+    // Skip field yang lagi diketik biar input desimal yang baru diketik tidak ikut kehapus
+    if (this === document.activeElement) return;
+    this.value = restoreMoneyValueFloat(this);
   });
 }
 
 function set_moneyval()
 {
   $('.moneyval').each(function(){
-    nilai = $(this).val();
-    $(this).val(float2FormatMoney2(nilai));
-    //$(this).val(nilai.formatMoney(5,'.',','));
+    // Skip field yang lagi diketik biar tidak reformat di tengah input (bikin kursor lompat & digit hilang)
+    if (this === document.activeElement) return;
+    this.value = float2FormatMoney(this.value);
   });
 }
-
-//gun: condisional restore format money yang masih ada angka dibelakang koma
-function restoreMoneyValue2(obj)
-{	
-	if (obj && obj.name)
-  {
-    obj.value = restoreMoneyValue(obj);
-  }
-	else if (obj)
-  { 
-    for (var i=0; i<obj.length; i++)
-  	{			
-      obj[i].value = obj[i].value.replace(/[\,]/g, '');
-  	}
-  }
-  return true;
-}
-
-function float2FormatMoney2(f)
-{
-  // untuk convert float value (float ato string) menjadi format money standar
-	// return nya string ex : 1,000,000.1234
-	//                         |   |   |
-	//                        (titik)(koma)	
-	var sf = new String(f);
-    var n = new Number(parseFloat(sf));
-    n = isNaN(n) ? 0 : n;
-  
-  if(sf.substr(-1,1) == '.')
-    return sf;
-
-  var r = n.toLocaleString();
-  	
-  return r;
-}
+// PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END
 
 function show_tooltip(tipe)
 {
@@ -564,10 +540,13 @@ function changeSatuanHandler(el, no) {
 					<th rowspan="2" {HIDE_PURCHASING}>PND</th>
 					<th rowspan="2">CNL</th>
 					<th rowspan="2">NO.PR</th>
-					<th colspan="11">{Approved_items}</th>
+					<th colspan="{APPROVED_ITEMS_COLSPAN}">{Approved_items}</th>
 				</tr>
 				<tr>
 					<th width="20%">{Nama_Item}</th>
+					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START -->
+					<th {HIDE_KATEGORI}>{Kategori_Barang}</th>
+					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END -->
 					<th style="white-space: nowrap;">
 						<!-- {Kode_Satuan} -->
 						{{Purchase Unit}}
@@ -627,6 +606,9 @@ function changeSatuanHandler(el, no) {
  						<span class="float fas fa-info-circle text-primary" style="cursor: pointer; margin: 5px 5px 0; font-size: 15px;" onclick=" NewWindow('?mod=purchasing_det&cmd=popup_item_approval_info&{SID}&i={VNO}&kode_brg='+kode_brg_app{VNO}.value, 'select_supp', 670, 530, 'yes');" ></span>
             			<span class="float fa fa-book text-primary" style="cursor: pointer; margin: 5px 5px 0; font-size: 15px; display: none;" onclick=" NewWindow('?mod=farmasi_get_barang&cmd=popup_select_item_pr&keyw={VITEMA}&submit=Search&is_log=d2&type_pr=1&kel_brg=&kode=&', 'select_supp', 1000, 530, 'yes');" title="Devecta"></span>
 					</td>
+					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START -->
+					<td {HIDE_KATEGORI}>{VKATEGORI}</td>
+					<!-- FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END -->
 					<td align="center">
 						<input name="satuan_app[{VNO}]" id="satuan_app[{VNO}]" type="text" value="{VSATA}" size="10"  readonly="true" {HIDE_PURCHASING} />
 						{CBSAT}
@@ -639,12 +621,16 @@ function changeSatuanHandler(el, no) {
 					<input name="jumlah_app[{VNO}]" id="jumlah_app[{VNO}]" type="text" value="{VJMLA}" size="4" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO});" style="text-align: right;" />
 					</td>
 					<td>
-						<input name="harga_app[{VNO}]" id="harga_app[{VNO}]" type="{text}" value="{VHRGA}" size="10" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO});" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+						<input name="harga_app[{VNO}]" id="harga_app[{VNO}]" type="{text}" value="{VHRGA}" size="10" class="moneyval" onkeypress="return cek_angka(event);" onfocus="this.value=restoreMoneyValueFloat(this);" onkeyup="hitung_subtotal({VNO});" onblur="this.value=float2FormatMoney(this.value);" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 						<input type="hidden" name="harga_app_orig[{VNO}]" id="harga_app_orig[{VNO}]" value="{VHRGA}" />
 					</td>
 					<td align="center"><input name="discount_persen[{VNO}]" id="discount_persen[{VNO}]" type="{text}" value="{VDISCPERSEN}" size="1" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO},1,'persen');" style="text-align: right;" /></td>
-					<td><input name="discount_app[{VNO}]" id="discount_app[{VNO}]" type="{text}" value="{VDISC}" size="10" onkeypress="return cek_angka(event);" onkeyup="hitung_subtotal({VNO},1,'amount');" style="text-align: right;" /></td>
-					<td><input name="subtotal_app[{VNO}]" id="subtotal_app[{VNO}]" type="{text}" value="{VTOTA}" size="14"  readonly="true" style="text-align: right;" /></td>
+					<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+					<td><input name="discount_app[{VNO}]" id="discount_app[{VNO}]" type="{text}" value="{VDISC}" size="10" class="moneyval" onkeypress="return cek_angka(event);" onfocus="this.value=restoreMoneyValueFloat(this);" onkeyup="hitung_subtotal({VNO},1,'amount');" onblur="this.value=float2FormatMoney(this.value);" style="text-align: right;" /></td>
+					<td><input name="subtotal_app[{VNO}]" id="subtotal_app[{VNO}]" type="{text}" value="{VTOTA}" size="14" class="moneyval" readonly="true" style="text-align: right;" /></td>
+					<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 					<td style="white-space: nowrap;">
 					<input name="kode_supp_app[{VNO}]" id="kode_supp_app[{VNO}]" type="hidden" value="{VKODESUPA}" />
 					
@@ -671,14 +657,18 @@ function changeSatuanHandler(el, no) {
 					<td width="1%">:</td>
 					<td width="18%">
 						<label>
-						<input name="total_pr_after_disc" id="total_pr_after_disc" class="" type="{text}" value="{VTOTPR_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+						<input name="total_pr_after_disc" id="total_pr_after_disc" class="moneyval" type="{text}" value="{VTOTPR_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 						<input name="total_pr" id="total_pr" class="" type="hidden"  value="{VTOTPR}" readonly="readonly" />
 						</label>
 					</td>
 					<td width="16%" {HIDE_PURCHASING}><div align="right">Total Pending </div></td>
 					<td width="1%" {HIDE_PURCHASING}>:</td>
 					<td width="17%" {HIDE_PURCHASING}>
-						<input name="total_pending_after_disc" id="total_pending_after_disc" class="" type="{text}"  value="{VTOTPND_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+						<input name="total_pending_after_disc" id="total_pending_after_disc" class="moneyval" type="{text}"  value="{VTOTPND_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 						<input name="total_pending" id="total_pending" class="" type="hidden"  value="{VTOTPND}" readonly="readonly" style="text-align: right;" />
 					</td>
 				</tr>
@@ -687,13 +677,17 @@ function changeSatuanHandler(el, no) {
 					<td ><div align="right">{Total Approved}</div></td>
 					<td>:</td>
 					<td>
-						<input name="total_app_after_disc" id="total_app_after_disc" class="" type="{text}"  value="{VTOTAPP_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+						<input name="total_app_after_disc" id="total_app_after_disc" class="moneyval" type="{text}"  value="{VTOTAPP_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 						<input name="total_app" id="total_app" class="" type="hidden"  value="{VTOTAPP}" readonly="true" />
 					</td>
 					<td {HIDE_PURCHASING}><div align="right">Total Reject </div></td>
 					<td {HIDE_PURCHASING}>:</td>
 					<td {HIDE_PURCHASING}>
-						<input name="total_reject_after_disc" id="total_reject_after_disc" class="" type="{text}"  value="{VTOTREJ_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+						<input name="total_reject_after_disc" id="total_reject_after_disc" class="moneyval" type="{text}"  value="{VTOTREJ_AFTER_DISC}" readonly="readonly" style="text-align: right;" />
+						<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 						<input name="total_reject" id="total_reject" class="" type="hidden"  value="{VTOTREJ}" readonly="readonly" />
 					</td>
 				</tr>
@@ -701,7 +695,9 @@ function changeSatuanHandler(el, no) {
 					<td><input type="hidden" name="jmlrow2" id="jmlrow2" value="{VJMLROW}" /></td>
 					<td ><div align="right">Total All Discount</div></td>
 					<td>:</td>
-					<td><input name="total_discount" id="total_discount" class="" type="{text}"  value="{VTOTDISC}" readonly="readonly" style="text-align: right;" /></td>
+					<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] START -->
+					<td><input name="total_discount" id="total_discount" class="moneyval" type="{text}"  value="{VTOTDISC}" readonly="readonly" style="text-align: right;" /></td>
+					<!-- PF-236563-TC98238-CR_keuangan_-_harga_pada_approval_PR_dimunculkan_separatornya[AI] END -->
 					<td >&nbsp;</td>
 					<td>&nbsp;</td>
 					<td>&nbsp;</td>
@@ -749,3 +745,4 @@ $("document").ready(function() {
 	set_moneyval();
 });
 </script>
+

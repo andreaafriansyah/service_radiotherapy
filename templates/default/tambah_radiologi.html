@@ -1,13 +1,133 @@
 <!-- start tambah_radiologi -->
 <div class="general-container">
     <script language="javascript">
+    $(document).ready(function() {
+        $("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#key_icd9").result(function(event, data, formatted) {
+            if (data) {
+                var aui = data[1];
+
+                var ptiid = `{TIID}`;
+                
+                $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            console.log(hasil)
+                            if(hasil[0].status=='1'){   
+                                if(cek_diagnosa(hasil[1].aui) == true){
+                                    add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
+                                    document.getElementById('key_icd9').value='';
+                                }else{
+                                    alert("Kode ICD 9: "+aui+" Sudah ada di list");
+                                    document.getElementById('key_icd9').value='';
+                                }
+                            } else {
+                                alert('Parameter tersebut tidak tersedia di sistem !');
+                                document.getElementById('key_icd9').value='';
+                            }
+                        }
+                );   
+            }	
+        });
+    });
+
+    function add_icd9(aui,cui,code,str,picd9,kode_procedure=''){
+        console.log(code)
+        if(code == '{VCODE}'){
+          return false;
+        }
+        var tblList = document.getElementById("list_icd9");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row     = tblBody.insertRow(lastRow);	
+        row.setAttribute("class", "odd");
+
+        var newCell = row.insertCell(0);
+        newCell.innerHTML = lastRow+1;
+                    
+        var newCell = row.insertCell(1);
+        newCell.innerHTML = code;
+        newCell.innerHTML+= "<input type='hidden' name='aui[]' id='aui["+lastRow+"]' value='"+aui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+        
+        var newCell = row.insertCell(2);
+        newCell.align='center';
+        newCell.innerHTML = str;
+
+        var newCell = row.insertCell(3)
+        newCell.align='center';
+        newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
+    }
+
+    function cek_diagnosa(aui){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var rows     = tblBody.rows.length;
+
+        if(rows > 0){
+            for (var i = 0; i < rows; i++) {
+                if(document.getElementById('aui['+i+']').value == aui)
+                    return false;
+            }
+        }
+        
+        return true;
+    }
+
+    function updateIndexIcd(id,rows) {
+        var tblList         = document.getElementById("list_icd9");
+        var tblBody         = tblList.tBodies[0];	
+        
+        var j=0;
+        for (var i = 0; i < rows; i++) {
+            var aui = document.getElementById('aui['+i+']').value;
+            var cui = document.getElementById('cui['+aui+']').value;
+            var picd9 = document.getElementById('picd9['+aui+']').value;
+            var code = document.getElementById('code['+aui+']').value;
+            var str = document.getElementById('str['+aui+']').value;
+            var no_urut=j+1;
+            
+            if(i != id){
+                tblBody.rows[j].cells[0].innerHTML  =no_urut;
+                tblBody.rows[j].cells[1].innerHTML  =code;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='aui[]' id='aui["+j+"]' value='"+aui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+                tblBody.rows[j].cells[2].innerHTML  =str;
+                tblBody.rows[j].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+                j++;
+            }else{
+                tblBody.deleteRow(id);
+            }
+        }
+    }
+
+  function removeRow(id){
+    var tblList    = document.getElementById("list_icd9");
+    var tblBody    = tblList.tBodies[0];
+    var aui = document.getElementById('aui['+id+']').value;
+    var picd9 = document.getElementById('picd9['+aui+']').value;
+    var rows = tblBody.rows.length;
+    updateIndexIcd(id,rows);
+  }
+
         function remove_item(kode) {
             var s = '';
             //s += '&keterangan=' + document.frm_main.keterangan.value;
             //s += '&d=' + document.frm_main.d.value;
             //s += '&m=' + document.frm_main.m.value;
             //s += '&y=' + document.frm_main.y.value;
-            //s += '&kode_gk=' + document.frm_main.kode_gk.options[document.frm_main.kode_gk.selectedIndex].value;
+            //s += '&kode_gk=' + document.frm_main.kode_gk.options[do   cument.frm_main.kode_gk.selectedIndex].value;
             //s += '&is_farmasi=' + document.frm_main.is_farmasi.value;
 
             window.location.replace('?mod=tambah_radiologi&inp=remove&num=' + kode + s + '&{SID}&lpid={VLPID}&action={VACTION}');
@@ -239,6 +359,33 @@
                 <!-- END DYNAMIC BLOCK: item_list -->
             </tbody>
         </table>
+        <div class="form-bg">
+            <header>Search ICD 9</header>
+
+            <div class="padding-10 form-bg">
+                <fieldset>
+                    <div>
+                        <input type="text" size="50" name="key_icd9" id="key_icd9" class="textboxt ac_input" value="" autocomplete="off" />
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-small btn-primary buttons" type="button" name="browse" value="Cari" onClick="browseAllICd9(this)" />
+            </footer>
+
+            <table width="100%" id="list_icd9" class="typ1" style="margin: 0; padding: 0; border: none; box-shadow: none;display:{mcunone};" >
+                <thead>
+                    <tr>
+                        <th>NO</th>
+                        <th>Code</th>
+                        <th>ICD 9 Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
         <footer>
             <input type=hidden name="pesan" value=" Pesan Item " />
             <input type="hidden" name="action2" value="{VACTION}" />

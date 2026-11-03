@@ -48,7 +48,12 @@ function pushData(id) {
 		var is_depleting_stok   = document.getElementsByName('is_depleting_stok[]')[id].value;
 
     var saldo_ins_farmasi   = document.getElementsByName('saldo_ins_farmasi[]')[id].value; /* myTask : print PR */
-	
+
+    // cek maksimal row = 20
+    if(kodeBrgList.length >= 20){
+    	alert('Maksimal item hanya 20 baris!');
+    	return false;
+    }	
    
     for(var i=0;i<kodeBrgList.length;i++) {
         if((kode_brg==kodeBrgList[i].value)) {

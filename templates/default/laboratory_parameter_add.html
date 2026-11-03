@@ -1,327 +1,429 @@
 <!-- start laboratory_parameter_add.html -->
 <script language="javascript">
-function cek_angka(e){
-    var ank=e.charCode? e.charCode : e.keyCode;
-    
-    if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
-        if (ank<48||ank>57){ 
-            return false;
-        }
-    }
-}
+	function cek_angka(e) {
+		var ank = e.charCode ? e.charCode : e.keyCode;
 
-function add_param(nm,vl)
-{
-  var i,sel,f,o;
-  sel = document.frm.rsid;
+		if ((ank != 8) && (ank != 46) && (!(ank >= 37) || !(ank <= 40))) {
+			if (ank < 48 || ank > 57) {
+				return false;
+			}
+		}
+	}
 
-  i = sel.length+1;
-  sel = sel.length;
+	function add_param(nm, vl) {
+		var i, sel, f, o;
+		sel = document.frm.rsid;
 
-  document.frm.rsid.length = i;
-  o = new Option(nm,vl);
-  document.frm.rsid.options[sel]= o;
-  document.frm.rsid.options[i-1].selected = true;
-  return true;
+		i = sel.length + 1;
+		sel = sel.length;
 
-}
+		document.frm.rsid.length = i;
+		o = new Option(nm, vl);
+		document.frm.rsid.options[sel] = o;
+		document.frm.rsid.options[i - 1].selected = true;
+		return true;
 
-function select_param(event)
-{
-    var sel = document.frm.rsid;
-    var i;
-    var param="";
-    if (sel.length>0)
-    {
-        for(i=0; i<=sel.length-1; i++)
-        {
-            param += (sel.options[i].value) + ";";
-        }        
-    }    
-    
-	NewWindow('?mod=laboratory_noheader&cmd=list_parameter&pid={PID}&param='+param +'tipe={TIPE}&{SID}','Set','550','550','yes');		
-    event.preventDefault();
-}
+	}
 
-function remove_item(kode)
-{ 
-  window.location.replace('?mod=laboratory_parameter_add&inp=remove&num='+kode+'&{SID}&lpid={VLPID}&action={VACTION}');
-}
+	function select_param(event) {
+		var sel = document.frm.rsid;
+		var i;
+		var param = "";
+		if (sel.length > 0) {
+			for (i = 0; i <= sel.length - 1; i++) {
+				param += (sel.options[i].value) + ";";
+			}
+		}
 
-function check_input(frm)
-{
-  
-  if ((!checkBlankAndNumber(frm.qty)) || (!checkBlank(frm.kode_brg)))
-  {
-    return false;
-  }
-  frm.submit();
-}
+		NewWindow('?mod=laboratory_noheader&cmd=list_parameter&pid={PID}&param=' + param + 'tipe={TIPE}&{SID}', 'Set', '550', '550', 'yes');
+		event.preventDefault();
+	}
 
-function check_pesan(frm)
-{
-  if (!checkBlank(frm.kode_gk))
-  {
-   // msgFilterErr('Error: Please fill',frm.kode_gk);
-    return false;
-  }
-  if (frm.numitem.value == '0')
-  {
-    alert('Error: No Item.');
-    return false;
-  }
+	function remove_item(kode) {
+		window.location.replace('?mod=laboratory_parameter_add&inp=remove&num=' + kode + '&{SID}&lpid={VLPID}&action={VACTION}');
+	}
 
-  frm.submit();
-}
+	function check_input(frm) {
 
-function list_cbsatuan(kode)
-{
-  var i,j,k,f;
-  var o;
-  frm_input.kode_brg.value=list_cbsatuan.arguments[0];
-  frm_input.harga_beli.value=list_cbsatuan.arguments[list_cbsatuan.arguments.length-1];
-  
-  frm_input.kode_satuan.length = 0;
-  j = 0;
-  if (list_cbsatuan.arguments.length > 0)
-  {
-		k = 1;
-    for (i=1; k<list_cbsatuan.arguments.length-2; i++)
-    {
-      frm_input.kode_satuan.length = i;
-      o = new Option(list_cbsatuan.arguments[k+1],list_cbsatuan.arguments[k]);
-      frm_input.kode_satuan.options[i-1]= o;
-      j++;
-			k = k + 2;
-    }
-  }
-  frm_input.btninp.disabled=false;
-}
+		if ((!checkBlankAndNumber(frm.qty)) || (!checkBlank(frm.kode_brg))) {
+			return false;
+		}
+		frm.submit();
+	}
 
-var errmsg='{ERR}';
-if (errmsg != '')
-{
-  alert(errmsg);
-}
+	function check_pesan(frm) {
+		if (!checkBlank(frm.kode_gk)) {
+			// msgFilterErr('Error: Please fill',frm.kode_gk);
+			return false;
+		}
+		if (frm.numitem.value == '0') {
+			alert('Error: No Item.');
+			return false;
+		}
 
-function berubah(kode_gk)
-{
-	if((kode_gk == 16) || (kode_gk == 19) || (kode_gk == 36))
-	{
-		document.all.isf.style.display = '';
-		if(frm_main.is_farmasi.value == 't')
-		{
+		frm.submit();
+	}
+
+	function list_cbsatuan(kode) {
+		var i, j, k, f;
+		var o;
+		frm_input.kode_brg.value = list_cbsatuan.arguments[0];
+		frm_input.harga_beli.value = list_cbsatuan.arguments[list_cbsatuan.arguments.length - 1];
+
+		frm_input.kode_satuan.length = 0;
+		j = 0;
+		if (list_cbsatuan.arguments.length > 0) {
+			k = 1;
+			for (i = 1; k < list_cbsatuan.arguments.length - 2; i++) {
+				frm_input.kode_satuan.length = i;
+				o = new Option(list_cbsatuan.arguments[k + 1], list_cbsatuan.arguments[k]);
+				frm_input.kode_satuan.options[i - 1] = o;
+				j++;
+				k = k + 2;
+			}
+		}
+		frm_input.btninp.disabled = false;
+	}
+
+	var errmsg = '{ERR}';
+	if (errmsg != '') {
+		alert(errmsg);
+	}
+
+	function berubah(kode_gk) {
+		if ((kode_gk == 16) || (kode_gk == 19) || (kode_gk == 36)) {
+			document.all.isf.style.display = '';
+			if (frm_main.is_farmasi.value == 't') {
+				//document.all.disp.style.display = 'none'; 
+				document.all.supp.style.display = 'none';
+			}
+			else {
+				//document.all.disp.style.display = ''; 
+				document.all.supp.style.display = '';
+			}
+		}
+		else {
 			//document.all.disp.style.display = 'none'; 
 			document.all.supp.style.display = 'none';
-		}
-		else
-		{
-			//document.all.disp.style.display = ''; 
-			document.all.supp.style.display = '';
+			document.all.isf.style.display = 'none';
 		}
 	}
-	else
-	{
-		//document.all.disp.style.display = 'none'; 
-		document.all.supp.style.display = 'none';
-		document.all.isf.style.display = 'none';
-	}
-}
 
-function choose_supplier(kode_supp,nama_supp,harga_dasar)
-{
-	frm_input.kode_supp.value = kode_supp;
-	frm_input.nama_supp.value = nama_supp;
-	frm_input.harga_dasar.value = harga_dasar;
-}
+	function choose_supplier(kode_supp, nama_supp, harga_dasar) {
+		frm_input.kode_supp.value = kode_supp;
+		frm_input.nama_supp.value = nama_supp;
+		frm_input.harga_dasar.value = harga_dasar;
+	}
 </script>
 <script language="JavaScript">
-function chkform_addform(frm)
-{
-	if (!checkBlank(frm.lpname)) return false;
-	if (!checkBlank(frm.lpgid)) return false;
+	$(document).ready(function() {
+        $("#key_icd9").autocomplete("?mod=patient_icd_noheader&cmd=serach_icd9", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
 
-	if (document.getElementById('is_header').checked && !document.getElementById('rsid').value) {
-        alert('Sub Parameter belum dipilih! karena IS HEADER ter-checklist');
-        return false;
-	} else if (!document.getElementById('is_header').checked && document.getElementById('rsid').value) {
-		alert('IS HEADER harus dipilih! karena ada Sub Parameter');
-        return false;
-	}
+        $("#key_icd9").result(function(event, data, formatted) {
+            if (data) {
+                var aui = data[1];
 
-    if((document.getElementById('is_rujukan').checked) && (document.getElementById('kode_rujuk').value=='')) {
-        alert('Kode rujukan belum dipilih !');
-        document.getElementById('kode_rujuk').focus();
-        return false;
+                var ptiid = `{TIID}`;
+                
+                $.post('?mod=patient_icd_noheader&cmd=get_icd9',{aui:aui},
+                        function(data) {
+                            var hasil = $.evalJSON(data);
+                            console.log(hasil)
+                            if(hasil[0].status=='1'){   
+                                if(cek_diagnosa(hasil[1].aui) == true){
+                                    add_icd9(hasil[1].aui,hasil[1].cui,hasil[1].code,hasil[1].str,hasil[1].id, hasil[1].snomedct_procedure_code);
+                                    document.getElementById('key_icd9').value='';
+                                }else{
+                                    alert("Kode ICD 9: "+aui+" Sudah ada di list");
+                                    document.getElementById('key_icd9').value='';
+                                }
+                            } else {
+                                alert('Parameter tersebut tidak tersedia di sistem !');
+                                document.getElementById('key_icd9').value='';
+                            }
+                        }
+                );   
+            }	
+        });
+    });
+
+    function add_icd9(aui,cui,code,str,picd9,kode_procedure=''){
+		console.log(code)
+		if(code == '{VCODE}'){
+			return false;
+		}
+        var tblList = document.getElementById("list_icd9");
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row     = tblBody.insertRow(lastRow);	
+        row.setAttribute("class", "odd");
+
+        var newCell = row.insertCell(0);
+        newCell.innerHTML = lastRow+1;
+                    
+        var newCell = row.insertCell(1);
+        newCell.innerHTML = code;
+        newCell.innerHTML+= "<input type='hidden' name='aui[]' id='aui["+lastRow+"]' value='"+aui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+        newCell.innerHTML+= "<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+        
+        var newCell = row.insertCell(2);
+        newCell.align='center';
+        newCell.innerHTML = str;
+
+        var newCell = row.insertCell(3)
+        newCell.align='center';
+        newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
     }
-    if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
-	    return true;
-    else
-        return false;
-}
 
-function cek_kode_pesan() {
-    if(document.getElementById('is_rujukan').checked)
-        document.getElementById('get_kd_pesan').style.display = '';
-    else
-        document.getElementById('get_kd_pesan').style.display = 'none';
-}
+    function cek_diagnosa(aui){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var rows     = tblBody.rows.length;
 
-function addItem (mapid, kode_alat, nama_alat, nomor_alat)
-{
-	var tblList     = document.getElementById("listAlat");
-	var tblBody     = tblList.tBodies[0];
-	var lastRow     = tblBody.rows.length;
-	var row         = tblBody.insertRow(lastRow);
+        if(rows > 0){
+            for (var i = 0; i < rows; i++) {
+                if(document.getElementById('aui['+i+']').value == aui)
+                    return false;
+            }
+        }
+        
+        return true;
+    }
 
-	var newCell       = row.insertCell(0);
-	newCell.align     = "center";
-	newCell.innerHTML = lastRow + 1;
+    function updateIndexIcd(id,rows) {
+        var tblList         = document.getElementById("list_icd9");
+        var tblBody         = tblList.tBodies[0];	
+        
+        var j=0;
+        for (var i = 0; i < rows; i++) {
+            var aui = document.getElementById('aui['+i+']').value;
+            var cui = document.getElementById('cui['+aui+']').value;
+            var picd9 = document.getElementById('picd9['+aui+']').value;
+            var code = document.getElementById('code['+aui+']').value;
+            var str = document.getElementById('str['+aui+']').value;
+            var no_urut=j+1;
+            
+            if(i != id){
+                tblBody.rows[j].cells[0].innerHTML  =no_urut;
+                tblBody.rows[j].cells[1].innerHTML  =code;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='aui[]' id='aui["+j+"]' value='"+aui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='cui["+aui+"]' id='cui["+aui+"]' value='"+cui+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='code["+aui+"]' id='code["+aui+"]' value='"+code+"' />";;
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='str["+aui+"]' id='str["+aui+"]' value='"+str+"' />";
+                tblBody.rows[j].cells[1].innerHTML  +="<input type='hidden' name='picd9["+aui+"]' id='picd9["+aui+"]' value='"+picd9+"' />";
+                tblBody.rows[j].cells[2].innerHTML  =str;
+                tblBody.rows[j].cells[3].innerHTML ="<img src=\"images/mark1.gif\" onclick=\"removeRow(" +j+ ")\" border=\"0\" title=\"{Hapus Item}\" style=\"cursor:pointer;\" />";
+                j++;
+            }else{
+                tblBody.deleteRow(id);
+            }
+        }
+    }
 
-	var newCell       = row.insertCell(1);
-	newCell.align     = "center";
-	newCell.innerHTML = kode_alat + "<input type='hidden' name='mapid[]' id='mapid[]' value='"+mapid+"' /><input type='hidden' name='kode_alat[]' id='kode_alat[]' value='"+kode_alat+"' />";
+    function removeRow(id){
+        var tblList    = document.getElementById("list_icd9");
+        var tblBody    = tblList.tBodies[0];
+        var aui = document.getElementById('aui['+id+']').value;
+        var picd9 = document.getElementById('picd9['+aui+']').value;
+        var rows = tblBody.rows.length;
+        updateIndexIcd(id,rows);
+    }
 
-	var newCell       = row.insertCell(2);
-	newCell.innerHTML = nama_alat;
+	function chkform_addform(frm) {
+		if (!checkBlank(frm.lpname)) return false;
+		if (!checkBlank(frm.lpgid)) return false;
 
-	var newCell       = row.insertCell(3);
-	newCell.align     = "center";
-	newCell.innerHTML = nomor_alat;
+		if (document.getElementById('is_header').checked && !document.getElementById('rsid').value) {
+			alert('Sub Parameter belum dipilih! karena IS HEADER ter-checklist');
+			return false;
+		} else if (!document.getElementById('is_header').checked && document.getElementById('rsid').value) {
+			alert('IS HEADER harus dipilih! karena ada Sub Parameter');
+			return false;
+		}
 
-	var newCell       = row.insertCell(4);
-	newCell.align     = "center";
-	newCell.innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+lastRow+", this);' title='Remove item' />";
-
-	document.getElementById('cari_alat').value = '';
-}
-
-function removeItem (id, objek)
-{
-	var tblList = document.getElementById("listAlat");
-	var tblBody = tblList.tBodies[0];
-
-	tblBody.deleteRow(id);
-	updateIndex();
-}
-
-function updateIndex ()
-{
-	var tblList   = document.getElementById("listAlat");
-	var tblBody   = tblList.tBodies[0];
-	var mapid     = document.getElementsByName('mapid[]');
-	var kode_alat = document.getElementsByName('kode_alat[]');
-
-	for (var i = 0; i < tblBody.rows.length; i++)
-	{
-		tblBody.rows[i].cells[0].innerHTML = i + 1;
-		tblBody.rows[i].cells[1].innerHTML = kode_alat[i].value + "<input type='hidden' name='mapid[]' id='mapid[]' value='"+mapid[i].value+"' /><input type='hidden' name='kode_alat[]' id='kode_alat[]' value='"+kode_alat[i].value+"' />";
-		tblBody.rows[i].cells[3].innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem("+i+", this);' title='Remove item' />";
+		if ((document.getElementById('is_rujukan').checked) && (document.getElementById('kode_rujuk').value == '')) {
+			alert('Kode rujukan belum dipilih !');
+			document.getElementById('kode_rujuk').focus();
+			return false;
+		}
+		if (confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
+			return true;
+		else
+			return false;
 	}
-}
+
+	function cek_kode_pesan() {
+		if (document.getElementById('is_rujukan').checked)
+			document.getElementById('get_kd_pesan').style.display = '';
+		else
+			document.getElementById('get_kd_pesan').style.display = 'none';
+	}
+
+	function addItem(mapid, kode_alat, nama_alat, nomor_alat) {
+		var tblList = document.getElementById("listAlat");
+		var tblBody = tblList.tBodies[0];
+		var lastRow = tblBody.rows.length;
+		var row = tblBody.insertRow(lastRow);
+
+		var newCell = row.insertCell(0);
+		newCell.align = "center";
+		newCell.innerHTML = lastRow + 1;
+
+		var newCell = row.insertCell(1);
+		newCell.align = "center";
+		newCell.innerHTML = kode_alat + "<input type='hidden' name='mapid[]' id='mapid[]' value='" + mapid + "' /><input type='hidden' name='kode_alat[]' id='kode_alat[]' value='" + kode_alat + "' />";
+
+		var newCell = row.insertCell(2);
+		newCell.innerHTML = nama_alat;
+
+		var newCell = row.insertCell(3);
+		newCell.align = "center";
+		newCell.innerHTML = nomor_alat;
+
+		var newCell = row.insertCell(4);
+		newCell.align = "center";
+		newCell.innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem(" + lastRow + ", this);' title='Remove item' />";
+
+		document.getElementById('cari_alat').value = '';
+	}
+
+	function removeItem(id, objek) {
+		var tblList = document.getElementById("listAlat");
+		var tblBody = tblList.tBodies[0];
+
+		tblBody.deleteRow(id);
+		updateIndex();
+	}
+
+	function updateIndex() {
+		var tblList = document.getElementById("listAlat");
+		var tblBody = tblList.tBodies[0];
+		var mapid = document.getElementsByName('mapid[]');
+		var kode_alat = document.getElementsByName('kode_alat[]');
+
+		for (var i = 0; i < tblBody.rows.length; i++) {
+			tblBody.rows[i].cells[0].innerHTML = i + 1;
+			tblBody.rows[i].cells[1].innerHTML = kode_alat[i].value + "<input type='hidden' name='mapid[]' id='mapid[]' value='" + mapid[i].value + "' /><input type='hidden' name='kode_alat[]' id='kode_alat[]' value='" + kode_alat[i].value + "' />";
+			tblBody.rows[i].cells[3].innerHTML = "<img src='images/mark1.gif' style='cursor: pointer; border: none;' onclick='removeItem(" + i + ", this);' title='Remove item' />";
+		}
+	}
 </script>
 <div class="general-container">
 
-	<form class="forms" name="frm" action="?mod={MOD_ACT}" method="post" enctype="multipart/form-data" onsubmit="return chkform_addform(this)" />
-		<header>{TITLE_ADD}</header>
-		<div class="form-bg padding-10">
-			<fieldset class="thd">
-				<div>
-					<label>{NAMA_PARAM}</label>
-					<input type="text" name="lpname" id="lpname" size="20" value="{VNAMA_PARAM}">
-				</div>
-				<div style="{DISP}">
-					<label>{NAMA_PARAM} SUB</label>
-					<select name="rsid[]" id="rsid" size="10" multiple style="height: 50px;">
+	<form class="forms" name="frm" action="?mod={MOD_ACT}" method="post" enctype="multipart/form-data"
+		onsubmit="return chkform_addform(this)" />
+	<header>{TITLE_ADD}</header>
+	<div class="form-bg padding-10">
+		<fieldset class="thd">
+			<div>
+				<label>{NAMA_PARAM}</label>
+				<input type="text" name="lpname" id="lpname" size="20" value="{VNAMA_PARAM}">
+			</div>
+			<div style="{DISP}">
+				<label>{NAMA_PARAM} SUB</label>
+				<select name="rsid[]" id="rsid" size="10" multiple style="height: 50px;">
 					<!-- BEGIN DYNAMIC BLOCK: rowradio -->
 					<option value="{VALUE_RADIO_ID}" SELECTED>{VALUE_RADIO}</option>
 					<!-- END DYNAMIC BLOCK: rowradio -->
-					</select>
-					<span class="float fas fa-plus-circle prepend" style="padding: 8px; padding-top: 7px; margin-top: 0; margin-right: 10px; border-right: 1px solid #ccc;"></span>
-					<span style="border: 1px solid #ccc; cursor: pointer;"><a onClick="select_param(event);">{Set_parameter_lab}</a></span>
+				</select>
+				<span class="float fas fa-plus-circle prepend"
+					style="padding: 8px; padding-top: 7px; margin-top: 0; margin-right: 10px; border-right: 1px solid #ccc;"></span>
+				<span style="border: 1px solid #ccc; cursor: pointer;"><a
+						onClick="select_param(event);">{Set_parameter_lab}</a></span>
+			</div>
+			<div>
+				<label>Hitung Gross Jasa Dokter</label>
+				<span style="border: 1px solid #ccc; cursor: pointer; margin-right: 10px;"><input type="checkbox"
+						name="is_gross_net" value="t" {VCHECK_GROSS}>Gross dihitung hanya dari jasa dokter</span>
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>{SATUAN}</label>
+				<input type="text" name="lpsatuan" id="lpsatuan" size="20" value="{VSATUAN}" />
+			</div>
+			<div>
+				<label>{KETERANGAN}</label>
+				<textarea name="lpketerangan" cols="60" rows="3" wrap="VIRTUAL">{VLPKETERANGAN}</textarea>
+			</div>
+			<div>
+				<label>{{Menggunakan Alat}}</label>
+				<input type="radio" name="is_use_equip" id="is_use_equip_t" value="t" {CHK_USE_EQUIP_T} /> Ya&nbsp;
+				<input type="radio" name="is_use_equip" id="is_use_equip_f" value="f" {CHK_USE_EQUIP_F} /> Tidak
+			</div>
+		</fieldset>
+		<fieldset class="thd">
+			<div>
+				<label>{LABGRUP}</label>
+				{CBLABGRUP}
+			</div>
+			<div>
+				<label>{TIPEHASIL}</label>
+				<select size="1" name="tipe_hasil">
+					<option value="1" {SEL1}>{Angka}</option>
+					<option value="2" {SEL2}>{Text}</option>
+					<option value="3" {SEL3}>{Negatif/Positif}</option>
+					<option value="4" {SEL4}>{Reaktif/NonReaktif}</option>
+				</select>
+			</div>
+		</fieldset>
+		<fieldset class="nin">
+			<div>
+				<label>{ISTEST}</label>
+				<span><input type="checkbox" name="is_test" {TESTCEK} /> Test</span>
+			</div>
+		</fieldset>
+		<fieldset class="nin">
+			<div>
+				<label>{ISHEADER}</label>
+				<span><input type="checkbox" name="is_header" {HEADCEK} /> Header</span>
+			</div>
+		</fieldset>
+		<fieldset class="nin">
+			<div>
+				<label>{ISRUJUK}</label>
+				<span><input type="checkbox" onclick="cek_kode_pesan();" name="is_rujukan" id="is_rujukan"
+						style="float: left;" {RUJUKCEK} /> Rujukan</span>
+				<div id="get_kd_pesan" {HIDE}>
+					<label>Kode Perujuk</label>
+					<input type="text" name="kode_rujuk" id="kode_rujuk" value="{VKODE_RUJUK}" readonly="readonly"
+						class="float" style="width: 50%" />
+					<input class="float append button" type="button" value=" . . . "
+						onclick="NewWindow('?mod=laboratory_parameter_rev&cmd=laboratory_rujukan_param&is_rujuk=yes&{SID}','select_item', 600, 400, 'yes');" />
 				</div>
-				<div>
-					<label>Hitung Gross Jasa Dokter</label>
-					<span style="border: 1px solid #ccc; cursor: pointer; margin-right: 10px;"><input type="checkbox" name="is_gross_net" value="t"  {VCHECK_GROSS}>Gross dihitung hanya dari jasa dokter</span>
-				</div>
-			</fieldset>
-			<fieldset class="thd">
-				<div>
-					<label>{SATUAN}</label>
-					<input type="text" name="lpsatuan" id="lpsatuan" size="20" value="{VSATUAN}"/>
-				</div>
-				<div>
-					<label>{KETERANGAN}</label>
-					<textarea name="lpketerangan" cols="60" rows="3" wrap="VIRTUAL">{VLPKETERANGAN}</textarea>
-				</div>
-				<div>
-					<label>{{Menggunakan Alat}}</label>
-					<input type="radio" name="is_use_equip" id="is_use_equip_t" value="t" {CHK_USE_EQUIP_T} /> Ya&nbsp;
-					<input type="radio" name="is_use_equip" id="is_use_equip_f" value="f" {CHK_USE_EQUIP_F} /> Tidak
-				</div>
-			</fieldset>
-			<fieldset class="thd">
-				<div>
-					<label>{LABGRUP}</label>
-					{CBLABGRUP}
-				</div>
-				<div>
-					<label>{TIPEHASIL}</label>
-					<select size="1" name="tipe_hasil">
-						<option value="1" {SEL1}>{Angka}</option>
-						<option value="2" {SEL2}>{Text}</option>
-						<option value="3" {SEL3}>{Negatif/Positif}</option>
-						<option value="4" {SEL4}>{Reaktif/NonReaktif}</option>
-					</select>
-				</div>
-			</fieldset>
-			<fieldset class="nin">
-				<div>
-					<label>{ISTEST}</label>
-					<span><input type="checkbox" name="is_test" {TESTCEK} /> Test</span>
-				</div>
-			</fieldset>
-			<fieldset class="nin">
-				<div>
-					<label>{ISHEADER}</label>
-					<span><input type="checkbox" name="is_header" {HEADCEK} /> Header</span>
-				</div>
-			</fieldset>
-			<fieldset class="nin">
-				<div>
-					<label>{ISRUJUK}</label>
-					<span><input type="checkbox" onclick="cek_kode_pesan();" name="is_rujukan" id="is_rujukan" style="float: left;" {RUJUKCEK} /> Rujukan</span> 
-					<div id="get_kd_pesan" {HIDE}>
-						<label>Kode Perujuk</label>
-						<input type="text" name="kode_rujuk" id="kode_rujuk" value="{VKODE_RUJUK}" readonly="readonly" class="float" style="width: 50%" />
-						<input class="float append button" type="button" value=" . . . " onclick="NewWindow('?mod=laboratory_parameter_rev&cmd=laboratory_rujukan_param&is_rujuk=yes&{SID}','select_item', 600, 400, 'yes');" />
-					</div>
 
-				</div>
-			</fieldset>
+			</div>
+		</fieldset>
 
-			<fieldset class="" id="div_alat_1">
-				<div>
-					<label>{{Cari Alat}}</label>
-					<input type="text" name="cari_alat" id="cari_alat" />
-				</div>
-			</fieldset>
-			<fieldset class="nin">
-      <div>
-          <label>Urutan</label>
-          <input type="text" name="urutan" id="urutan" size="20" value="{VURUTAN}"/>
-      </div>
-      </fieldset>
-      <fieldset class="nin">
-      	<div>
-	          <label>{{Kode Parameter LIS}}</label>
-	          <input type="text" name="kode_lis" id="kode_lis" size="20" value="{VKODE_LIS}"/>
-	      </div>
-      </fieldset>
+		<fieldset class="" id="div_alat_1">
+			<div>
+				<label>{{Cari Alat}}</label>
+				<input type="text" name="cari_alat" id="cari_alat" />
+			</div>
+		</fieldset>
+		<fieldset class="nin">
+			<div>
+				<label>Urutan</label>
+				<input type="text" name="urutan" id="urutan" size="20" value="{VURUTAN}" />
+			</div>
+		</fieldset>
+		<fieldset class="nin">
+			<div>
+				<label>{{Kode Parameter LIS}}</label>
+				<input type="text" name="kode_lis" id="kode_lis" size="20" value="{VKODE_LIS}" />
+			</div>
+		</fieldset>
 		<fieldset class="nin">
 			<div>
 				<label>{{Id Konsol}}</label>
-				<input type="text" name="id_konsol" id="id_konsol" size="20" value="{VID_KONSOL}"/>
+				<input type="text" name="id_konsol" id="id_konsol" size="20" value="{VID_KONSOL}" />
 			</div>
 		</fieldset>
 		<fieldset class="fot">
@@ -329,103 +431,141 @@ function updateIndex ()
 				<label>Service Code</label>
 				<input name="service_code" type="text" value="{VSERVICE}">
 			</div>
-      </fieldset>
+		</fieldset>
+		<fieldset class="fot">
+			<div>
+				<label>Specimen</label>
+				{CB_SSID}
+			</div>
+		</fieldset>
+		<fieldset class="fot">
+			<div>
+				<label>Collect Method</label>
+				{CB_SCMID}
+			</div>
+		</fieldset>
 	</div>
 
-		<div class="form-bg" id="div_alat_2">
-			<header>List Alat</header>
+	<div class="form-bg" id="div_alat_2">
+		<header>List Alat</header>
 
-			<table width="100%" class="typ1 strp noborder" id="listAlat">
-	           <thead>
-	             	<tr>
-		                <th>No</th>
-		                <th>{{Kode Alat}}</th>
-		                <th>{{Nama Alat}}</th>
-		                <th>{{Nomor Alat}}</th>
-		                <th>&nbsp;</th>
-	             	</tr>
-	           	</thead>
-	           	<tbody></tbody>
-	        </table>
+		<table width="100%" class="typ1 strp noborder" id="listAlat">
+			<thead>
+				<tr>
+					<th>No</th>
+					<th>{{Kode Alat}}</th>
+					<th>{{Nama Alat}}</th>
+					<th>{{Nomor Alat}}</th>
+					<th>&nbsp;</th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+		</table>
+	</div>
+
+	<div class="form-bg">
+
+		<header>Parameter List For Saving</header>
+		<table width="100%" class="typ1 strp noborder">
+			<thead>
+				<tr>
+					<th width="8%">
+						No.
+					</th>
+					<th width="12%">
+						{Kode_Item}
+					</th>
+					<th width="27%">
+						{Nama_Item}
+					</th>
+					<th width="9%">
+						{Jumlah}
+					</th>
+					<th width="22%">
+						{Satuan}
+					</th>
+					<th width="6%">&nbsp;</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: item_list -->
+				<tr>
+					<td>
+						{VNORM}&nbsp;
+					</td>
+					<td align="left">
+						{VKODE}&nbsp;
+					</td>
+					<td align="left">
+						{VITEM}&nbsp;
+					</td>
+					<td align="left">
+						{VJUMLAH}&nbsp;
+					</td>
+					<td>
+						{VSAT}&nbsp;
+					</td>
+					<td>
+						<input type="button" value="Remove" onclick="remove_item('{VNUM}');">
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: item_list -->
+			</tbody>
+		</table>
+
+		<header>Search ICD 9</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<input type="text" size="50" name="key_icd9" id="key_icd9" class="textboxt ac_input" value="" autocomplete="off" />
+				</div>
+			</fieldset>
 		</div>
-		
-		<div class="form-bg">
-
-			<header>Parameter List For Saving</header>
-			<table width="100%" class="typ1 strp noborder">
-				<thead>
-					<tr>
-						<th width="8%">
-				 			No.
-						</th>
-						<th width="12%">
-				 			{Kode_Item}
-						</th>
-						<th width="27%">
-				 			{Nama_Item}
-						</th>
-						<th width="9%">
-				 			{Jumlah}
-						</th>
-						<th width="22%">
-				 			{Satuan}
-						</th>
-				        <th width="6%">&nbsp;</th>
-			        </tr>
-				</thead>
-				<tbody>
-					<!-- BEGIN DYNAMIC BLOCK: item_list -->
-					<tr>
-						<td>
-			 				{VNORM}&nbsp;
-						</td>
-						<td align="left">
-			 				{VKODE}&nbsp;
-						</td>
-						<td align="left">
-			 				{VITEM}&nbsp;
-						</td>
-						<td align="left">
-			 				{VJUMLAH}&nbsp;
-						</td>
-						<td>
-			 				{VSAT}&nbsp;
-						</td>
-						<td>
-							<input type="button" value="Remove" onclick="remove_item('{VNUM}');">
-						</td>
-					</tr>
-					<!-- END DYNAMIC BLOCK: item_list -->
-				</tbody>
-			</table>
-
-		</div>
-
 		<footer>
-	        <input type='hidden' name="pesan" value=" pesan item " />
-	        <input type="hidden" name="action" value="{VACTION}" />
-	        <input type="hidden" name="lpid" value="{VLPID}" />
-	        <input class="btn btn-default" type="button" name="batal" id="batal" value="{BATAL}" onclick="window.location.replace('?mod={MOD_BACK}&{SID}')" />
-	        <input class="btn btn-primary" type="submit" name="tambah" value="{TAMBAH}" />
-        </footer>
+			<input class="btn btn-small btn-primary buttons" type="button" name="browse" value="Cari" onClick="browseAllICd9(this)" />
+		</footer>
+
+		<table width="100%" id="list_icd9" class="typ1" style="margin: 0; padding: 0; border: none; box-shadow: none;display:{mcunone};" >
+			<thead>
+				<tr>
+					<th>NO</th>
+					<th>Code</th>
+					<th>ICD 9 Name</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+	</div>
+
+	<footer>
+		<input type='hidden' name="pesan" value=" pesan item " />
+		<input type="hidden" name="action" value="{VACTION}" />
+		<input type="hidden" name="lpid" value="{VLPID}" />
+		<input class="btn btn-default" type="button" name="batal" id="batal" value="{BATAL}"
+			onclick="window.location.replace('?mod={MOD_BACK}&{SID}')" />
+		<input class="btn btn-primary" type="submit" name="tambah" value="{TAMBAH}" />
+	</footer>
 
 	</form>
-	
+
 	<form class="forms">
 		<div class="form-bg" id="div_mapping_loinc_satusehat">
 			<header>Mapping Loinc Satusehat</header>
 
 			<table width="100%" class="typ1 strp noborder" id="listMappingLoincSatusehat">
-	           <thead>
-	             	<tr>
-		                <th>{{Kode Satusehat}}</th>
-		                <th>{{Display Satusehat}}</th>
-		                <th>{{Nama Satusehat}}</th>
-		                <th>{{Kategori Satusehat}}</th>
-		                <th>{{Fungsi}}</th>
-	             	</tr>
-	           	</thead>
-	           	<tbody>
+				<thead>
+					<tr>
+						<th>{{Kode Satusehat}}</th>
+						<th>{{Display Satusehat}}</th>
+						<th>{{Nama Satusehat}}</th>
+						<th>{{Kategori Satusehat}}</th>
+						<th>{{Fungsi}}</th>
+					</tr>
+				</thead>
+				<tbody>
 					<!-- BEGIN DYNAMIC BLOCK: satusehat -->
 					<tr>
 						<td>{kode_lab_loinc}</td>
@@ -433,127 +573,123 @@ function updateIndex ()
 						<td>{nama_lab_loinc}</td>
 						<td>{kel_lab_loinc}</td>
 						<td align="center">
-							<a href="#" onclick="NewWindow('?mod=satusehat&cmd=edit_satusehat_laboratory_loinc&lpid={VLPID}','edit_satusehat_laboratory_loinc', 400, 350, 'yes')" title="Edit">
+							<a href="#"
+								onclick="NewWindow('?mod=satusehat&cmd=edit_satusehat_laboratory_loinc&lpid={VLPID}','edit_satusehat_laboratory_loinc', 400, 350, 'yes')"
+								title="Edit">
 								<i class="fa fa-edit"></i>
 							</a>
 						</td>
 					</tr>
 					<!-- END DYNAMIC BLOCK: satusehat -->
 				</tbody>
-	        </table>
-		</div>
-	</form>	
-
-<form class="forms" name="frm_input" action="?mod={VMOD_ACTION}&{SID}&jml_col={VJML_COL}&jml_row={VJML_ROW}&action={VACTION}&lpid={VLPID}" method="post" enctype="multipart/form-data">
-					<div class="padding-10 form-bg" style="border-right: 1px solid #ccc;">
-						<fieldset>
-							<div>
-								<label class="float-fix">{Kode_Item}</label>
-								<input class="float" style="width: 85%" type="text" name="kode_brg" id="kode_brg" readonly="readonly" value="{VKODE}" />
-								<input class="float append button" type='button' value=" ... " class='buttons' onclick="NewWindow('?mod=laboratory_parameter_rev&cmd=popup_select_item','select_item', 500, 695, 'yes');" />
-							</div>
-						</fieldset>
-						<fieldset class="hlf">
-							<div>
-								<label>{Jumlah}</label>
-								<input type="text" name="qty" id="qty" value="{VQTY}" onkeypress="return cek_angka(event);" />
-			               		<input type="hidden" name="harga_beli" id="harga_beli" value="{VHARGA_BELI}" />
-							</div>
-						</fieldset>
-						<fieldset class="hlf">
-							<div>
-								<label>{Satuan}</label>
-								{CBSAT}
-							</div>
-						</fieldset>
-					</div>
-					<footer style="border-right: 1px solid #ccc;">
-						<input type="hidden" name="inp" value="{INSERT}" />
-						<input type="hidden" name="action" value="{VACTION}" />
-						<input type="hidden" name="lpid" value="{VLPID}" />
-						<input class="btn btn-default" type="button" name="btninp" value="{INSERT}" onclick="check_input(frm_input);" disabled="disabled" />
-					</footer>
-				</form>
-
-
-
-
-
-			<table width="100%">
-			<!-- BEGIN DYNAMIC BLOCK: row -->
-			<tr>
-				<td class="label" width="18%">
-					 {ROWTITLE}
-				</td>
-				<td>
-					<input type="text" name="{ROWNAME}" value="{ROWVALUE}">
-				</tr>
-				<!-- END DYNAMIC BLOCK: row -->
 			</table>
+		</div>
+	</form>
+
+	<form class="forms" name="frm_input"
+		action="?mod={VMOD_ACTION}&{SID}&jml_col={VJML_COL}&jml_row={VJML_ROW}&action={VACTION}&lpid={VLPID}"
+		method="post" enctype="multipart/form-data">
+		<div class="padding-10 form-bg" style="border-right: 1px solid #ccc;">
+			<fieldset>
+				<div>
+					<label class="float-fix">{Kode_Item}</label>
+					<input class="float" style="width: 85%" type="text" name="kode_brg" id="kode_brg"
+						readonly="readonly" value="{VKODE}" />
+					<input class="float append button" type='button' value=" ... " class='buttons'
+						onclick="NewWindow('?mod=laboratory_parameter_rev&cmd=popup_select_item','select_item', 500, 695, 'yes');" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Jumlah}</label>
+					<input type="text" name="qty" id="qty" value="{VQTY}" onkeypress="return cek_angka(event);" />
+					<input type="hidden" name="harga_beli" id="harga_beli" value="{VHARGA_BELI}" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{Satuan}</label>
+					{CBSAT}
+				</div>
+			</fieldset>
+		</div>
+		<footer style="border-right: 1px solid #ccc;">
+			<input type="hidden" name="inp" value="{INSERT}" />
+			<input type="hidden" name="action" value="{VACTION}" />
+			<input type="hidden" name="lpid" value="{VLPID}" />
+			<input class="btn btn-default" type="button" name="btninp" value="{INSERT}"
+				onclick="check_input(frm_input);" disabled="disabled" />
+		</footer>
+	</form>
+
+
+
+
+
+	<table width="100%">
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td class="label" width="18%">
+				{ROWTITLE}
+			</td>
+			<td>
+				<input type="text" name="{ROWNAME}" value="{ROWVALUE}">
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
 
 
 </div>
 
 <script type="text/javascript">
-  	<!-- BEGIN DYNAMIC BLOCK: alat_list -->
-  	addItem('{VMAPID}', '{VKODE_ALAT}', '{VNAMA_ALAT}', '{VNOMOR_ALAT}');
-  	<!-- END DYNAMIC BLOCK: alat_list -->
+	<!-- BEGIN DYNAMIC BLOCK: alat_list -->
+	addItem('{VMAPID}', '{VKODE_ALAT}', '{VNAMA_ALAT}', '{VNOMOR_ALAT}');
+	<!-- END DYNAMIC BLOCK: alat_list -->
 
-  	$(document).ready(function()
-  	{
-    	$("#cari_alat").autocomplete("?mod=masterdata_ruprak_nh&cmd=searchAlat&type_alat=2",
-    	{
-			minChars: 2,
-			width: 350,
-			mustMatch: true
-    	});
+	<!-- BEGIN DYNAMIC BLOCK: icd9_list -->
+	add_icd9('{VAUI}', '{VCUI}', '{VCODE}', '{VSTR}', '{VID}', '{VPCODE}');
+	<!-- END DYNAMIC BLOCK: icd9_list -->
 
-	    $( "input:radio[name=is_use_equip]" ).change(function ()
-	    {
-	    	showAlat();
-	    });
+		$(document).ready(function () {
+			$("#cari_alat").autocomplete("?mod=masterdata_ruprak_nh&cmd=searchAlat&type_alat=2",
+				{
+					minChars: 2,
+					width: 350,
+					mustMatch: true
+				});
 
-    	showAlat();
-  	});
+			$("input:radio[name=is_use_equip]").change(function () {
+				showAlat();
+			});
 
-  	$("#cari_alat").result(function(event, data, formatted)
-  	{
-	    if (data)
-	    {
+			showAlat();
+		});
+
+	$("#cari_alat").result(function (event, data, formatted) {
+		if (data) {
 			var mapid = data[1];
 			var mapidList = document.getElementsByName('mapid[]');
 
-			for (var i = 0; i < mapidList.length; i++)
-			{
-				if (mapid == mapidList[i].value)
-				{
-					alert('Alat '+data[0]+' telah berada dilist !');
-					return false;
-				}
-			}
-
-			addItem(data[1], data[2], data[0], data[3]);
-    	}
-  	});
-
-  	function showAlat ()
-  	{
-	    var nilai = $('input:radio[name=is_use_equip]:checked').val();
-
-	    if (nilai == 't')
-	    {
+			for (var i = 0; i < mapidList.length; i++) {
+				if (mapid == mapidList[i].value) {
+					alert('Alat ' + data[0] + ' telah berada dilist!'); return false; 
+				} 
+			} 
+			
+			addItem(data[1], data[2], data[0], data[3]); 
+		} 
+	}); 
+	
+	function showAlat () { 
+		var nilai = $('input:radio[name=is_use_equip]:checked').val(); 
+		if (nilai == 't') {
 			$('#tr_tbl_alat').show();
-			$('#div_alat_1').show();
-			$('#div_alat_2').show();
-	    }
-	    else
-	    {
-			$('#tr_tbl_alat').hide();
-			$('#div_alat_1').hide();
+			$('#div_alat_1').show(); $('#div_alat_2').show();
+		} else {
+			$('#tr_tbl_alat').hide(); $('#div_alat_1').hide();
 			$('#div_alat_2').hide();
-	    }
-  	}
-</script>
+		}
+	} 
+	</script>
 
-<!-- end laboratory_parameter_add.html -->
-
+	<!-- end laboratory_parameter_add.html -->

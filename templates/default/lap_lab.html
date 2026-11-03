@@ -4,8 +4,10 @@ function do_printxls(type) {
     $link += "&tgl1=" + frm.tgl1.value;
     $link += "&tgl2=" + frm.tgl2.value;
     $link += "&inp=" + frm.inp.value;
-    $link += "&param=" + frm.param.value;
-    $link += "&param_id=" + frm.param_id.value;
+    $link += "&norm=" + frm.norm.value;
+    $link += "&noreg=" + frm.noreg.value;
+    $link += "&nama_pasien=" + frm.nama_pasien.value;
+    $link += "&no_order=" + frm.no_order.value;
 
     if (type == 1) {
         $link += "&is_excel=yes";
@@ -58,43 +60,61 @@ $(document).ready(function() {
                     <span class="float append fas fa-calendar" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="nin">
                 <div>
                     <label for="">Tipe Registrasi</label>
                     {cbtipe}
                 </div>
+            </fieldset> 
+            <fieldset class="nin">
+                <div>
+                    <label for="">No RM</label>
+                    <input type="text" name="norm" id="norm" value="{norm}">
+                </div>
             </fieldset>
             <fieldset class="sxt">
                 <div>
-                    <label for="">Parameter Lab</label>
-                    <input type="text" name="param" id="param" value="{param}"><input type="hidden" name="param_id" id="param_id" value="{param_id}">
+                    <label for="">No Registrasi</label>
+                    <input type="text" name="noreg" id="noreg" value="{noreg}">
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label for="">Nama Pasien</label>
+                    <input type="text" name="nama_pasien" id="nama_pasien" value="{nama_pasien}">
+                </div>
+            </fieldset>
+             <fieldset class="sxt">
+                <div>
+                    <label for="">No Order</label>
+                    <input type="text" name="no_order" id="no_order" value="{no_order}">
                 </div>
             </fieldset>
         </div>
         <!-- <table width="100%">
-		<tr>
-	    	<td class="Label" width="20%">Periode Order Lab</td>
-	    	<td>
-				<input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="26" />
-				<img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
-	    		sampai
-				<input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="26" />
-				<img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
-	    	</td>
-	  	</tr>
-	  	<tr>
-	    	<td class="Label" width="20%">Tipe Registrasi</td>
-	    	<td>{cbtipe}</td>
-	    </tr>
-	    <tr>
-	    	<td class="Label" width="20%">Parameter Lab</td>
-	    	<td><input type="text" name="param" id="param" value="{param}"><input type="hidden" name="param_id" id="param_id" value="{param_id}"></td>
-	    </tr>
-	</table> -->
+                <tr>
+                <td class="Label" width="20%">Periode Order Lab</td>
+                <td>
+                                <input type="text" id="tgl1" name="tgl1" value="{TGL}" maxlength="10" size="26" />
+                                <img width="16"  onclick="return showCalendar('tgl1', 'dd-mm-y')" src="images/date_picker.gif" />
+                        sampai
+                                <input type="text" id="tgl2" name="tgl2" value="{TGL2}" maxlength="10" size="26" />
+                                <img width="16"  onclick="return showCalendar('tgl2', 'dd-mm-y')" src="images/date_picker.gif" />
+                </td>
+                </tr>
+                <tr>
+                <td class="Label" width="20%">Tipe Registrasi</td>
+                <td>{cbtipe}</td>
+            </tr>
+            <tr>
+                <td class="Label" width="20%">Parameter Lab</td>
+                <td><input type="text" name="param" id="param" value="{param}"><input type="hidden" name="param_id" id="param_id" value="{param_id}"></td>
+            </tr>
+        </table> -->
         <footer>
-            <input type="submit" name="view" id="view" value="{{Lihat}}" />&nbsp;
-            <input type="button" name="xls" id="xls" value="{{Print}}" onclick="do_printxls(2);" />&nbsp;
-            <input type="button" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
+            <input type="submit" name="view" class="btn btn-primary" id="view" value="{{Lihat}}" />&nbsp;
+            <input type="button" class="btn btn-default" name="xls" id="xls" value="{{Print}}" onclick="do_printxls(2);" />&nbsp;
+            <input type="button" class="btn btn-default" name="xls" id="xls" value="{{Export ke Excel}}" onclick="do_printxls(1);" />&nbsp;
         </footer>
         <!-- <input type="button" name="print" id="print" value="{{Cetak}}" onclick="do_printxls();" /> -->
     </form>
@@ -104,10 +124,11 @@ $(document).ready(function() {
                 <th width="5%">No</th>
                 <th width="7%">No. MR</th>
                 <th>Nama Pasien</th>
+                <th>No Registrasi</th>
                 <th>Tgl. Order</th>
                 <th>Unit</th>
-                <th>Parameter</th>
-                <th>Hasil</th>
+                <th>No. Order</th>
+                <th>Nama Kuman</th>
                 <th>Fungsi</th>
             </tr>
         </thead>
@@ -117,11 +138,12 @@ $(document).ready(function() {
                 <td>{no}</td>
                 <td>{norm}</td>
                 <td>{nama}</td>
+                <td>{VREG}</td>
                 <td>{tgl}</td>
                 <td>{dept}</td>
-                <td>{param}</td>
-                <td>{hasil}</td>
-                <td align="center"><button onclick="popFullScreen('print.php?mod=laboratorium_list_order_search_detail_bridging&vo=1&locid={locid}&')">LIHAT HASIL</button></td>
+                <td>{locid}</td>
+                <td>{kuman}</td>
+                <td align="center"><button class="btn btn-default" onClick="NewWindow('sysmex/pdf/{locid}.pdf','print',1024,800,'yes');return false;">LIHAT HASIL</button></td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>

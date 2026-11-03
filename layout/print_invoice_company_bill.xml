@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <layout>
   <top>
-    <part type="graphical" name="user" sub="auth" />
+    <part type="graphical" name="blank" sub="blank" />
   </top>
   <mid>
-    <part type="graphical" name="report.report_keuangan.report_company_bill" sub="controller" />
+  <part type="graphical" name="report.report_keuangan.report_company_bill" sub="controller" />
   </mid>
   <low>
     <part type="graphical" name="blank" sub="blank" />

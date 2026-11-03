@@ -15,32 +15,12 @@
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
 <div id="previews">
-	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
-	<table width="100%">
-		<thead>
-			<tr>
-				<td align="left">
-					<!-- <span style='float:left;'></span> -->
-					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
-						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
-						<span style="margin-left: 20px;">
-						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
-							{RS ADDRESS} {RS CITY}<br>
-							Telp. {RS PHONE} Fax. {RS_FAX}<br>
-							NPWP: {RS_NPWP}<br>
-						</span>
-					</div>
-				</td>
-			</tr>
-		</thead>
-	</table>
-	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
-
-	<h2 class="bdr">
-		{TITLE}
-	</h2>
-
-	<table width="100%" class="bdr1 pad">
+	<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+		{header_print}
+        	{header_excel}
+		<div style="font-size:13pt;margin-bottom:0.3rem;font-family: 'Tw Cen MT', sans-serif;">{TITLE}</div>
+	</div>
+	<table width="100%" class="bdr1 pad" style="font-size:8pt;font-family: 'Tw Cen MT', sans-serif;">
 		<thead>
 			<tr align="center">
 				<th>No.</th>

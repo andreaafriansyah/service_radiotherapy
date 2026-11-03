@@ -6,8 +6,35 @@
 
 var legendDisp = '';
 
+function toggleTypeCob() {
+	var is_cob = $('#is_cob').val();
+ 	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+
+    if (tipe_pasien_sentra !== 'asuransi' && tipe_pasien_sentra !== 'perusahaan') {
+        $('#tcob').hide();
+        return;
+    }
+
+    if (parseInt(is_cob) === 2) {
+        $('#tcob').hide();
+        $('#type_cob').val('');
+    } else {
+        $('#tcob').show();
+    }
+}
+
  $( document ).ready(function() {
-	$("select[name='ifirm_id']").select2();	
+	
+	if ($('#combobox').hasClass('select2-hidden-accessible')) {
+        $('#combobox').select2('destroy');
+    }
+    
+
+	$('#combobox').select2();
+	$("select[name='coorporate']").select2();
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	$('#specialist_id').select2();
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
 
 	$('select[name="did"] option').css('display', 'none');
 	$('select[name="doctor_id"] option').css('display', 'none');
@@ -24,6 +51,8 @@ var legendDisp = '';
 	$('select[name="dsid"]').click (function (e) {
 	    opjamin();return false;
 	});
+
+	toggleTypeCob();
 
 
 	{ALERTCEKPENJAMIN}
@@ -54,7 +83,7 @@ var legendDisp = '';
         	margin-right: 5px;
         	font-size: 15px;
         	border-radius: 5px;
-        	width: 31%;
+        	width: 23%;
         	float: left;
         	text-align: center;
         	cursor: pointer;
@@ -442,6 +471,10 @@ function _reload(){
 
 	function chkform_addform(frm)
 	{
+
+		let tipeLabelMapAdmit = {TIPELABELMAP};
+		let tipeId = $('#id_luar').val();
+		let tipeLabel = tipeLabelMapAdmit[tipeId] || '';
 		
 		if(frm.doctor_id.value == '') {
 			$("#doctor_id").focus();
@@ -474,35 +507,73 @@ function _reload(){
  var pasienTipe = $("#pasien_tipe:checked").val();
     var rujukan = $("#rujukan").val();
 
-    if (pasienTipe == 'perusahaan') {
+var corporateVal = $('select[name="coorporate"]').val(); 
+
+if (pasienTipe == 'asuransi' || pasienTipe == 'perusahaan') {
+    
+    if (!corporateVal || corporateVal == '0' || corporateVal == '') {
+        alert('Data Corporate/Perusahaan harus dipilih!');
+        
+        $('select[name="coorporate"]').next('.select2-container').find('.select2-selection').css({
+            'border': '2px solid red',
+            'background-color': 'wheat'
+        });
+        
+        return false;
+    }
+}
+
+    /*if (pasienTipe == 'asuransi') {
       if ($('#firm_txt').val().trim() == '') {
         alert('Nama Perusahaan harus diisi!');
         $('#firm_txt').focus().css({'background-color': 'wheat'});
         return false;
       }
-    }
+    }*/
 
-    if (rujukan == '2') {
-      if ($('#id_perujuk_luar').val() == null || $('#id_perujuk_luar').val().trim() == '') {
-        alert('Referensi detail harus diisi untuk rujukan luar RS!');
-        $('#id_perujuk_luar').focus().next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'});
+// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+// id_perujuk_luar wajib diisi selama tampil di UI (rujukan Luar RS), termasuk PERUSAHAAN / CORPORATE INSURANCE.
+// Yang disimpan ke regpatient.id_perujuk_luar adalah hidden #plid, jadi #plid juga wajib terisi.
+// Combo yang tidak ter-render (data perujuk kosong / sub tipe belum dipilih) juga dianggap kosong.
+if (rujukan === '2' && $('#fieldset_nama_institusi').is(':visible')) {
+    var idPerujukLuar = $('#id_perujuk_luar').val() || '';
+
+    if (idPerujukLuar.trim() === '' || $('#plid').val() === '') {
+        var pesanPerujukKosong = 'Referensi detail harus diisi untuk rujukan luar RS!';
+        if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
+            if (pasienTipe == 'perusahaan' || pasienTipe == 'asuransi') {
+                pesanPerujukKosong = 'Corporate yang dipilih belum dimapping ke Perujuk ' + tipeLabel + '!\nSilakan mapping terlebih dahulu di Master Corporate Insurance.';
+            } else {
+                pesanPerujukKosong = 'Perujuk ' + tipeLabel + ' hanya tersedia untuk tipe pasien Perusahaan / Asuransi!';
+            }
+        }
+        alert(pesanPerujukKosong);
+        $('#id_perujuk_luar')
+            .focus()
+            .next('.select2-container')
+            .find('.select2-selection')
+            .css({ 'background-color': 'wheat' });
         return false;
-      }
+    }
+}
 
-      if ($("#alm_luar").is(":visible")) {
-        if ($('#nama_luar').val().trim() == '') {
-          alert('Nama Institusi harus diisi untuk rujukan luar RS!');
-          $('#nama_luar').focus().css({'background-color': 'wheat'});
-          return false;
-        }
+if (rujukan === '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSURANCE') {
+// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
 
-        if ($('#individu_perujuk').val() == null || $('#individu_perujuk').val().trim() == '') {
-          alert('Nama Dokter harus diisi untuk rujukan luar RS!');
-          $('#individu_perujuk').next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'}).focus();
-          return false;
+    if ($("#alm_luar").is(":visible")) {
+
+        if ($('#nama_luar').val().trim() === '') {
+            alert('Nama Institusi harus diisi untuk rujukan luar RS!');
+            $('#nama_luar')
+                .focus()
+                .css({ 'background-color': 'wheat' });
+            return false;
         }
-      }
-    }	
+        // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+        // Nama Perujuk (plnprid) sekarang opsional - institusi yang belum ada mapping Nama Perujuk-nya tidak boleh memblok registrasi
+        // FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+    }
+}
 
 
 		//B: mobile_jknv2_new	
@@ -555,15 +626,50 @@ function _reload(){
 			if (!checkBlank(frm.rujuk_id)) return false;
 		}
 
-		if($('#rujukan').val() == '2')
+		if($('#rujukan').val() == '2' && tipeLabel != 'PERUSAHAAN' && tipeLabel != 'CORPORATE INSURANCE')
 		{	
 			if (!checkBlank(frm.nama_luar)) return false;
-			if(frm.id_luar.value == 1 || frm.id_luar.value == 2 || frm.id_luar.value == 3 || frm.id_luar.value == 4|| frm.id_luar.value == 5 || frm.id_luar.value == 6)
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// Nama Perujuk (plnprid) sekarang opsional, tidak wajib diisi
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			// Telp / Alamat hanya wajib kalau field-nya sedang ditampilkan. Sebelumnya selalu dicek walau field
+			// disembunyikan oleh renderTipeFields() (mis. Alamat untuk PRIVATE INSURANCE), sehingga perujuk yang
+			// alamatnya kosong di master memunculkan alert "Please fill with data first" pada field yang tidak terlihat.
+			if ($('#fieldset_telp_luar').is(':visible') && !checkBlank(frm.telp_luar)) return false;
+			if ($('#fieldset_alamat_luar').is(':visible') && !checkBlank(frm.alm_luar)) return false;
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+		}
+
+		if($('#rujukan').val() == '4')
+		{	
+			if ($('#kode_provider').val() == '')
 			{
-				if (!checkBlank(frm.individu_perujuk)) return false;
+				alert('Kode Perujuk harus diisi');
+				$('#kode_provider').focus();
+				return false;
 			}
-			if (!checkBlank(frm.telp_luar)) return false;
-			if (!checkBlank(frm.alm_luar)) return false;
+
+			if ($('#nama_provider').val() == '')
+			{
+				alert('Nama Institusi harus diisi');
+				$('#nama_provider').focus();
+				return false;
+			}
+
+			if ($('#alamat_provider').val() == '')
+			{
+				alert('Alamat Perujuk harus diisi');
+				$('#alamat_provider').focus();
+				return false;
+			}
+
+			if ($('#nama_perujuk_2').val() == '')
+			{
+				alert('Nama Perujuk harus diisi');
+				$('#nama_perujuk_2').focus();
+				return false;
+			}
 		}
 
 	        document.getElementById('save').value = "Please Wait..";
@@ -572,6 +678,143 @@ function _reload(){
 	        // return true;
 	        frm.submit();
 	}
+
+	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+	var subTipeMapAdmit = {SUBTIPEMAP};
+	var tipeLabelMapAdmit = {TIPELABELMAP};
+
+	function renderTipeFields()
+	{
+		var tipeId = $('#id_luar').val();
+		var tipeLabel = tipeLabelMapAdmit[tipeId] || '';
+
+		// reset ke tampilan default
+		$('#fieldset_nama_institusi').show();
+		$('#dokter_luar_rujuk').show();
+		$('#fieldset_telp_luar').show();
+		$('#fieldset_spesialis_luar').show();
+		$('#fieldset_alamat_luar').show();
+		$('#cs-sentra1').text('Nama Institusi');
+		$('#cs-sentra2').text('NAMA PERUJUK');
+
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		if (tipeLabel == 'DOKTER') {
+			$('#cs-sentra1').text('Nama Dokter');
+			$('#cs-sentra2').text('Nama Institusi');
+		} else if (tipeLabel == 'KOMUNITAS') {
+			$('#fieldset_spesialis_luar').hide();
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+			$('#cs-sentra1').text('Nama Komunitas');
+		} else if (tipeLabel == 'PERUSAHAAN' || tipeLabel == 'CORPORATE INSURANCE') {
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+			// combo id_perujuk_luar tetap tampil (terkunci), isinya dari mapping Corporate yang dipilih
+			$('#cs-sentra1').text(tipeLabel == 'PERUSAHAAN' ? 'Nama Perusahaan' : 'Nama Corporate Insurance');
+			// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+			$('#dokter_luar_rujuk').hide();
+			$('#fieldset_telp_luar').hide();
+			$('#fieldset_spesialis_luar').hide();
+			$('#fieldset_alamat_luar').hide();
+		} else if (tipeLabel == 'PRIVATE INSURANCE') {
+			$('#cs-sentra1').text('Nama Agen Asuransi');
+			$('#cs-sentra2').text('Nama Agency');
+			$('#fieldset_spesialis_luar').hide();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			$('#fieldset_alamat_luar').hide();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+		}
+
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+		// Tipe RS dihilangkan dari form (dulu hanya muncul utk FASKES > RUMAH SAKIT, sekarang selalu hidden)
+		$('#fieldset_tipe_rs_luar').hide();
+		// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+	}
+
+	function getEffectiveIdLuar()
+	{
+		return $('#fieldset_sub_tipe_luar').is(':visible') ? $('#sub_tipe_luar').val() : $('#id_luar').val();
+	}
+
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+	// individu_perujuk (hidden) selalu ikut teks Nama Perujuk yang sedang terpilih di #plnprid
+	function syncIndividuPerujuk()
+	{
+		$('#individu_perujuk').val($('#plnprid option:selected').text());
+	}
+
+	// combobox #plnprid dikasih searchbar (select2), sama seperti combobox #id_perujuk_luar (fetchPerujukLuar).
+	// Harus destroy dulu sebelum re-init karena elemennya dipakai ulang (tidak diganti .html() seperti
+	// #perujuk_luar), bukan elemen baru tiap kali di-populate ulang.
+	function initSelect2Plnprid()
+	{
+		if ($('#plnprid').hasClass('select2-hidden-accessible')) {
+			$('#plnprid').select2('destroy');
+		}
+		$('#plnprid').select2();
+	}
+	// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
+	function fetchPerujukLuar()
+	{
+		var effId = getEffectiveIdLuar();
+		if (!effId) {
+			$('#perujuk_luar').html('');
+			return;
+		}
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+		// PERUSAHAAN / CORPORATE INSURANCE: perujuk diambil dari mapping Corporate yang dipilih (hanya ada
+		// untuk tipe pasien perusahaan/asuransi), selain itu combo tetap tampil tanpa pilihan
+		var postPerujuk = {id_luar: effId};
+		var tipeLabelPerujuk = tipeLabelMapAdmit[$('#id_luar').val()] || '';
+		var isTipeCorporate = (tipeLabelPerujuk == 'PERUSAHAAN' || tipeLabelPerujuk == 'CORPORATE INSURANCE');
+		if (isTipeCorporate) {
+			var pasienTipePerujuk = $("#pasien_tipe:checked").val();
+			postPerujuk.filter_corporate = 't';
+			postPerujuk.mcid = (pasienTipePerujuk == 'perusahaan' || pasienTipePerujuk == 'asuransi') ? ($('select[name="coorporate"]').val() || '') : '';
+		}
+		$.post('?mod=person_cmd&cmd=get_perujuk', postPerujuk,
+		// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+			function(data) {
+				$('#perujuk_luar').html(data[0].combo);
+				$('select[name="id_perujuk_luar"]').select2();
+				$('#plid').val('');
+				$('#nama_luar').val('');
+				$('#plnprid').empty().append('<option value=""></option>');
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+				initSelect2Plnprid();
+				syncIndividuPerujuk();
+				// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+				$('#telp_luar').val('');
+				$('#textarea').val('');
+				$('#spesialis_id').val('');
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] START
+				// combo terkunci (disabled) tidak bisa dipilih user, jadi #plid diisi otomatis dari perujuk hasil mapping
+				if (isTipeCorporate && $('#id_perujuk_luar').val()) {
+					get_perujuk($('#id_perujuk_luar').val());
+				}
+				// FT-243838-TC104175-Ticket_SF_-_SF_-_Penyesuaian_id_refererral_untuk_segmentasi_rujukan_perusahaan_dan_corporate_insurance[AI] END
+			}, 'json'
+		);
+	}
+
+	function renderSubTipeLuar()
+	{
+		var tipeId = $('#id_luar').val();
+		var subOptions = subTipeMapAdmit[tipeId];
+
+		if (subOptions && subOptions.length) {
+			var $sub = $('#sub_tipe_luar');
+			$sub.empty().append('<option value=""></option>');
+			for (var i = 0; i < subOptions.length; i++) {
+				$sub.append('<option value="' + subOptions[i].id + '">' + subOptions[i].nama + '</option>');
+			}
+			$('#fieldset_sub_tipe_luar').show();
+		} else {
+			$('#fieldset_sub_tipe_luar').hide();
+			$('#sub_tipe_luar').empty().val('');
+		}
+		fetchPerujukLuar();
+	}
+	// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 
 	function disable1()
 	{
@@ -587,7 +830,10 @@ function _reload(){
 		document.getElementById('jamin99').style.display = 'none'; //'{VDISJAMIN}';
 
 		$('#rujuk_id').hide();
+		$('#label_asal_rujukan2').hide();
 		$('#id_luar').hide();
+		$('#fieldset_sub_tipe_luar').hide();
+		$('#label_asal_rujukan').hide();
 		$('#alm_luar').hide();
 		$('#tblbpjs').hide();
 	
@@ -597,27 +843,66 @@ function _reload(){
    		if(rujukan=='1')
    		{
    			$('#rujuk_id').show();
+			$('#label_asal_rujukan2').show();
 				$('#rujuk_id').select2({
 					dropdownPosition: 'below',
 					width: '100%',
 				});
+			$('#nama_perujuk_2').hide();
+			$('#label_nama_perujuk_2').hide();
+			$('#fieldset_nama_perujuk_2').hide();
+			if($("#pasien_tipe:checked").val() == 'perusahaan'){
+				$('#jamin').hide();
+			}else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin').hide();
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+			}
    		}
    		else if(rujukan=='2')
    		{
    			$('#id_luar').show();
+			$('#label_asal_rujukan').show();
 			$('#alm_luar').show();
 
-			$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
-				function(data) {
-					$('#perujuk_luar').html(data[0].combo);
-					$('select[name="id_perujuk_luar"]').select2();
-				}, 'json'
-			);
+			$('#nama_perujuk_2').hide();
+			$('#label_nama_perujuk_2').hide();
+			$('#fieldset_nama_perujuk_2').hide();
+			$('#cs-sentra2').text('NAMA PERUJUK');
+			if($("#pasien_tipe:checked").val() == 'perusahaan' ){
+				$('#jamin').hide();
+			}else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin').hide();
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+			}
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			// dijalankan terakhir supaya label/field yang disesuaikan per Tipe tidak ditimpa kode di atas
+			renderSubTipeLuar();
+			renderTipeFields();
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
    		}
    		else if(rujukan=='4')
    		{
 			$('#tblbpjs').show();
-   		}
+			$('#nama_perujuk_2').show();
+			$('#label_nama_perujuk_2').show();
+			$('#fieldset_nama_perujuk_2').show();
+
+			if($("#pasien_tipe:checked").val() == 'perusahaan'){
+				$('#jamin').hide();
+			}else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin').hide();
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+			}
+   		}else if(rujukan=='3')
+		{
+			if($("#pasien_tipe:checked").val() == 'perusahaan'){
+                $('#jamin').hide();
+            }else if($("#pasien_tipe:checked").val() == 'bpjs'){
+				$('#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+				$('#jamin').hide();
+
+			}
+		}
 	}
 
 function opjamin()
@@ -999,6 +1284,36 @@ function bpjs_sep_manual(is_checked) {
 		    $('#legendDetail').html(`List penjamin BPJS berdasarkan konfigurasi control panel dengan judul "IFIRM ID BPJS"`);
 		}
 
+		 if(myType=='asuransi_tpa')
+         {
+             $('#legendTitle').html('{{Penjelasan Asuransi}}');
+             $('#legendDetail').html(`List Asuransi berdasarkan master penjamin dengan tipe perusahaan "Asuransi"`);
+         }
+
+         if(myType=='tpa')
+         {
+             $('#legendTitle').html('{{Penjelasan TPA}}');
+             $('#legendDetail').html(`List TPA berdasarkan master TPA yang disetting`);
+         }
+
+		if(myType=='corporate_ins')
+         {
+             $('#legendTitle').html('{{Penjelasan TPA}}');
+             $('#legendDetail').html(`List TPA berdasarkan master TPA yang disetting`);
+         }
+
+		if(myType=='is_cob')
+         {
+             $('#legendTitle').html('{{Penjelasan COB}}');
+             $('#legendDetail').html(`Penjamin tersebut mengakomodir COB atau Tidak berdasarkan Master data`);
+         }
+
+		if(myType=='type_cob')
+         {
+             $('#legendTitle').html('{{Penjelasan Type COB}}');
+             $('#legendDetail').html(`Jenis COB berdasarkan master data`);
+         }
+
 		//B: mobile_jknv2_new
 		else if(myType == 'jkn')
 		{
@@ -1196,18 +1511,23 @@ function bpjs_sep_manual(is_checked) {
 							<label class="radioChk radioChkP1 {VRADIO_PT_UMUM}">
 								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="umum" onClick="set_pasien_tipe(this.value)" {VCHECK_PT_UMUM}>
 								<i class="fas fa-user" style="font-size:20; margin-right:5px;"></i>
-								{Umum} 
+								{PRIBADI} 
 							</label>
 							<label class="radioChk radioChkP2 {VRADIO_BPJS}">
-								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onClick="set_pasien_tipe(this.value)" {VCHECK_BPJS}>
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onclick="set_pasien_tipe(this.value)" {VCHECK_BPJS}>
 								<img src="images/icons/bpjs-icon-white.png" alt="" id="bpjs-icon-white" class="imgBpjs" width="25" height="25" {VCHECK_BPJS_ICON_WHITE}>
 								<img src="images/icons/bpjs-icon.png" alt="" id="bpjs-icon" class="imgBpjs" width="25" height="25" {VCHECK_BPJS_ICON}>
 								{{BPJS}} 
 							</label>
 							<label class="radioChk radioChkP3 {VRADIO_PT_PERUSAHAAN}">
-								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onclick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN}>
 								<i class="fas fa-building" style="font-size:20; margin-right:5px;"></i>
-								{Perusahaan}
+								{PERUSAHAAN_2}
+							</label>
+							<label class="radioChk radioChkP4 {VRADIO_PT_ASURANSI}">
+								<input type="radio" name="pasien_tipe" id="pasien_tipe" value="asuransi" onclick="set_pasien_tipe(this.value);" {VCHECK_PT_ASURANSI}>
+								<i class="fas fa-building" style="font-size:20; margin-right:5px;"></i>
+								Asuransi
 							</label>
 						</div>
 					</div>
@@ -1245,6 +1565,9 @@ function bpjs_sep_manual(is_checked) {
 							<a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('penjamin')"></a>
 						</label>
 						{VPENJAMIN}
+						<!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] START -->
+						{VPENJAMIN_FLAGS}
+						<!-- FT-229184-TC93654-CR_2429_-_API_SalesForce_teraMedik[AI] END -->
 						<!-- <div class="ui-widget"></div> -->
 	            				<input type="hidden" name="fgid" id="fgid" value="{VFGID}"/>
 					</div>
@@ -1252,11 +1575,58 @@ function bpjs_sep_manual(is_checked) {
 
 				<fieldset id="jamin" class="hlf"> 
 					<div>
-						<label>{PENJAMIN_A}</label>
+						<!--<label>{PENJAMIN_A}</label>-->
 						<!-- {VPENJAMIN_A} -->
-						<input type="text" name="firm_txt" id="firm_txt" />
+						<!--<input type="text" name="firm_txt" id="firm_txt" />-->
 					</div>
 				</fieldset>
+
+				<fieldset id="asuransi_tpa" class="hlf">
+                        <div>
+                                <label>{{Asuransi}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('asuransi_tpa')"></a>
+                                </label>
+                                {VFIRM_TPA}
+                        </div>
+                </fieldset>
+
+                <fieldset id="tpa" class="hlf">
+                        <div>
+                                <label>{{TPA}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('tpa')"></a>
+                                </label>
+                                <!-- <input type="text" name="tpa_txt" id="tpa_txt" />-->
+                                {VMST_TPA}
+                                <!-- <div class="ui-widget"></div> -->
+                        </div>
+                </fieldset>
+
+                <fieldset id="coorporate" class="hlf">
+                        <div>
+				<label>{CORP_RED}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('corporate_ins')"></a>
+                                </label>
+                                {VCOORPORATE}
+                        </div>
+                </fieldset>
+
+                <fieldset id="icob" class="hlf">
+                        <div>
+                                <label>{{COB}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('is_cob')"></a>
+                                </label>
+                                {CB_ISCOB}
+                        </div>
+                </fieldset>
+
+				<fieldset id="tcob" class="hlf">
+                        <div>
+                                <label>{{Tipe COB}}
+                                        <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_legend('type_cob')"></a>
+                                </label>
+                                {CB_TYPECOB}
+                        </div>
+                </fieldset>
 
 				<div class="clear-fix clear"></div>
 
@@ -1267,10 +1637,10 @@ function bpjs_sep_manual(is_checked) {
 							<input type="checkbox" style="cursor:pointer;margin-left:15px;" onclick="bpjs_sep_manual(this.checked);" {DIS_SEP_MANUAL}> manual
 						</label>
 						<input name="no_sjp" type="text" id="no_sjp" value="{VNO_SJP}" class="float" style="width: 50%; margin-right:8px;" readonly />
-						<input class="btn btn-primary float append" type="button" id="bpjs" name="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" style="display:none;" />
+						<input class="btn btn-primary float append" type="button" id="bpjs" name="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" />
 						<input class="btn btn-primary float append" type="button" name="bpjs_susulan" id="bpjs_susulan" value="SEP Susulan" onclick="bpjs_susulan_new();" style="display:none;" />
 						<!-- B: autosep_vclaim --> 
-						<input class="btn btn-success float append" type="button" id="auto_sep" name="auto_sep" value="Auto SEP" onclick="auto_sep_popup();" style="display:none;" />
+						<input class="btn btn-success float append" type="button" id="auto_sep" name="auto_sep" value="Auto SEP" onclick="auto_sep_popup();"/>
 						<!-- E: autosep_vclaim --> 
 					</div>
 				</fieldset>
@@ -1294,14 +1664,14 @@ function bpjs_sep_manual(is_checked) {
 				<fieldset id="jamin1" class="hlf"> 
 					<div>
 						<label>{NOPEG}</label>
-						<input name="nopeg" type="text" id="nopeg" value="{VNOPEG}" {VREADBPJS} >
+						<input placeholder="Nomor Kartu pada ID Card Karyawan" name="nopeg" type="text" id="nopeg" value="{VNOPEG}" {VREADBPJS} >
 					</div>
 				</fieldset>
 
 				<fieldset id="jamin2" class="hlf"> 
 					<div>
 						<label>{NAMAPEG}</label>
-						<input name="nama_pegawai" type="text" id="nama_pegawai2" value="{VNAMAPEG}" {VREADBPJS}>
+						<input placeholder="Nama Karyawan yang tertulis di kartu" name="nama_pegawai" type="text" id="nama_pegawai2" value="{VNAMAPEG}" {VREADBPJS}>
 					</div>
 				</fieldset>
 
@@ -1310,14 +1680,14 @@ function bpjs_sep_manual(is_checked) {
 				<fieldset id="jamin3" class="thd"> 
 					<div>
 						<label>{{Departemen}}</label>
-						<input name="bagian" type="text" id="bagian2" value="{VBAGIAN}">
+						<input placeholder="Departemen Kerja" name="bagian" type="text" id="bagian2" value="{VBAGIAN}">
 					</div>
 				</fieldset>
 
 				<fieldset id="jamin4" class="thd"> 
 					<div>
 						<label>{{Divisi}}</label>
-						<input name="subgroup" type="text" id="subgroup2" value="{VGROUP}">
+						<input placeholder="Divisi Kerja" name="subgroup" type="text" id="subgroup2" value="{VGROUP}">
 					</div>
 				</fieldset>
 
@@ -1368,110 +1738,102 @@ function bpjs_sep_manual(is_checked) {
 
 				<fieldset style="margin-top:10px">
 					<div>
-						<label>{{Pilih Rujukan}}</label>
 						<fieldset class="hlf">
-							<select name="rujukan" id="rujukan" class="float" onchange="return disable1();">
+							<label>{{Tipe Rujukan}}</label>
+							<select name="rujukan" id="rujukan" class="textbox" onchange="return disable1();">
 								<option value="1" {VRUJUK_DALAM}>{{Dalam RS}}</option>
-								<option value="2" {VRUJUK_LUAR}>{{Luar Rs}}</option>
+								<option value="2" {VRUJUK_LUAR}>{{Luar RS}}</option>
 								<option value="3" {VRUJUK_SENDIRI}>{{Inisiatif Sendiri}}</option>
 								<option value="4" {VRUJUK_BPJS}>{{Faskes BPJS}}</option>
 							</select>
 						</fieldset>
 
+						<fieldset class="hlf" id="fieldset_nama_perujuk_2" style="margin-top: -21px;">
+							<div>			
+								<label id="label_nama_perujuk_2">{{Nama Perujuk}}</label>			
+								<input type="text" name="nama_perujuk_2" id="nama_perujuk_2">
+							</div>
+						</fieldset>
+
 						<fieldset class="hlf">
+							<label id="label_asal_rujukan2">&nbsp;</label>
 							{DLIST}
+							<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
+							<label id="label_asal_rujukan" style="display:none">{{Asal Rujukan}}</label>
+							<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
 							{VRJK_LUAR}
 						</fieldset>
+						<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
+						<fieldset class="hlf" id="fieldset_sub_tipe_luar" style="display:none">
+							<div>
+								<label>{SUBTIPELABEL}</label>
+								<select name="sub_tipe_luar" id="sub_tipe_luar" class="textbox" onchange="fetchPerujukLuar(); renderTipeFields();"></select>
+							</div>
+						</fieldset>
+						<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
 					</div>
 				</fieldset>
+
+
 					
 				<div class="clear-fix"></div>
 
-				<div id="alm_luar" name="alm_luar" style='display:none'> 
+				<div id="alm_luar" name="alm_luar" style='display:none'>
 	                		<input type="hidden" name="plid" id="plid" value="{VPLID}">
-	                		<fieldset class="hlf">
+	                <fieldset class="hlf" id="fieldset_nama_institusi">
+                            <div>
+                                    <!--<label>{{Referensi Detail}}</label>-->
+                                    <label id="cs-sentra1">Nama Institusi</label>
+                                    <div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
+                            </div>
+                    </fieldset>
+                    <fieldset class="hlf" style="display:none;">
+                            <div>
+                                    <!--label>{Nama}</label-->
+                                    <label id="cs-sentra1">Nama Institusi</label>
+                                    <input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
+                            </div>
+                    </fieldset>
+                    <fieldset class="hlf">
+                            <div id="dokter_luar_rujuk">
+                                    <label id="cs-sentra2">Nama Dokter</label>
+                                    <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
+                                    <!-- individu_perujuk (freetext) diganti dropdown, sumber dari perujuk_luar_nama_perujuk_ref sesuai Nama Institusi yang dipilih -->
+                                    <select name="plnprid" id="plnprid" class="textbox" onchange="syncIndividuPerujuk();"><option value=""></option></select>
+                                    <!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
+                                    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] START -->
+                                    <input type="hidden" name="individu_perujuk" id="individu_perujuk" value="{VIND_PERJ}">
+                                    <!-- FT-236929-TC98696-Environment_Testing_Salesforce[AI] END -->
+                            </div>
+                    </fieldset>
+					<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START -->
+					<fieldset class="hlf" id="fieldset_tipe_rs_luar" style="display:none;">
 						<div>
-							<label>{{Referensi Detail}}</label>
-		                			<div id="perujuk_luar" style="padding: 0; margin: 0;">{CBPERUJUKLUAR}</div>
-		                		</div>
-	                		</fieldset>
-					<fieldset class="hlf">
-						<div>
-							<!--label>{Nama}</label-->
-							<label>Nama Institusi</label>
-							<input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
+							<label>{{Tipe RS}}</label>
+							<input name="tipe_rs_luar" type="text" id="tipe_rs_luar" readonly>
 						</div>
-	                		</fieldset>
-					<fieldset class="hlf">
-						<div id="dokter_luar_rujuk">
-							<label>Nama Dokter</label>
-							 <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
-							<!--{VINDIVIDU_PERUJUK} -->
-						</div>
-	                		</fieldset>
-					<fieldset class="hlf">
+					</fieldset>
+					<!-- FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END -->
+					<fieldset class="hlf" id="fieldset_telp_luar">
 						<div>
 							<label>{Telp}</label>
-							<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
+							<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40" readonly>
 						</div>
 					</fieldset>
-					<fieldset class="hlf">
+					<fieldset class="hlf" id="fieldset_spesialis_luar">
+                            <div>
+                                    <label>Spesialis</label>
+                                    <!--<input name="spesialis_txt" type="text" id="spesialis_txt" value="{VSPESIALIS}" size="40">-->
+                                    {CB_SPECIALIST}
+                            </div>
+                    </fieldset>
+					<fieldset class="hlf" id="fieldset_alamat_luar">
 						<div>
 							<label>{Alamat}</label>
-							<textarea name="alm_luar" id="textarea" rows="1">{VALM_LUAR}</textarea>
-						</div>
-					</fieldset>
-					<fieldset class="hlf">
-						<div>
-							<label>&nbsp;</label>
-							<label>
-								<input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
-								Diterima Kembali
-							</label>
+							<textarea name="alm_luar" id="textarea" rows="1" readonly>{VALM_LUAR}</textarea>
 						</div>
 					</fieldset>
 		        	</div>
-
-				<!--	<header>Detail Perujuk Luar</header>
-
-					<div class="padding-10 form-bg">
-
-						<input type="hidden" name="plid" id="plid" value="{VPLID}">
-						<fieldset class="hlf">
-							<div>
-								<label>Nama Institusi</label>
-								<input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
-							</div>
-							<div id="dokter_luar_rujuk">
-								<label>Nama Dokter</label>
-								<input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
-							</div>
-							<div>
-								<label>{Telp}</label>
-								<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
-							</div>
-						</fieldset>
-						<fieldset class="hlf">
-							<div>
-								<label>{Alamat}</label>
-								<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
-							</div>
-						</fieldset>
-						<fieldset class="hlf">
-							<div>
-								<label>&nbsp;</label>
-								<label>
-									<input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
-									Diterima Kembali
-								</label>
-							</div>
-						</fieldset>
-
-						<div class="clear-fix"></div>
-
-					</div>
-
-				</div>-->
 
 				<div id="tblbpjs" style='display:none'>
 					<fieldset class="hlf">
@@ -1480,7 +1842,7 @@ function bpjs_sep_manual(is_checked) {
 							<input type="text" name="kode_provider" value="{KODEPROVIDER}" id="kode_provider" />
 						</div>
 						<div>
-							<label>Nama Perujuk</label>
+							<label>Nama Insitusi</label>
 							<input type="text" name="nama_provider" value="{NMPROVIDER}"  id="nama_provider"/>
 						</div>
 					</fieldset>
@@ -1489,7 +1851,8 @@ function bpjs_sep_manual(is_checked) {
 							<label>Alamat Perujuk</label>
 							<textarea name="alamat_provider" id="alamat_provider">{ALMPROVIDER}</textarea>
 						</div>
-					</fieldset>			
+					</fieldset>		
+
 				</div>
 			</fieldset>
 			<!-- kanan -->
@@ -1517,7 +1880,7 @@ function bpjs_sep_manual(is_checked) {
         </div>
     </div>
 
-</div>      
+</div>  
 
 <script language="javascript">
 //	alm_lr = document.getElementById('alm_luar').innerHTML;
@@ -1528,19 +1891,6 @@ function bpjs_sep_manual(is_checked) {
 	
 $(document).ready(function() {
 	$('#id_luar').change(function() {
-		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
-			function(data) {
-				$('#perujuk_luar').html(data[0].combo);
-				$('select[name="id_perujuk_luar"]').select2();				
-				
-        $('#plid').val('');
-				$('#nama_luar').val('');
-				$('#individu_perujuk').val('');
-				$('#telp_luar').val('');
-				$('#textarea').val('');
-			}, 'json'
-		);
-
 		var id_luar = $(this).val();
 	//	if (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4|| id_luar == 5|| id_luar == 6) $('#dokter_luar_rujuk').show();
 		if (id_luar != null) $('#dokter_luar_rujuk').show();
@@ -1548,6 +1898,11 @@ $(document).ready(function() {
 
 		chAnt(); // mobile_jknv2_new
 
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+		// dijalankan terakhir supaya field yang seharusnya disembunyikan (mis. PERUSAHAAN) tidak ditimpa show() di atas
+		renderSubTipeLuar();
+		renderTipeFields();
+		// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
 	});
 });
 
@@ -1557,20 +1912,31 @@ function get_perujuk(id)
 		function(data) {
 			$('#plid').val(data[0].plid);
 			$('#nama_luar').val(data[0].nama_luar);
-			$('#individu_perujuk').val(data[0].individu_perujuk);
 			$('#telp_luar').val(data[0].telp_luar);
 			$('#textarea').val(data[0].alm_luar);
-			
+			$('#specialist_id').val(data[0].specialist_id).trigger('change');
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] START
+			$('#tipe_rs_luar').val(data[0].tipe_rs);
+
+			var $plnprid = $('#plnprid');
+			$plnprid.empty().append('<option value=""></option>');
+			var namaPerujukList = data[0].nama_perujuk_list || [];
+			for (var i = 0; i < namaPerujukList.length; i++) {
+				$plnprid.append('<option value="' + namaPerujukList[i].plnprid + '">' + namaPerujukList[i].nama + '</option>');
+			}
+			// FT-228456-TC93583-CR_2425_-_Perubahan_Fitur_Rujukan_(Adjustment_Salesforce)[AI] END
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] START
+			initSelect2Plnprid();
+			syncIndividuPerujuk();
+			// FT-236929-TC98696-Environment_Testing_Salesforce[AI] END
+
 			return false;
 		}, 'json'
 	);
-	
+
 	return false;
 }
 
-(function(){
-	$('select[name="ifirm_id"]').select2();  // name combonya
-}());
 
 //B: mobile_jknv2_new
 function chAnt(){
@@ -1630,6 +1996,88 @@ function auto_sep_popup(){
 
 {SCRIPTLOAD}
 
+custom_sentra();
+
+// // add custom pendaftaran sentra
+function custom_sentra(){
+	var tipe_pasien_sentra = $('input[name="pasien_tipe"]:checked').val();
+	
+	
+	// umum sama saja dengan pribadi cuma direname view nya saja dari umum ke pribadi
+	if(tipe_pasien_sentra == 'umum'){
+		$("#rujukan option[value='4']").hide();
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#fieldset_nama_perujuk_2').hide();
+		$('#jamin').hide();
+		$('#cs-sentra2').text('NAMA PERUJUK');
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
+
+	} else if(tipe_pasien_sentra == 'bpjs'){
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#fieldset_nama_perujuk_2').hide();
+		$('#jamin,#jamin1,#jamin2,#jamin3,#jamin4,#jamin5').hide();
+		$('#cs-sentra2').text('NAMA DOKTER');
+		$('#jamin10').show();
+		$('#jamin11').show();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
+	} else if(tipe_pasien_sentra == 'perusahaan'){
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#fieldset_nama_perujuk_2').hide();
+		$('#jamin').hide();
+		$("#rujukan option[value='4']").hide();
+		$('#cs-sentra2').text('NAMA PERUJUK');
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+       	$('#coorporate').show();
+        $('#icob').show();
+    	$('#tcob').show();
+
+	} else if(tipe_pasien_sentra == 'asuransi'){
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#fieldset_nama_perujuk_2').hide();
+		$('#jamin').hide();
+		$("#rujukan option[value='4']").hide();
+		$('#cs-sentra2').text('NAMA PERUJUK')
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+		$('#asuransi_tpa').show();
+        $('#tpa').show();
+        $('#coorporate').show();
+        $('#icob').show();
+        $('#tcob').show();
+	} else{
+		$('#nama_perujuk_2').hide();
+		$('#label_nama_perujuk_2').hide();
+		$('#fieldset_nama_perujuk_2').hide();
+		$("#rujukan option[value='4']").show();
+		$('#jamin').hide();
+		$('#cs-sentra2').text('NAMA DOKTER');
+		$('#jamin10').hide();
+		$('#jamin11').hide();
+		$('#asuransi_tpa').hide();
+        $('#tpa').hide();
+        $('#coorporate').hide();
+        $('#icob').hide();
+        $('#tcob').hide();
+	}
+	
+}
 </script>
 <!-- start patient_form_admit_jalan -->
 

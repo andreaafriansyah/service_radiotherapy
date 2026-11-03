@@ -854,6 +854,23 @@ class vclaim_spri extends vclaim
 		$pid_pasien = $this->get_var('pid_pasien');
 		if($sel_jadwal){
           $docs = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $sel_jadwal");
+
+	  // START: Blocking Libur Nasional
+	  if ($is_inpatient != 't') {
+		  $jkn_blocking_libur_nasional = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_blocking_libur_nasional'");
+		  if ($jkn_blocking_libur_nasional == 't') {
+			  $tgl_cek_libur = date('Y-m-d', strtotime($tanggalperiksa));
+			  $check_libur = $base->db->Execute("SELECT event FROM perjanjian_tanggal_merah WHERE DATE(tanggal) = ? LIMIT 1", array($tgl_cek_libur));
+
+			  if ($check_libur && !empty($check_libur->fields['event'])) {
+				  $nama_libur = $check_libur->fields['event'];
+				  $pesan = "Mohon maaf, tidak dapat membuat perjanjian pada tanggal tersebut karena hari libur nasional ({$nama_libur}). Silakan pilih tanggal lain.";
+
+				  die("<script language='javascript'>alert('{$pesan}');window.location.replace('?mod=vclaim_spri_nh&cmd=rencana_kontrol_add');</script>");
+			  }
+		  }
+	  }
+	  // END: Blocking Libur Nasional
         
           $cek_double  = $base->dbQuery("SELECT xx.peid FROM (
               -- B: Cek yg masih data perjanjian
@@ -934,7 +951,8 @@ class vclaim_spri extends vclaim
           $ttl = "Inap";
           $noSurat = $rs_res['noSPRI'];
         }
-        $msg = "$note Sukses..!!\\nNo. Rencana $ttl : $noSurat";
+	// Hide atas permintaan user
+	//$msg = "$note Sukses..!!\\nNo. Rencana $ttl : $noSurat";
         $reload = "window.opener.location.reload()";
 				$prn = "window.open('printnew.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_print&noSurat=".$noSurat."&jnsKontrol=".$jns_kontrol."', 'print surat kontrol', 'toolbar=no,  width=850, height=500, top=100, left=100');";
 
@@ -1129,8 +1147,12 @@ class vclaim_spri extends vclaim
       $response_sep_saved = $rs->fields['data_respon_sep'];
       $response_sep = json_decode($response_sep_saved,true);
       
-      // $this->myprint_r($response_sep);
+      $getDiagJSON = $base->dbGetone("SELECT response_bpjs FROM verifikasi_bpjs where no_kartu = '$noka' ORDER BY bpjsid DESC LIMIT 1");
+      $getDiagDecode = json_decode($getDiagJSON, true);
+      $getDiag = $getDiagDecode['sep_vclaim_2.0']['diagnosa']; 
     }
+
+    $getDiagFromResponse = $data_rk['response']['sep']['diagnosa'];
     
     if(trim($rs_data_rk['sep']['peserta']['noKartu']) != '') {
       $no_kartu = $rs_data_rk['sep']['peserta']['noKartu'];
@@ -1195,7 +1217,7 @@ class vclaim_spri extends vclaim
       'VNAMA_PESERTA' => $nama,
       'VJK'           => ($sex == 'L') ? "Laki-laki" : "Perempuan",
       'VTGL_LAHIR'    => $dp->isodate2stringina($tglLahir),
-      'VDIAGNOSA'     => $diagnosa,
+      'VDIAGNOSA'     => ($diagnosa != '') ? $diagnosa : (($getDiagFromResponse != '') ? $getDiagFromResponse : $getDiag), 
       'VTGL_KONTROL'  => $dp->isodate2stringina($rs_data_rk['tglRencanaKontrol']),
       'VPOLITUJUAN'   => $rs_data_rk['namaPoliTujuan'],
       'VDOKTER_TUJU'  => $rs_data_rk['namaDokter'],
@@ -1957,7 +1979,8 @@ class vclaim_spri extends vclaim
           $send_data = $jkn->sub_send_log_jkn($base, $kode_booking, $kode_update); // kirim data JKN
           if($send_data['status_code'] == '200'){
             $ret = true;
-            echo "<script language='javascript'>alert('Tambah Antrean Mobile JKN berhasil terkirim');</script>";
+	    //hide atas permintaan user
+	    //echo "<script language='javascript'>alert('Tambah Antrean Mobile JKN berhasil terkirim');</script>";
           }else{
             $ret = false;
             echo "<script language='javascript'>alert('Tambah Antrean Mobile JKN gagal terkirim ([".$send_data['status_code']."] - ".$send_data['msg'].")');</script>";

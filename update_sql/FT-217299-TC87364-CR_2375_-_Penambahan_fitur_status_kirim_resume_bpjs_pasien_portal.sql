@@ -1,0 +1,2 @@
+INSERT INTO configs_rs (confname,"data",description,data_type,is_editable,cgid,is_show,tipe_config)
+VALUES('send_resume_authorized_pids','1','PID User yang bisa melakukan pengiriman resume','Integer',TRUE,11,TRUE,'');
