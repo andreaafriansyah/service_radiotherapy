@@ -16695,21 +16695,26 @@ ORDER BY
 			'VKETERANGAN_APPROVAL' => '',
 		));
 
-		$sql = "SELECT a.kode_po_d, a.kode_brg, b.nama_brg, a.banyak, a.banyak_ori, c.satuan,
-				(SELECT approval_id||'^'||approval_note FROM history_approval_amprah_new 
-					WHERE kode_po_d = a.kode_po_d ORDER BY haanid DESC LIMIT 1) AS approval
-			FROM spb_gudang_kecil_d a 
+		// BG-250645-keterangan_detail_tidak_muncul_pada_approval[AI] START
+		// tambah kolom keterangan_detail_pr pada query select
+		// hilangkan approval_note dari subquery select history_approval_amprah_new
+		$sql = "SELECT a.kode_po_d, a.kode_brg, b.nama_brg, a.banyak, a.banyak_ori, c.satuan, a.keterangan_detail_pr,
+				(SELECT approval_id FROM history_approval_amprah_new
+					WHERE kode_po_d = a.kode_po_d ORDER BY haanid DESC LIMIT 1) AS approval_id
+			FROM spb_gudang_kecil_d a
 			INNER JOIN mst_barang b ON a.kode_brg = b.kode_brg
 			INNER JOIN mst_satuan c ON a.kode_satuan = c.kode_satuan
 			WHERE a.kode_po = {$kode_po}";
+		// BG-250645-keterangan_detail_tidak_muncul_pada_approval[AI] END
 		$rs = $base->dbQuery($sql);
 		$tpl->defineDynamicBlock(array('row'));
 
 		$no = 1;
 		while (!$rs->EOF)
 		{
-			$approval = explode('^', $rs->fields['approval']);
-			$approval_id = $approval[0];
+			// BG-250645-keterangan_detail_tidak_muncul_pada_approval[AI] START
+			$approval_id = $rs->fields['approval_id'];
+			// BG-250645-keterangan_detail_tidak_muncul_pada_approval[AI] END
 			$tpl->assignDynamic('row',array(
 				'VNO' => $no++,
 				'VID' => $rs->fields['kode_po_d'],
@@ -16719,7 +16724,9 @@ ORDER BY
 				'VQTY' => $rs->fields['banyak'],
 				'VSATUAN' => $rs->fields['satuan'],
 
-				'VKETERANGAN' => $approval[1],
+				/* BG-250645-keterangan_detail_tidak_muncul_pada_approval[AI] START */
+				'VKETERANGAN' => $rs->fields['keterangan_detail_pr'],
+				/* BG-250645-keterangan_detail_tidak_muncul_pada_approval[AI] END */
 				'APPROVAL_1' => $approval_id == 1 ? 'checked' : '',
 				'APPROVAL_2' => $approval_id == 2 ? 'checked' : '',
 				'APPROVAL_3' => $approval_id == 3 ? 'checked' : '',
