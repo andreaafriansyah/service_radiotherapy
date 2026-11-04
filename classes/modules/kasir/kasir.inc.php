@@ -2265,7 +2265,24 @@ class kasir extends modules
         ));
     }
 
-    // }}}
+    	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+        protected $fgid_jaminan = null;
+
+        /** fgid grup tarif JAMINAN. nomornya beda tiap RS (Cibinong 4, Harapan Bunda 2), jadi jangan
+         *  di-hardcode: dibaca dari master firm_group, bisa dioverride lewat configs_rs.fgid_jaminan */
+        public function get_fgid_jaminan($base)/*{{{*/
+        {
+                if ($this->fgid_jaminan !== null) return $this->fgid_jaminan;
+
+                $fgid = intval($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'fgid_jaminan'"));
+                if ($fgid == 0)
+                        $fgid = intval($base->dbGetOne("SELECT fgid FROM firm_group WHERE UPPER(TRIM(fgname)) = 'JAMINAN' ORDER BY fgid LIMIT 1"));
+
+                $this->fgid_jaminan = $fgid > 0 ? $fgid : 2;
+                return $this->fgid_jaminan;
+        }/*}}}*/
+        // FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+
 
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 	/** cek apakah penjamin pertama (regpatient) atau penjamin COB (regpatient_insurance) bergrup tarif Inhealth (fgid=3) */
@@ -3583,6 +3600,39 @@ if ($this->S['userdata']->pid == 1) {
 				
 		$sqllock = "SELECT * FROM bill_patient WHERE bpid = ".$bpid." FOR UPDATE";
 		$base->dbquery($sqllock);
+		
+		// PF-249380-penyesuaian_jurnal_koreksi_hutang_dokter[AI] START
+		// koreksi hutang dokter (gttid 89) dari verifikasi dikembalikan ke 0 lewat jurnal pembalik bertanggal hari ini,
+		// supaya tidak menggantung saat billing disimpan ulang & dikoreksi kembali
+		$userid = $_SESSION['userdata']->pid;
+		$sql_net_koreksi_dr = "SELECT t.reff_id AS bprid, d.coaid, SUM(d.debet - d.credit) AS net, MAX(d.dccid) AS dccid
+								FROM gl_trans t
+								JOIN gl_transdetail d ON (d.gltid = t.gltid)
+								JOIN bill_patient_row x ON (x.bprid = t.reff_id)
+								WHERE t.gttid = 89 AND x.bpid = '$bpid'
+								GROUP BY t.reff_id, d.coaid
+								HAVING SUM(d.debet - d.credit) <> 0";
+
+		$sql_koreksi_dr = array();
+		$sql_koreksi_dr[] = "INSERT INTO gl_trans (gttid, reff_id, trans_date, description, regpid, create_id, modify_id, is_revjournal)
+							SELECT 89, b.bprid, NOW(), 'Pembalik Koreksi Hutang Dokter (Batal Billing) ' || b.description, b.regpid, $userid, $userid, 't'
+							FROM bill_patient_row b
+							JOIN (SELECT n.bprid FROM ($sql_net_koreksi_dr) n GROUP BY n.bprid) k ON (k.bprid = b.bprid)";
+		$sql_koreksi_dr[] = "INSERT INTO gl_transdetail (gltid, coaid, debet, credit, detailnote, regpid, bprid, trans_date, create_id, modify_id, dccid, gttid)
+							SELECT h.gltid, n.coaid,
+								(CASE WHEN n.net < 0 THEN -n.net ELSE 0 END),
+								(CASE WHEN n.net > 0 THEN n.net ELSE 0 END),
+								h.description, h.regpid, n.bprid, NOW(), $userid, $userid, n.dccid, 89
+							FROM ($sql_net_koreksi_dr) n
+							JOIN gl_trans h ON (h.reff_id = n.bprid AND h.gttid = 89 AND h.is_revjournal = 't')
+							WHERE NOT EXISTS (SELECT 1 FROM gl_transdetail y WHERE y.gltid = h.gltid)";
+		$sql_koreksi_dr[] = "UPDATE bill_patient_row
+							SET selisih_dr = 0, selisih_dr_plus = 0, catatan_ar = ''
+							WHERE bpid = '$bpid' AND (COALESCE(selisih_dr,0) <> 0 OR COALESCE(selisih_dr_plus,0) <> 0)";
+
+		// dijalankan paling awal, selagi baris billing masih terikat ke bpid ini
+		$sqlu = array_merge($sql_koreksi_dr, $sqlu);
+		// PF-249380-penyesuaian_jurnal_koreksi_hutang_dokter[AI] END
 		
 		$base->kcfg['soft_error'] = true;
 		
@@ -27076,9 +27126,13 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
                         }
                         elseif($discount > 0) // kalau diskon amount
                         {
-                            // jika amount lebih besar dari jasa dokter
-                            if($discount > $rs->fields['cost_dr_orig'])
-                                $discount = $rs->fields['cost_dr_orig'];
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                            // jika amount lebih besar dari jasa dokter (pakai nilai absolut, item retur bernilai minus)
+                            if($discount > abs($rs->fields['cost_dr_orig']))
+                                $discount = abs($rs->fields['cost_dr_orig']);
+                            if($rs->fields['cost_dr_orig'] < 0)
+                                $discount = -$discount;
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                         }               
                     }               
                     else if($bill_type=='s')  // RS
@@ -27089,9 +27143,13 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
                         }
                         else if($discount > 0) // kalau diskon amount
                         {
-                            // jika amount lebih besar dari jasa RS
-                            if($discount > $rs->fields['sales_rs_orig'])
-                                $discount = $rs->fields['sales_rs_orig'];
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                            // jika amount lebih besar dari jasa RS (pakai nilai absolut, item retur bernilai minus)
+                            if($discount > abs($rs->fields['sales_rs_orig']))
+                                $discount = abs($rs->fields['sales_rs_orig']);
+                            if($rs->fields['sales_rs_orig'] < 0)
+                                $discount = -$discount;
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                         }                   
                     }           
                     else if($bill_type=='d')  // ALL
@@ -27102,9 +27160,13 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
                         }
                         else if($discount > 0) // kalau diskon amount
                         {
-                            // jika amount lebih besar dari TARIF
-                            if($discount > ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
-                                $discount = $rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'];
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                            // jika amount lebih besar dari TARIF (pakai nilai absolut, item retur bernilai minus)
+                            if($discount > abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
+                                $discount = abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']);
+                            if(($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']) < 0)
+                                $discount = -$discount;
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                                 
                             $discount_p = ($discount / ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'])) * 100;
                         }

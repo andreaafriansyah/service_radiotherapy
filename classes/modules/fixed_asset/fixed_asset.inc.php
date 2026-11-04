@@ -1293,6 +1293,21 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
     $base->db->begintrans();
     $pid=$_SESSION['userdata']->pid;
+    // BG-250644-kode_asset_doubel[AI] START
+    // cek cek_kode di form bisa lolos bila 2 user simpan berdekatan, jadi simpan diantrekan dengan lock lalu kode dicek ulang di server
+    if (trim($gfacode_seq) != '')
+    {
+      $base->dbquery("SELECT pg_advisory_xact_lock(hashtext('gl_fixed_asset.gfacode_seq'))");
+      $gfaid_pemakai_kode = $base->dbGetOne("SELECT gfaid FROM gl_fixed_asset
+        WHERE gfacode_seq = '".trim($gfacode_seq)."' AND gfaid <> ".(int)$gfaid." LIMIT 1");
+      if ($gfaid_pemakai_kode != '')
+      {
+        $base->db->rollbacktrans();
+        $this->tpl = $base->getMessagePage('Kode Asset '.$gfacode_seq.' sudah dipakai aset lain, silakan kembali lalu klik Generate Kode ulang.<br>'.$base->kcfg['backh']);
+        return;
+      }
+    }
+    // BG-250644-kode_asset_doubel[AI] END
     if ($gfaid==0)
     {
       // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
@@ -3703,8 +3718,11 @@ $coaid_list = implode(',', $coaid_array);
     //echo "INI: {$this->limit_atas}";
 
     $tpl = $base->_get_tpl('one_var.html');
-    $base->db->debug = true;
-    $ret = $this->_update_fa($base,$tpl,$gfaid);
+    // BG-250644-kode_asset_doubel[AI] START
+    // debug dimatikan; hasil proses (alert Update OK / error) ditampilkan seperti sub_update_fa_act
+    $this->tpl = $tpl;
+    $tpl->Assign('ONE', $this->_update_fa($base,$tpl,$gfaid));
+    // BG-250644-kode_asset_doubel[AI] END
 
 
 

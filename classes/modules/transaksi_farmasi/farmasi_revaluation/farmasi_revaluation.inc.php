@@ -2132,7 +2132,8 @@ $sql="
     }
     
 	#$hrgdasar=number_format(($pavg=='')?$hrgdasar:$pavg,0,'','');
-	$hrgdasar=number_format(($pavg=='' or $pavg==0)?$hrgdasar:$pavg,0,'','');
+	#$hrgdasar=number_format(($pavg=='' or $pavg==0)?$hrgdasar:$pavg,0,'','');
+	$hrgdasar=($pavg=='' or $pavg==0)?$hrgdasar:$pavg;
 
     while (!$rs->EOF)
     {

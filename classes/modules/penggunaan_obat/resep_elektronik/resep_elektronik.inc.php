@@ -4621,6 +4621,13 @@ class resep_elektronik extends penggunaan_obat
     $fgid = $this->get_patient_fgid($base,$regpid);
     $hcid = $this->get_patient_default_hcid($base,$regpid);
 
+    // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+    // cek settingan jaminan master obat/alkes (p_umum/p_bpjs) vs jaminan registrasi pasien, pola sama dgn sub_searchLim
+    $ifirm = $this->get_firm_id_by_reg($base,$regpid);
+    $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+    $is_pasien_bpjs = ($ifirm && in_array($ifirm, explode(',', $ifirm_obat_bpjs)));
+    // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
+
     if($is_template == 't') { //dari remplate resep
       $sql = "SELECT tdd.tpid AS kode_trans, tdd.tpdid AS kode_trans_d, tdd.kode_brg,tdd.nama_barang AS nama_brg, 
                   tdd.kode_satuan,tdd.vol AS jumlah, brg.dosis, tdd.signa, --tdd.signa_tambahan AS signa_plus_txt,
@@ -4634,6 +4641,10 @@ class resep_elektronik extends penggunaan_obat
                     ELSE brg_puy.kode_satuan || ':::' ||brg_puy.satuan_dosis END) AS list_satuan_puy
 								,COALESCE(tdd.peringatan,'') as peringatan, COALESCE(tdd.duration,'') as duration, COALESCE(tdd.waktu_minum,'') as waktu_minum,
                 COALESCE(tdd.satuan_dosis) as satuan_dosis, COALESCE(tdd.waktu_minum_tambahan) as waktu_minum_tambahan
+                -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                ,COALESCE(brg.p_umum,false) AS p_umum, COALESCE(brg.p_bpjs,false) AS p_bpjs,
+                COALESCE(brg_puy.p_umum,false) AS p_umum_puy, COALESCE(brg_puy.p_bpjs,false) AS p_bpjs_puy
+                -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
 	              FROM template_paket_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
 		  LEFT JOIN mst_harga_perusahaan hrg ON tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid AND hrg.periode_start < '".$periode_date."' AND hrg.periode_id=$curr_periode_id
@@ -4667,7 +4678,11 @@ class resep_elektronik extends penggunaan_obat
                   hrg_puy.selling AS harga_puy, brg_puy.komposisi AS zat_aktif_puy, sg_puy.sdesc AS zat_aktif2_puy,
                   (CASE WHEN brg_puy.satuan_dosis ISNULL OR brg_puy.satuan_dosis='' THEN brg_puy.kode_satuan
                     ELSE brg_puy.kode_satuan || ':::' ||brg_puy.satuan_dosis END) AS list_satuan_puy
-                                                                        ,tdd.peringatan, tdd.duration, tdd.waktu_minum, tdd.satuan_dosis, tdd.waktu_minum_tambahan
+									,tdd.peringatan, tdd.duration, tdd.waktu_minum, tdd.satuan_dosis, tdd.waktu_minum_tambahan
+                  -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+                  ,COALESCE(brg.p_umum,false) AS p_umum, COALESCE(brg.p_bpjs,false) AS p_bpjs,
+                  COALESCE(brg_puy.p_umum,false) AS p_umum_puy, COALESCE(brg_puy.p_bpjs,false) AS p_bpjs_puy
+                  -- PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
               FROM transaksi_daily_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
                   LEFT JOIN mst_harga_perusahaan hrg ON tdd.kode_brg=hrg.kode_brg AND hrg.hcid=$hcid AND hrg.fgid=$fgid AND hrg.periode_start < '".$periode_date."' AND hrg.periode_id=$curr_periode_id
@@ -4716,7 +4731,12 @@ class resep_elektronik extends penggunaan_obat
       }
 
       while(!$rs->EOF) {
-        
+
+        // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] START
+        $rs->fields['jaminan_valid'] = ($is_pasien_bpjs ? ($rs->fields['p_bpjs']=='t') : ($rs->fields['p_umum']=='t')) ? 't' : 'f';
+        $rs->fields['jaminan_valid_puy'] = ($is_pasien_bpjs ? ($rs->fields['p_bpjs_puy']=='t') : ($rs->fields['p_umum_puy']=='t')) ? 't' : 'f';
+        // PF-236406-Penyesuaian_blocking_input_obat_dari_template_dan_riwayat_resep[AI] END
+
         if($kode_trans_d != $rs->fields['kode_trans_d']) {
           if($rs->fields['kode_brg']=='OBT00000') {
             $dtJSON['rs'][$idx++] = $rs->fields;

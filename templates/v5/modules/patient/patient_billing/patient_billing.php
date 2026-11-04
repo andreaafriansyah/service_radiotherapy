@@ -1506,9 +1506,13 @@
                             }
                             elseif($discount > 0) // kalau diskon amount
                             {
-                                // jika amount lebih besar dari jasa dokter
-                                if($discount > $rs->fields['cost_dr_orig'])
-                                    $discount = $rs->fields['cost_dr_orig'];
+                                // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                                // jika amount lebih besar dari jasa dokter (pakai nilai absolut, item retur bernilai minus)
+                                if($discount > abs($rs->fields['cost_dr_orig']))
+                                    $discount = abs($rs->fields['cost_dr_orig']);
+                                if($rs->fields['cost_dr_orig'] < 0)
+                                    $discount = -$discount;
+                                // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                             }
                         }
                         else if($bill_type=='s')  // RS
@@ -1519,9 +1523,13 @@
                             }
                             else if($discount > 0) // kalau diskon amount
                             {
-                                // jika amount lebih besar dari jasa RS
-                                if($discount > $rs->fields['sales_rs_orig'])
-                                    $discount = $rs->fields['sales_rs_orig'];
+                                // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                                // jika amount lebih besar dari jasa RS (pakai nilai absolut, item retur bernilai minus)
+                                if($discount > abs($rs->fields['sales_rs_orig']))
+                                    $discount = abs($rs->fields['sales_rs_orig']);
+                                if($rs->fields['sales_rs_orig'] < 0)
+                                    $discount = -$discount;
+                                // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                             }
                         }
                         else if($bill_type=='d')  // ALL
@@ -1532,9 +1540,13 @@
                             }
                             else if($discount > 0) // kalau diskon amount
                             {
-                                // jika amount lebih besar dari TARIF
-                                if($discount > ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
-                                    $discount = $rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'];
+                                // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                                // jika amount lebih besar dari TARIF (pakai nilai absolut, item retur bernilai minus)
+                                if($discount > abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
+                                    $discount = abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']);
+                                if(($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']) < 0)
+                                    $discount = -$discount;
+                                // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
 
                                 $discount_p = ($discount / ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'])) * 100;
                             }

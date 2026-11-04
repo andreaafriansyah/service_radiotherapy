@@ -23750,9 +23750,18 @@ function ubah(tipe)
                   CASE
                       WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) > 360
                       THEN a.saldo ELSE 0
-                  END                             AS up4
+                  END                             AS up4,
+                  -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+                  rp.kode_reg,
+                  rp.no_reg,
+                  rp.no_sep
+                  -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
 
               FROM ar_aged a
+              -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+              -- no reg & no sep tidak disimpan di cache, myregpid = gl_transdetail.regpid (sama dengan Real Time)
+              LEFT JOIN regpatient    rp   ON rp.regpid    = a.myregpid
+              -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
               LEFT JOIN bpay          bp   ON bp.bpid      = a.bpid
               LEFT JOIN inv                ON inv.bpid      = a.bpid
                                           AND inv.coid      = a.myifirm_id
@@ -23769,12 +23778,28 @@ function ubah(tipe)
       if($tipe_laporan==2) //REKAP
       {
           if ($use_cache == 'true') {
-                  $sql = "SELECT coalesce(ar.myifirm_id,-1) as myifirm_id, sum(ar.saldo) as saldo 
-                      , SUM(ar.up0) as up0
-                      , SUM(ar.up1) as up1
-                      , SUM(ar.up2) as up2
-                      , SUM(ar.up3) as up3
-                      , SUM(ar.up4) as up4
+                  // BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+                  // umur piutang disamakan dengan Real Time: dasar jatuh tempo invoice (fallback tgl bill),
+                  // kelompok <31 / 31-60 / 61-90 / 91-120 / >=121 hari
+                  $aging_base_cache = "('$mydatesql2'::timestamp - COALESCE(ar.duedate, ar.mybill_date))";
+                  // BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
+                  $sql = "SELECT coalesce(ar.myifirm_id,-1) as myifirm_id, sum(ar.saldo) as saldo
+                      -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) < 31
+                                   OR COALESCE(ar.duedate, ar.mybill_date) IS NULL
+                                 THEN ar.saldo ELSE 0 END) as up0
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 31
+                                  AND DATE_PART('days', $aging_base_cache) < 61
+                                 THEN ar.saldo ELSE 0 END) as up1
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 61
+                                  AND DATE_PART('days', $aging_base_cache) < 91
+                                 THEN ar.saldo ELSE 0 END) as up2
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 91
+                                  AND DATE_PART('days', $aging_base_cache) < 121
+                                 THEN ar.saldo ELSE 0 END) as up3
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 121
+                                 THEN ar.saldo ELSE 0 END) as up4
+                      -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
                       , COALESCE(firm.ifirm_code,'-') AS ifirm_code, COALESCE(firm.ifirm_name,'-') AS ifirm_name
                   FROM (
                       $sqlUtama

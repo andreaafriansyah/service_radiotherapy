@@ -4198,7 +4198,7 @@ class report_per_day extends modules
 
   function sub_rekap_verifikasi_pasien($base) /*{{{*/
 	{
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$is_print = $this->get_var('is_print');
@@ -4332,7 +4332,7 @@ class report_per_day extends modules
 									LEFT JOIN regpatient b ON (a.regpid=b.regpid) 
 									LEFT JOIN person c ON (b.pid = c.pid)
 									LEFT JOIN person d ON (a.doctor_id = d.pid)
-									JOIN bill_patient e ON (a.bpid=e.bpid)					
+									LEFT JOIN bill_patient e ON (a.bpid=e.bpid)					
 									LEFT JOIN department f ON (b.current_dept_nr=f.did)
 									LEFT JOIN person g ON (b.doctor_id = g.pid)
 									LEFT JOIN insurance_firm h ON (b.ifirm_id=h.ifirm_id)
