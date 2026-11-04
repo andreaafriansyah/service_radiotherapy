@@ -52,14 +52,18 @@
     <tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
-            <td align="center"></td>
-            <td align="center"></td>
+            <!-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START -->
+            <td align="center">{VPROVID}</td>
+            <td align="center">{VPROVIDER_NAME}</td>
+            <!-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END -->
             <td align="left">
                 {VSERVICECODE}
             </td>
             <td align="left">{VSERVICECODE_DESC}</td>
             <td align="left">{VSERVICECODE_KELAS}</td>
-            <td>{VKELAS_ALLIANZ}</td>
+            <!-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START -->
+            <td>{VKELAS}</td>
+            <!-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END -->
             <td>{VRUANG}</td>
             <td>{VHELPER}</td>
             <td>{VTARIFF}</td>
