@@ -117,7 +117,10 @@ function update_index()
 		
     for (var i = 0; i < tblBody.rows.length; i++) 
 	{		
-	    tblBody.rows[i].cells[15].innerHTML  = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + i + ")\" border=\"0\" alt=\"Remove this item\" title=\"Hapus Item\" /></a>";
+		// BG-250163-Perbaikan_bugs_retur_resep[AI] START
+		// kolom hapus ada di index 16 (index 15 = isdijamin) sejak ada kolom potongan
+	    tblBody.rows[i].cells[16].innerHTML  = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + i + ")\" border=\"0\" alt=\"Remove this item\" title=\"Hapus Item\" /></a>";
+		// BG-250163-Perbaikan_bugs_retur_resep[AI] END
     }
 }
 
