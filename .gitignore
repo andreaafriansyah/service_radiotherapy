@@ -47,3 +47,5 @@ audio/*
 tte_po/*
 hasil_penunjang/*
 logs_hl7/*
+logs/*
+audit_trail/*

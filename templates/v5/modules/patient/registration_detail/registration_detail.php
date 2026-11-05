@@ -131,11 +131,13 @@
     {
       # untuk function api harus validasi token dulu
       validate_token();
-      //$base->db->debug = 1;
+      //if($this->S['userdata']->pid==1) $base->db->debug = 1;
 
       $pid = $this->get_var('pid', '', 'int'); 
       $regnum = $this->get_var('regnum', '', 'txt'); 
       $regpid = $this->get_var('regpid', '', 'int');
+
+      $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
       $sql = "SELECT (CASE WHEN a.is_discharged='t' THEN to_char(a.discharge_date,'DD Mon YYYY') ELSE 'Pasien masih dalam perawatan' END) AS discharge_date, 
                     (CASE WHEN a.is_inpatient='f' THEN 
@@ -152,7 +154,7 @@
 					, j.plname, k.pmcode,(CASE WHEN a.referrer_dr ='Keinginan Sendiri' THEN 'Keinginan Sendiri'
                                      WHEN a.referrer_dr = 'Dalam R.S.' THEN get_doctor_name(a.referrer_internal_dr) --(SELECT name_real FROM person where pid = a.referrer_internal_dr)
                                      WHEN a.referrer_dr = 'Dari Luar' THEN a.referrer_name
-				     WHEN a.ifirm_id IN (1000) THEN vb.nmprovider
+				     WHEN a.ifirm_id IN ($ifirm_bpjs) THEN vb.nmprovider
                                      ELSE a.referrer_dr END) as detail_rujuk,
                                      (CASE WHEN b.title = 'By.' THEN (SELECT mompid FROM mom_child WHERE childpid = b.pid AND child_regpid = a.regpid) END) as detail_mom_child
                                      , a.doctor_id as dpjp_id, a.reg_procedure as prosedur_masuk, COALESCE('OP#'||l.no_reg||'<br>'||m.name_formal||'<br>'||n.name_real,'-') as prosedur_reg

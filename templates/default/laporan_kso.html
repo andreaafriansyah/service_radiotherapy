@@ -24,6 +24,10 @@
     .select2-results{
         font-size: 80%;
     }
+    .table-content {
+        font-size: 8pt !important; 
+        font-family: 'Tw Cen MT', sans-serif !important;
+    }
 </style>
 
 
@@ -108,55 +112,62 @@
     </form>
     <!-- END DYNAMIC BLOCK: frm -->  
 
+    <!-- BEGIN DYNAMIC BLOCK: xlsshow -->
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        <div style="font-size:13pt;">Report Fee KSO</div>
+        <div style="font-size:11pt;">Periode: {TGL1} s.d. {TGL2}</div>
+    </div>
+    <!-- END DYNAMIC BLOCK: xlsshow -->
     <table width="100%" class="typ1 strp">
         <thead>
             <tr>
-                <th width="25">No</th>
-                <th>Tanggal</th>
-                <th>Tgl Bill</th>
-                <th>No Reg</th>
-                <th>No RM</th>
-                <th>Nama Pasien</th>
-                <th>Deskripsi</th>
-                <th>Dokter</th>
-                <th>Perawat</th>
-                <th>Tipe Rawat</th>
-                <th>Gross</th>
-                <th>Discount</th>
-                <th>RS</th>
-                <th>KSO</th>
-                <th>JP</th>
+                <th {VCLASS} width="25">No</th>
+                <th {VCLASS}>Tanggal</th>
+                <th {VCLASS}>Tgl Bill</th>
+                <th {VCLASS}>No Reg</th>
+                <th {VCLASS}>No RM</th>
+                <th {VCLASS}>Nama Pasien</th>
+                <th {VCLASS}>Deskripsi</th>
+                <th {VCLASS}>Dokter</th>
+                <th {VCLASS}>Perawat</th>
+                <th {VCLASS}>Tipe Rawat</th>
+                <th {VCLASS}>Gross</th>
+                <th {VCLASS}>Discount</th>
+                <th {VCLASS}>RS</th>
+                <th {VCLASS}>KSO</th>
+                <th {VCLASS}>JP</th>
             </tr>
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr>
-                <td>{vNo}</td>
-                <td>{vTanggal}</td>
-                <td>{vTglBill}</td>
-                <td>{vNoReg}</td>
-                <td>{vNoRM}</td>
-                <td>{vNamaPasien}</td>
-                <td>{vDeskripsi}</td>
-                <td>{vDokter}</td>
-                <td>{VNURSE}</td>
-                <td>{vTipeRawat}</td>
-                <td align="right">{vGross}</td>
-        	    <td align="right">{VDISC}</td>
-                <td align="right">{vRS}</td>
-                <td align="right">{vKSO}</td>
-                <td align="right">{VJP}</td>
+                <td {VCLASS}>{vNo}</td>
+                <td {VCLASS}>{vTanggal}</td>
+                <td {VCLASS}>{vTglBill}</td>
+                <td {VCLASS}>{vNoReg}</td>
+                <td {VCLASS}>{vNoRM}</td>
+                <td {VCLASS}>{vNamaPasien}</td>
+                <td {VCLASS}>{vDeskripsi}</td>
+                <td {VCLASS}>{vDokter}</td>
+                <td {VCLASS}>{VNURSE}</td>
+                <td {VCLASS}>{vTipeRawat}</td>
+                <td {VCLASS} align="right">{vGross}</td>
+        	    <td {VCLASS} align="right">{VDISC}</td>
+                <td {VCLASS} align="right">{vRS}</td>
+                <td {VCLASS} align="right">{vKSO}</td>
+                <td {VCLASS} align="right">{VJP}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
         <tfoot>
             <tr class='green'>
-                <td colspan="10" align="right"><b>TOTAL</b></td>
-                <td align="right"><b>{vTOTGross}</b></td>
-                <td align="right"><b>{VTOTDISC}</b></td>
-                <td align="right"><b>{vTOTRS}</b></td>
-                <td align="right"><b>{vTOTKSO}</b></td>
-                <td align="right"><b>{VTOTJP}</b></td>
+                <td {VCLASS} colspan="10" align="right"><b>TOTAL</b></td>
+                <td {VCLASS} align="right"><b>{vTOTGross}</b></td>
+                <td {VCLASS} align="right"><b>{VTOTDISC}</b></td>
+                <td {VCLASS} align="right"><b>{vTOTRS}</b></td>
+                <td {VCLASS} align="right"><b>{vTOTKSO}</b></td>
+                <td {VCLASS} align="right"><b>{VTOTJP}</b></td>
             </tr>
         </tfoot>
     </table>

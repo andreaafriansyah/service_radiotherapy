@@ -25121,6 +25121,7 @@ Order by s.nama_supp
       $tipe_penj = $this->get_var('tipe_penj');
 
       $tpl->defineDynamicBlock('frm');
+      $tpl->defineDynamicBlock('xlsshow');
       $tpl->defineDynamicBlock('row');
 
       if ($excel == 'yes') {
@@ -25134,8 +25135,13 @@ Order by s.nama_supp
 
         $tpl->assign('STYLE.CSS', $css);
         $tpl->assign('frm', '');
+        $tpl->assign('header_excel', $this->temp_kop_excel($base));
+        $tpl->assign('VCLASS', 'class="table-content"');
 
         $this->no_format_money = true;
+      }else{
+        $tpl->assign('xlsshow', '');
+        $tpl->assign('VCLASS', '');
       }
 
       $addSQL = "";
