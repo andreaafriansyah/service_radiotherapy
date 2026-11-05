@@ -224,7 +224,7 @@ class report_jangmed extends report
                 $tpl->assign(array(
                         'header_excel' => ($is_excel) ? $header_excel : '',
                         'header_print' => ($is_print) ?  $header_print : '',
-			'PERIODE' => 'Periode: '.$tgl1.' - '.$tgl2,
+			'PERIODE' => 'Periode: '.$tgl1.' s/d '.$tgl2,
                 ));
 
 		if (empty($is_bpjs)) {
@@ -384,7 +384,7 @@ class report_jangmed extends report
 		while (!$rs->EOF) {
 			$tpl->assignDynamic('row', array(
 				'no' => $no++,
-				'reg_date' => date('d-m-Y H:i:s', strtotime($rs->fields['reg_date'])),
+				'reg_date' => date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
 				'no_reg' => $rs->fields['no_reg'],
 				'tipe_kunjungan' => $rs->fields['is_inpatient'] == 't' ? 'RAWAT INAP' : 'RAWAT JALAN',
 				'kunjungan' => $rs->fields['kunjungan'],
