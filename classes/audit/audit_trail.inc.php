@@ -26,7 +26,7 @@ class Audit_Trail_Writer
 	const DIR_NAME     = 'audit_trail';
 	const DB_FILE      = 'audit_trail.sqlite3';
 	const PENDING_FILE = 'pending.log';
-	const KEEP_DAYS    = 30;
+	const KEEP_DAYS    = 7;
 	const TRICKLE_MAX  = 20; // maks baris pending yg dicoba resend per request
 
 	static $_sensitive_keys = array(

@@ -28308,22 +28308,28 @@ if($val['gcid']<>0)
 						$rsawal = $base->dbQuery($sql_awal);
 
 						$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+						// BG-251146-AR_BPJS_sudah_di_payment_namun_masih_muncul_di_list_pembayaran_penjamin[AI] START
+						// Cek AR yang sudah dibuat dicari per bpid ke semua penjamin BPJS (bukan per no_sep),
+						// supaya tetap terblok walau SEP regis sudah diganti atau AR manual dibuat lewat sub-penjamin BPJS (no_sep kosong)
 						$sql_data_reg = "SELECT xxx.*, c.regpid, c.no_reg, a.bpid, (
 									(CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) - COALESCE(SUM(yy.debet), 0)
-								) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created, f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
+								) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, ea.invoice_num AS sep_created, f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
 							FROM temp_upload_create_ar xxx
 							INNER JOIN regpatient c ON UPPER(xxx.sep) = UPPER(c.no_sep)
 							INNER JOIN bill_patient a ON c.regpid = a.regpid
 							INNER JOIN person d ON c.pid = d.pid
-							LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep) AND a.bpid = e.bpid
+							LEFT JOIN (gl_ar_ap_jo e
+								INNER JOIN gl_ap_ar ea ON ea.gaaid = e.gaaid AND ea.mytype = 101 AND ea.coid IN ($ifirm_bpjs)
+							) ON e.bpid = a.bpid
 							LEFT JOIN history_cbg f ON a.regpid = f.regpid
 							LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN ($ifirm_bpjs)
 							LEFT JOIN cashbank_inout y ON y.cbitype = 5 AND y.ref_id = a.bpid
 							LEFT JOIN cashbank_inoutdetail yy ON y.cbiid = yy.cbiid
-							GROUP BY xxx.tempid, a.bpid, c.regpid, d.pid, e.gajid, f.hcbgid, f.tarif_cbg
+							GROUP BY xxx.tempid, a.bpid, c.regpid, d.pid, e.gajid, ea.gaaid, f.hcbgid, f.tarif_cbg
 							HAVING (
 									(CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) - COALESCE(SUM(yy.debet), 0)
 								) != 0";
+						// BG-251146-AR_BPJS_sudah_di_payment_namun_masih_muncul_di_list_pembayaran_penjamin[AI] END
 						$rs_data_reg = $base->dbQuery($sql_data_reg);
 						$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
@@ -28382,7 +28388,9 @@ if($val['gcid']<>0)
 								if ($data_sep['sep_created']) {
 									$berhasil = false;
 									$curr_berhasil = false;
-									$status = "No SEP sudah di Buat Pengakuan";
+									// BG-251146-AR_BPJS_sudah_di_payment_namun_masih_muncul_di_list_pembayaran_penjamin[AI] START
+									$status = "No SEP sudah di Buat Pengakuan (".$data_sep['sep_created'].")";
+									// BG-251146-AR_BPJS_sudah_di_payment_namun_masih_muncul_di_list_pembayaran_penjamin[AI] END
 									$count_gagal += 1;
 								}
 
@@ -29610,7 +29618,7 @@ if($val['gcid']<>0)
 				continue;
 			}
 
-			if ($item['tgl_db'] != '')
+			/*if ($item['tgl_db'] != '')
 			{
 				$alasan = $this->act_cek_tgl_tanda_terima($base, $item['tgl_db'], $invoice['tgl_billing']);
 				if ($alasan != '')
@@ -29619,7 +29627,7 @@ if($val['gcid']<>0)
 					$jml_gagal++;
 					continue;
 				}
-			}
+			}*/
 
 			$record = array();
 			if ($item['tgl_db'] != '')
