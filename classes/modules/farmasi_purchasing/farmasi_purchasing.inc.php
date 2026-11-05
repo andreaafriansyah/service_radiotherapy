@@ -3921,7 +3921,9 @@ if ($config_tte != '') {
 		$mst_min_harga = array(
 			'f' => array(
 				1 => " AND a.totalall > 0", // maksimal 20jt
-				2 => " AND a.totalall >= 20000000", // minimal 20jt
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] START
+				2 => " AND a.totalall > 40000000", // lebih dari 40jt
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] END
 				3 => " AND a.totalall > 0", // minimal 0
 			),
 			't' => array(
@@ -6757,7 +6759,9 @@ ORDER BY a.tgl_spbgb DESC, a.kode_spbgb DESC";
 		$mst_min_harga = array(
 			'f' => array(
 				1 => " AND a.totalall >= 0", // maksimal 20jt
-				2 => " AND a.totalall >= 20000000", // minimal 20jt
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] START
+				2 => " AND a.totalall > 40000000", // lebih dari 40jt
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] END
 				3 => " AND a.totalall >= 0", // minimal 0
 			),
 			't' => array(

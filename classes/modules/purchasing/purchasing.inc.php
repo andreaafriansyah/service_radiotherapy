@@ -5051,7 +5051,9 @@ function sub_popup_item_approval_info($base)/*{{{*/
 			$mst_min_harga = array(
 				'f' => array(
 					1 => " AND a.totalall >= 0", // minimal 0
-					2 => " AND a.totalall >= 20000000", // minimal 20jt
+					// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] START
+					2 => " AND a.totalall > 40000000", // lebih dari 40jt
+					// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] END
 					3 => " AND a.totalall >= 0", // minimal 0
 				),
 				't' => array(
@@ -5067,12 +5069,24 @@ function sub_popup_item_approval_info($base)/*{{{*/
 				$level_min_sql = "(CASE WHEN 1=1 {$mst_min_harga[$is_log][2]} THEN 2 ELSE 1 END)";
 			}
 
+			// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] START
+			// KA Inst Farmasi: PO <= 40jt yang sudah terlanjur di-approve Level 2 (aturan lama) tetap masuk antrian
+			$posisi_approve_sql = "= {$level_min_sql}";
+			if ($is_log == 'f' && $level == 3) {
+				$posisi_approve_sql = "BETWEEN {$level_min_sql} AND 2";
+			}
+			// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] END
+
 			if ($stat_id == 1) { // APPROVED
 				$addSQL .= " AND a.is_approve >= {$level} AND is_reject IS FALSE";
 			} else if ($stat_id == 0) { // TO BE APPROVED
-				$addSQL .= " AND COALESCE(a.is_approve, 0) = {$level_min_sql} AND is_reject IS FALSE";
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] START
+				$addSQL .= " AND COALESCE(a.is_approve, 0) {$posisi_approve_sql} AND is_reject IS FALSE";
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] END
 			} else if ($stat_id == -2) { // REJECT
-				$addSQL .= " AND COALESCE(a.is_approve, 0) = {$level_min_sql} AND is_reject IS TRUE AND reject_at = {$level}";
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] START
+				$addSQL .= " AND COALESCE(a.is_approve, 0) {$posisi_approve_sql} AND is_reject IS TRUE AND reject_at = {$level}";
+				// PF-244500-TC104581-CR_2488_-_Update_Nilai_dan_Perubahan_Level_Approval[AI] END
 			} else { // ALL
 				$addSQL .= " AND COALESCE(reject_at, 0) IN (0, {$level}) AND COALESCE(a.is_approve, 0) >= {$level_min_sql}";
 			}
