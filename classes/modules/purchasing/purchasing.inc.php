@@ -1981,558 +1981,550 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   function sub_approval_process_action($base) /*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // REFACTOR: 1 fungsi, kompatibel PHP 5.2+ (tanpa closure, [], ?:, ??).
+    // Quirk lama yang sengaja dipertahankan ditandai "PERILAKU ASLI".
     $tpl = &$base->_get_tpl("pharmacy_approval_process.html");
-    $dp = new DateParse;
-        
-    //icep 240414
-    /* if ($this->get_var(aptype)==1){
-      $judul='KEPALA GUDANG Approval';
-      $app='KEPALA BAGIAN';
-      $vdis='';}
-    //end icep
-    if ($this->get_var(aptype)==2){
-      $judul='Technical Expert Approval';
-      $app='TECHNICAL EXPERT';
-      $vdis='disabled';}
-    if ($this->get_var(aptype)==3){
-      $judul='FINANCE MANAGER Approval';
-      $app='FINANCE MANAGER';
-      $vdis='';}
-    //icep 240414
-    if ($this->get_var(aptype)==4){
-      $judul='KEPALA INSTALASI Approval';
-      $app='PURCHASE MANAGER';
-      $vdis='';
-    }
-    if ($this->get_var(aptype)== '-1'){
-      $judul='Validasi Pembelian';
-      $app='PURCHASING ORDER';
-      $vdis='';
-    } */
-		//end icep
+    $dp  = new DateParse;
+    $db  = $base->db; // dipakai untuk qstr() -> escape + quote nilai SQL
 
-		$note_revisi_batal = $this->get_var('note_revisi');
-		$tipe_batal  = $this->get_var('tipe_alasan');
-		//echo $tipe_batal;
-        
-    $is_log=$this->get_var('is_log');
-    $is_final=$this->get_var('final');
-    $is_inpatient = $this->get_var('is_inpatient');
+    // ------------------------------------------------------------------
+    // Input request (dibaca sekali)
+    // ------------------------------------------------------------------
+    $aptype            = $this->get_var('aptype');   // asli: get_var(aptype) tanpa kutip
+    $apid              = $this->get_var('apid');
+    $nomorpr           = $this->get_var('nomorpr');
+    $is_pr             = ($this->get_var('pr') == 'yes');
+    $is_log            = $this->get_var('is_log');
+    $is_inpatient      = $this->get_var('is_inpatient');
+    $note_revisi_batal = $this->get_var('note_revisi');
+    $tipe_batal        = $this->get_var('tipe_alasan');
+
+    $nomorprQ = $db->qstr((string) $nomorpr);
+    $apidQ    = $db->qstr((string) $apid);
+
+    // Blok legacy penentu $app / $vdis sudah dikomentari di versi asli -> selalu kosong.
+    $app  = null;
+    $vdis = null;
+
     $tpl->assign(array(
-      'VIS_INPATIENT' => $is_inpatient,
-      'is_log'      =>$is_log,
-      // 'JUDUL_APPROVAL' =>$base->getlang($judul),
-      'VAPP'       =>$this->get_var(aptype),
-      'SID'      =>MYSID,
-      'VAPPDONE'     =>$this->get_var(strapiddone),
-      'VAPTYPE'    =>$this->get_var(aptype),
-      'Tanggal'    =>$base->getlang('Tanggal'),
-      'Keterangan'   =>$base->getlang('Keterangan'),
-      'Ruang'      =>$base->getlang('Ruang'),
-      'User'       =>$base->getlang('User'),
-      'Kode_Item'    =>$base->getlang('Kode Item'),
-      'Jumlah'     =>$base->getlang('Jumlah'),
-      'Satuan'     =>$base->getlang('Satuan'),
-      'Ruangan'    =>$base->getlang('Ruang'),
-      'VKET'       =>'',
-      'APP'      =>$app,
-      'VPURCHASE'      =>$this->get_var('pr'),
-      'VAPIDDONE'    =>$this->get_var('apiddone'),
+      'VIS_INPATIENT'     => $is_inpatient,
+      'is_log'            => $is_log,
+      'VAPP'              => $aptype,
+      'SID'               => MYSID,
+      'VAPPDONE'          => $this->get_var('strapiddone'),
+      'VAPTYPE'           => $aptype,
+      'Tanggal'           => $base->getlang('Tanggal'),
+      'Keterangan'        => $base->getlang('Keterangan'),
+      'Ruang'             => $base->getlang('Ruang'),
+      'User'              => $base->getlang('User'),
+      'Kode_Item'         => $base->getlang('Kode Item'),
+      'Jumlah'            => $base->getlang('Jumlah'),
+      'Satuan'            => $base->getlang('Satuan'),
+      'Ruangan'           => $base->getlang('Ruang'),
+      'VKET'              => '',
+      'APP'               => $app,
+      'VPURCHASE'         => $this->get_var('pr'),
+      'VAPIDDONE'         => $this->get_var('apiddone'),
       // start hendri 14-05-2018
-      'note_revisi'  =>$this->get_var('note_revisi', ''),
-      'tipe_alasan'  =>$this->get_var('tipe_alasan'),
-      'index'      =>$this->get_var('index',1),
-            'note_revisi_batal' => $note_revisi_batal,
-            'tipe_batal'        => $tipe_batal,
+      'note_revisi'       => $this->get_var('note_revisi', ''),
+      'tipe_alasan'       => $this->get_var('tipe_alasan'),
+      'index'             => $this->get_var('index', 1),
+      'note_revisi_batal' => $note_revisi_batal,
+      'tipe_batal'        => $tipe_batal,
       // end hendri 14-05-2018
-      ));
-    $nomorpr = $this->get_var('nomorpr');
-        
-    $sql="SELECT a.*,b.otoritas_d,c.name_real 
-              FROM spb_gudang_kecil a,mst_otoritas_d b,person c 
-              WHERE a.kode_gk=b.kode_otoritas_d AND a.create_id=c.pid AND a.kode_spbgk='{$nomorpr}'";
-    $rs = $base->dbquery($sql);
-    
-    $totPr=number_format($rs->fields['total'],'0','','');
-        
+    ));
+
+    // ------------------------------------------------------------------
+    // Header PR
+    // ------------------------------------------------------------------
+    $sql_header = "SELECT a.*, b.otoritas_d, c.name_real
+                   FROM spb_gudang_kecil a
+                   INNER JOIN mst_otoritas_d b ON a.kode_gk = b.kode_otoritas_d
+                   INNER JOIN person c ON a.create_id = c.pid
+                   WHERE a.kode_spbgk = " . $nomorprQ;
+    $rs  = $base->dbquery($sql_header);
+    $hdr = ($rs->EOF || !is_array($rs->fields)) ? array() : $rs->fields;
+    // Default null untuk kolom yang dipakai -> tanpa notice, nilai sama dgn perilaku asli.
+    $hdr = $hdr + array_fill_keys(array('total', 'kode_spbgk', 'tgl_spbgk', 'otoritas_d', 'name_real', 'keterangan'), null);
+
+    $totPr = number_format((float) $hdr['total'], 0, '', '');
+
     $tpl->assign(array(
-      'VPR'   =>$rs->fields['kode_spbgk'],
-      'VTGLR'   =>$dp->dbtstamp2string($rs->fields['tgl_spbgk']),
-      'VRUANGR' =>$rs->fields['otoritas_d'],
-      'VUSERR'  =>$rs->fields['name_real'],
-      'VKETR'   =>$rs->fields['keterangan']  
-      ));   
-    
+      'VPR'     => $hdr['kode_spbgk'],
+      'VTGLR'   => $dp->dbtstamp2string($hdr['tgl_spbgk']),
+      'VRUANGR' => $hdr['otoritas_d'],
+      'VUSERR'  => $hdr['name_real'],
+      'VKETR'   => $hdr['keterangan'],
+    ));
+
     $tpl->defineDynamicBlock(array('row'));
 
+    // 'Approved_items' tidak di-assign di sini karena selalu ditimpa di blok aptype di bawah.
     $tpl->assign(array(
-      'SID'     =>MYSID,
-      'Kode_Item'   =>$base->getlang('Kode Item'),
-      'Nama_Item'   =>$base->getlang('Nama Item'),
-      // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
-      'Kategori_Barang' =>$base->getlang('Kategori Barang'),
-      'HIDE_KATEGORI' => ($is_log == 't') ? '' : 'hidden',
+      'SID'             => MYSID,
+      'Kode_Item'       => $base->getlang('Kode Item'),
+      'Nama_Item'       => $base->getlang('Nama Item'),
+      // FT-232188-TC94927 START
+      'Kategori_Barang' => $base->getlang('Kategori Barang'),
+      'HIDE_KATEGORI'   => ($is_log == 't') ? '' : 'hidden',
       'APPROVED_ITEMS_COLSPAN' => ($is_log == 't') ? '12' : '11',
-      // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
-      'Kode_Satuan' =>$base->getlang('Kode Satuan'),
-      'jml'     =>$base->getlang('Jumlah'),
-      'STOK_SEL'    =>$base->getlang('Stok Seluruh'),
-      'Requested_items'=>$base->getlang('Requested Items'),
-      'Approved_items'=>$base->getlang('Approved Items'),
-      'Harga'     =>$base->getlang('Harga'),
-      'Sub_Total'   =>$base->getlang('Sub Total'),
-      'Supplier'    =>$base->getlang('Supplier'),
-      ));
-    
-    $apid=$this->get_var(apid);
-    
-    //die($apid);
-    
-    $apid_parent=$this->get_var(apid_parent);
-    
-    $aptype=$this->get_var(aptype);
-    
-    $apiddone=$this->get_var(apiddone);
-
-		//B: ihsan
-		$mst_judul = array(
-			'f' => array(
-				-1 => 'Validasi Pembelian Farmasi',
-				1 => 'Formulir Kainst Farmasi',
-				2 => 'Formulir Kadiv Farmasi',
-			),
-			't' => array(
-				-1 => 'Validasi Pembelian Logisitk Umum',
-				1 => 'Formulir Logistik Umum',
-				2 => 'Formulir K.A Dept Umum',
-				3 => 'Formulir K.A. DIV Keuangan',
-				// 4 => 'FORMULIR DIREKTUR RS',
-			),
-		);
-		$judul = $mst_judul[$is_log][$aptype];
-
-		$hide_purchasing = ($aptype == -1) ? 'hidden' : '';
-		$disp_purchasing = ($aptype == -1) ? '' : 'hidden';
-		$tpl->assign(array(
-      'JUDUL_APPROVAL'	=> $base->getlang($judul),
-			'HIDE_PURCHASING' => $hide_purchasing,
-			'DISP_PURCHASING' => $disp_purchasing,
-		));
-
-		if ($aptype == -1) {
-			$tpl->assign(array(
-				'Total PR'				=> $base->getLang('Total Approve PR'),
-				'Total Approved'	=> $base->getLang('Total Rencana Pembelian'),
-				'Approved_items'	=> $base->getlang('Validasi Item'),
-			));
-		} else {
-			$tpl->assign(array(
-				'Total PR'				=> $base->getLang('Total PR'),
-				'Total Approved'	=> $base->getLang('Total Approved'),
-				'Approved_items'	=> $base->getlang('Approve Item'),
-			));
-		}
-		//E: ihsan
-            
-    if($this->get_var('pr')=='yes')
-    {
-      //last edit icep 240414, tambah INNER JOIN barang_satuan e ON (a.kode_brg=e.kode_brg AND a.kode_satuan=e.kode_satuan) dan ,e.isikecil
-      $sql = "SELECT a.kode_brg AS kode_brg_app, d.kode_supp AS kode_supp_app, a.discount AS discount_app,
-                    /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN a.nama_barang ELSE b.nama_brg END) AS nama_brg,
-                    /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
-                    b.kel_brg,
-                    /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
-                    c.kode_spbgk AS nomorpr,c.total AS total_pr, a.status_item,
-                    a.kode_gk_ruangan, a.banyak AS jumlah_app, a.kode_satuan AS satuan_app, a.sub_total AS subtotal_app, 
-                    a.harga_dasar AS harga_app, a.keterangan_detail_pr AS app_desc, a.kode_spbgk_d AS nomorpr_d, c.modify_time
-                    ,e.isikecil, c.is_obat, a.alasan_pembelian
-              FROM spb_gudang_kecil_d a 
-                    LEFT JOIN mst_barang b ON b.kode_brg = a.kode_brg 
-                    INNER JOIN spb_gudang_kecil c ON c.kode_spbgk = a.kode_spbgk 
-                    LEFT JOIN (SELECT kode_brg, MAX(kode_supp) AS kode_supp FROM obatsupplier WHERE is_supplier_utama='t' GROUP BY kode_brg) d ON(a.kode_brg=d.kode_brg) AND 1=2
-                    LEFT JOIN barang_satuan e ON (a.kode_brg=e.kode_brg AND a.kode_satuan=e.kode_satuan)
-              WHERE a.kode_spbgk='{$nomorpr}' order by a.kode_spbgk_d";        
-    }       
-    elseif($aptype=='1')
-    {//last edit icep 240414 isikecil
-      $sql = "SELECT a.*,
-                  /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
-                  b.kel_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
-                  c.nomorpr,c.total_pr, c.pid_te, c.keterangan, d.modify_time ,
-                  e.isikecil, d.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
-              FROM approval_proses_d a
-                  LEFT JOIN mst_barang b ON(a.kode_brg=b.kode_brg)
-                  INNER JOIN approval_proses c ON(a.apid=c.apid)
-                  INNER JOIN spb_gudang_kecil d ON(c.nomorpr=d.kode_spbgk) 
-                  INNER JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
-                  LEFT JOIN barang_satuan e ON (a.kode_brg=e.kode_brg AND a.satuan=e.kode_satuan)
-              WHERE  a.apid='{$apid}' 
-              ORDER BY a.apidd  ";
-    }
-    elseif($aptype=='2') //last edit icep 240414 isikecil
-    {
-      $sql = "SELECT a.*,
-                  /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
-                  b.kel_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
-                  c.nomorpr,c.total_pr, c.pid_te, c.keterangan, d.modify_time ,
-                  e.isikecil, d.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
-              FROM approval_proses_d a
-              LEFT JOIN mst_barang b ON(a.kode_brg=b.kode_brg)
-              INNER JOIN approval_proses c ON(a.apid=c.apid)
-              INNER JOIN spb_gudang_kecil d ON(c.nomorpr=d.kode_spbgk) 
-              INNER JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
-              LEFT JOIN barang_satuan e ON (a.kode_brg=e.kode_brg AND a.satuan=e.kode_satuan)
-              WHERE  a.apid='{$apid}' AND a.apidd_app_type<>'1c'
-              ORDER BY a.apidd  ";
-    }
-    elseif($aptype=='3')
-    { //last edit icep 240414 isikecil
-      $sql = "SELECT a.*,
-                  /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
-                  b.kel_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
-                  c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
-                  d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
-              FROM approval_proses_d a
-              LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
-              LEFT JOIN mst_barang b ON a.kode_brg=b.kode_brg
-              INNER JOIN approval_proses c ON a.apid=c.apid
-              LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk)
-              LEFT JOIN barang_satuan d ON d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-              WHERE a.apid='{$apid}'
-                  AND a.apidd_app_type<>'2c'
-                  AND d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-              ORDER BY a.apidd  ";        
-    }
-    //CEO bisa memproses ulang PR yg telah di reject oleh FM
-    if($aptype=='4') //last edit icep 240414 isikecil
-    {
-      $sql = "SELECT a.*,
-                  /* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
-                  b.kel_brg,
-                  /* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
-                  c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
-                  d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
-              FROM approval_proses_d a
-              LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
-              LEFT JOIN mst_barang b ON a.kode_brg=b.kode_brg
-              LEFT JOIN barang_satuan d ON d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-              INNER JOIN approval_proses c ON a.apid=c.apid
-              LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk)
-              WHERE a.apid='{$apid}' AND a.apidd_app_type<>'1c' --AND b.is_logistik ='f'
-                  --AND b.is_logistik ='f'
-                  AND d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-              ORDER BY a.apidd  ";
-    }
-    if($aptype=='-1') // approval PR by PO
-    {
-      $sql = "SELECT DISTINCT a.*,
-					/* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
-					/* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START */
-					b.kel_brg,
-					/* FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END */
-					c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
-					d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian,
-					COALESCE(NULLIF(a.kode_supp_app, ''), g.kode_supp) AS kode_supp_app,g.disc_persen
-				FROM approval_proses_d a
-				LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
-				LEFT JOIN mst_barang b ON a.kode_brg=b.kode_brg
-				LEFT JOIN barang_satuan d ON d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-				INNER JOIN approval_proses c ON a.apid=c.apid
-				LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk)
-				LEFT JOIN (SELECT kode_brg, MAX(kode_supp) AS kode_supp,disc_persen FROM obatsupplier WHERE is_supplier_utama='t' GROUP BY kode_brg,disc_persen) g ON(a.kode_brg=g.kode_brg)
-				WHERE a.apid='{$apid}' AND a.apidd_app_type<>'1c'
-					AND d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
-				ORDER BY a.apidd";
-    }
-    $rs=$base->dbquery($sql);
-
-    if ($rs->EOF) {$tpl->assign('row',"<tr><td colspan='".(($is_log == 't') ? '17' : '16')."'>".$base->getLang('Data tidak ditemukan')."</td></tr>");}
-    // echo "<pre>$sql</pre>";
-    $tgl = explode(' ',$rs->fields['approval_date']);
-    $tgl = explode('-',$tgl[0]);
-    $dd = ($tgl[2]=='')?date('d'):$tgl[2];
-    $mm = ($tgl[1]=='')?date('m'):$tgl[1];
-    $yy = ($tgl[0]=='')?date('Y'):$tgl[0];
-        
-    $d1 = $dp->get_combo_option_date($d11=$this->get_var('d1',$dd));
-    $m1 = $dp->get_combo_option_month($m11=$this->get_var('m1',$mm));
-    $y1 = $dp->get_combo_option_year($y11=$this->get_var('y1',$yy),date('Y')-1,date('Y')+1);
-    
-    
-    if($rs->fields['is_te'] == 't')
-    {
-      $tpl->assign(array(
-          'pilihte' =>"checked='checked'",
-          'pilihfm' =>"",
-          'VNAMATE' =>$base->dbGetOne("SELECT name_real FROM person WHERE pid='{$rs->fields['pid_te']}'"),
-          'VPID_TE' =>$rs->fields['pid_te'],
-      ));
-    }
-    else
-    {
-      $tpl->assign(array(
-          'pilihte' =>"",
-          'pilihfm' =>"checked='checked'",
-          'VNAMATE' =>"",
-          'VPID_TE' =>""
-      ));
-    }
-    
-    $tpl->assign(array(
-      'VAPID_PARENT' =>$this->get_var(apid),//$rs->fields['apid'],
-      'VAPID'      =>$rs->fields['apid'],//$rs->fields['apid'],
-      'VKET'       =>$rs->fields['keterangan'],
-      'IS_OBAT' =>$rs->fields['is_obat'],
-      'VTGL1'        =>($rs->fields['approval_date']!='')?date('d-m-Y',$rs->fields['approval_date']):date('d-m-Y'), 
-      'VJMLROW'    =>$rs->RecordCount(),
-      'D1'       =>$d1,
-      'M1'       =>$m1,
-      'Y1'       =>$y1,
-      'VLAST_UPDATE_PR'=> $rs->fields['modify_time']
+      // FT-232188-TC94927 END
+      'Kode_Satuan'     => $base->getlang('Kode Satuan'),
+      'jml'             => $base->getlang('Jumlah'),
+      'STOK_SEL'        => $base->getlang('Stok Seluruh'),
+      'Requested_items' => $base->getlang('Requested Items'),
+      'Harga'           => $base->getlang('Harga'),
+      'Sub_Total'       => $base->getlang('Sub Total'),
+      'Supplier'        => $base->getlang('Supplier'),
     ));
-    
-    $k=1;
-    
-    $tot_pr       = $rs->fields['total_pr'];
+
+    //B: ihsan
+    $mst_judul = array(
+      'f' => array(
+        -1 => 'Validasi Pembelian Farmasi',
+        1  => 'Formulir Kainst Farmasi',
+        2  => 'Formulir Kadiv Farmasi',
+      ),
+      't' => array(
+        -1 => 'Validasi Pembelian Logisitk Umum',
+        1  => 'Formulir Logistik Umum',
+        2  => 'Formulir K.A Dept Umum',
+        3  => 'Formulir K.A. DIV Keuangan',
+        // 4 => 'FORMULIR DIREKTUR RS',
+      ),
+    );
+    $judul = isset($mst_judul[$is_log][$aptype]) ? $mst_judul[$is_log][$aptype] : null;
+
+    $is_purchasing   = ($aptype == -1);
+    $hide_purchasing = $is_purchasing ? 'hidden' : '';
+    $disp_purchasing = $is_purchasing ? '' : 'hidden';
+
+    $tpl->assign(array(
+      'JUDUL_APPROVAL'  => $base->getlang($judul),
+      'HIDE_PURCHASING' => $hide_purchasing,
+      'DISP_PURCHASING' => $disp_purchasing,
+      'Total PR'        => $base->getLang($is_purchasing ? 'Total Approve PR' : 'Total PR'),
+      'Total Approved'  => $base->getLang($is_purchasing ? 'Total Rencana Pembelian' : 'Total Approved'),
+      'Approved_items'  => $base->getlang($is_purchasing ? 'Validasi Item' : 'Approve Item'),
+    ));
+    //E: ihsan
+
+    // ------------------------------------------------------------------
+    // Query detail
+    // ------------------------------------------------------------------
+    // Potongan query untuk aptype 3, 4, -1 (strukturnya sama di kode asli).
+    // LEFT JOIN barang_satuan + filter WHERE di versi asli = INNER JOIN.
+    $sql_atas_select = "COALESCE(b.nama_brg, f.nama_barang) AS nama_brg,
+                        b.kel_brg,
+                        c.nomorpr, c.total_pr, c.pid_te, c.keterangan,
+                        d.isikecil, e.is_obat, RIGHT(a.apidd_app_type, 1) AS row_status, f.alasan_pembelian";
+    $sql_atas_from   = "FROM approval_proses_d a
+                        LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
+                        LEFT JOIN mst_barang b ON a.kode_brg = b.kode_brg
+                        INNER JOIN barang_satuan d ON d.kode_brg = a.kode_brg AND d.kode_satuan = a.satuan
+                        INNER JOIN approval_proses c ON a.apid = c.apid
+                        LEFT JOIN spb_gudang_kecil e ON c.nomorpr = e.kode_spbgk";
+
+    // PERILAKU ASLI: bila tidak ada kondisi yang cocok, $sql masih berisi query header.
+    $sql = $sql_header;
+
+    if ($is_pr) {
+      // JOIN obatsupplier "... AND 1=2" di versi asli tidak pernah match -> diganti NULL.
+      // nama_brg_master = hasil yang dulu diambil via dbGetOne per baris untuk VITEM.
+      $sql = "SELECT a.kode_brg AS kode_brg_app, NULL AS kode_supp_app, a.discount AS discount_app,
+                     COALESCE(b.nama_brg, a.nama_barang) AS nama_brg,
+                     b.nama_brg AS nama_brg_master,
+                     b.kel_brg,
+                     c.kode_spbgk AS nomorpr, c.total AS total_pr, a.status_item,
+                     a.kode_gk_ruangan, a.banyak AS jumlah_app, a.kode_satuan AS satuan_app,
+                     a.sub_total AS subtotal_app, a.harga_dasar AS harga_app,
+                     a.keterangan_detail_pr AS app_desc, a.kode_spbgk_d AS nomorpr_d, c.modify_time,
+                     e.isikecil, c.is_obat, a.alasan_pembelian
+              FROM spb_gudang_kecil_d a
+              LEFT JOIN mst_barang b ON b.kode_brg = a.kode_brg
+              INNER JOIN spb_gudang_kecil c ON c.kode_spbgk = a.kode_spbgk
+              LEFT JOIN barang_satuan e ON a.kode_brg = e.kode_brg AND a.kode_satuan = e.kode_satuan
+              WHERE a.kode_spbgk = " . $nomorprQ . "
+              ORDER BY a.kode_spbgk_d";
+    } elseif ($aptype == '1' || $aptype == '2') {
+      $extra = ($aptype == '2') ? "AND a.apidd_app_type <> '1c'" : '';
+      $sql = "SELECT a.*,
+                     COALESCE(b.nama_brg, f.nama_barang) AS nama_brg,
+                     b.kel_brg,
+                     c.nomorpr, c.total_pr, c.pid_te, c.keterangan, d.modify_time,
+                     e.isikecil, d.is_obat, RIGHT(a.apidd_app_type, 1) AS row_status, f.alasan_pembelian
+              FROM approval_proses_d a
+              LEFT JOIN mst_barang b ON a.kode_brg = b.kode_brg
+              INNER JOIN approval_proses c ON a.apid = c.apid
+              INNER JOIN spb_gudang_kecil d ON c.nomorpr = d.kode_spbgk
+              INNER JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
+              LEFT JOIN barang_satuan e ON a.kode_brg = e.kode_brg AND a.satuan = e.kode_satuan
+              WHERE a.apid = " . $apidQ . " " . $extra . "
+              ORDER BY a.apidd";
+    } elseif ($aptype == '3') {
+      $sql = "SELECT a.*, " . $sql_atas_select . "
+              " . $sql_atas_from . "
+              WHERE a.apid = " . $apidQ . " AND a.apidd_app_type <> '2c'
+              ORDER BY a.apidd";
+    }
+
+    // PERILAKU ASLI: dua if ini bukan bagian rantai elseif di atas,
+    // jadi menimpa query PR bila pr=yes dan aptype 4 / -1.
+    //CEO bisa memproses ulang PR yg telah di reject oleh FM
+    if ($aptype == '4') {
+      $sql = "SELECT a.*, " . $sql_atas_select . "
+              " . $sql_atas_from . "
+              WHERE a.apid = " . $apidQ . " AND a.apidd_app_type <> '1c'
+              ORDER BY a.apidd";
+    }
+    if ($aptype == '-1') { // approval PR by PO
+      // Kolom kode_supp_app ditaruh SETELAH a.* agar menimpa a.kode_supp_app (sama seperti asli).
+      $sql = "SELECT DISTINCT a.*, " . $sql_atas_select . ",
+                     COALESCE(NULLIF(a.kode_supp_app, ''), g.kode_supp) AS kode_supp_app, g.disc_persen
+              " . $sql_atas_from . "
+              LEFT JOIN (SELECT kode_brg, MAX(kode_supp) AS kode_supp, disc_persen
+                         FROM obatsupplier WHERE is_supplier_utama = 't'
+                         GROUP BY kode_brg, disc_persen) g ON a.kode_brg = g.kode_brg
+              WHERE a.apid = " . $apidQ . " AND a.apidd_app_type <> '1c'
+              ORDER BY a.apidd";
+    }
+
+    // Kolom yang dipakai dari tiap baris; default null (tanpa notice, nilai sama dgn asli).
+    // 'nama_brg_master' sengaja TIDAK dimasukkan karena dicek dengan array_key_exists.
+    $row_defaults = array_fill_keys(array(
+      'apid', 'approval_date', 'is_te', 'pid_te', 'keterangan', 'is_obat', 'modify_time', 'total_pr',
+      'apidd_app_type', 'apidd', 'apidd_parent', 'row_status',
+      'kode_brg', 'kode_brg_app', 'nama_brg', 'kel_brg', 'isikecil',
+      'jumlah', 'jumlah_app', 'harga', 'harga_app', 'discount', 'discount_app', 'disc_persen',
+      'subtotal', 'subtotal_app', 'satuan', 'satuan_app', 'kode_supp', 'kode_supp_app',
+      'kode_gk_ruangan', 'is_capex', 'app_desc', 'nomorpr_d', 'nomorpr_d_old', 'status_item',
+      'alasan_pembelian',
+    ), null);
+
+    $rs   = $base->dbquery($sql);
+    $rows = array();
+    while (!$rs->EOF) {
+      $rows[] = (is_array($rs->fields) ? $rs->fields : array()) + $row_defaults;
+      $rs->moveNext();
+    }
+    $first = empty($rows) ? $row_defaults : $rows[0];
+
+    if (empty($rows)) {
+      $tpl->assign('row', "<tr><td colspan='" . (($is_log == 't') ? '17' : '16') . "'>" . $base->getLang('Data tidak ditemukan') . "</td></tr>");
+    }
+
+    $approval_date = $first['approval_date'];
+    $tgl = explode(' ', (string) $approval_date);
+    $tgl = explode('-', $tgl[0]);
+    $dd  = (!isset($tgl[2]) || $tgl[2] == '') ? date('d') : $tgl[2];
+    $mm  = (!isset($tgl[1]) || $tgl[1] == '') ? date('m') : $tgl[1];
+    $yy  = (!isset($tgl[0]) || $tgl[0] == '') ? date('Y') : $tgl[0];
+
+    $d1 = $dp->get_combo_option_date($this->get_var('d1', $dd));
+    $m1 = $dp->get_combo_option_month($this->get_var('m1', $mm));
+    $y1 = $dp->get_combo_option_year($this->get_var('y1', $yy), date('Y') - 1, date('Y') + 1);
+
+    if ($first['is_te'] == 't') {
+      $tpl->assign(array(
+        'pilihte' => "checked='checked'",
+        'pilihfm' => "",
+        'VNAMATE' => $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . $db->qstr((string) $first['pid_te'])),
+        'VPID_TE' => $first['pid_te'],
+      ));
+    } else {
+      $tpl->assign(array(
+        'pilihte' => "",
+        'pilihfm' => "checked='checked'",
+        'VNAMATE' => "",
+        'VPID_TE' => "",
+      ));
+    }
+
+    $tpl->assign(array(
+      'VAPID_PARENT'    => $apid,
+      'VAPID'           => $first['apid'],
+      'VKET'            => $first['keterangan'],
+      'IS_OBAT'         => $first['is_obat'],
+      // PERILAKU ASLI: date() menerima string tanggal, bukan timestamp -> hasil keliru.
+      'VTGL1'           => ($approval_date != '') ? date('d-m-Y', $approval_date) : date('d-m-Y'),
+      'VJMLROW'         => count($rows),
+      'D1'              => $d1,
+      'M1'              => $m1,
+      'Y1'              => $y1,
+      'VLAST_UPDATE_PR' => $first['modify_time'],
+    ));
+
+    // ------------------------------------------------------------------
+    // Stok seluruh: 1 query batch untuk semua item (sebelumnya 1 query per baris).
+    // SUM, JOIN, dan filter identik dengan query per-item versi asli
+    // (JOIN mst_setup_minimal & mst_otoritas_d dipertahankan karena bisa memengaruhi hasil).
+    // ------------------------------------------------------------------
+    $stok_map  = array();  // rtrim(kode_brg) => volume_sisa
+    $kode_list = array();
+    foreach ($rows as $r) {
+      $kode_list[(string) $r['kode_brg_app']] = $db->qstr((string) $r['kode_brg_app']);
+    }
+    foreach (array_chunk(array_values($kode_list), 500) as $chunk) {
+      $rs_stok = $base->dbQuery("SELECT aa.kode_brg,
+                     SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol * bb.isikecil) END) AS volume_sisa
+              FROM gl_transdetail aa
+              INNER JOIN barang_satuan bb ON aa.kode_brg = bb.kode_brg AND aa.kode_satuan = bb.kode_satuan
+              INNER JOIN mst_barang cc ON aa.kode_brg = cc.kode_brg
+              INNER JOIN mst_kel_brg ff ON ff.kel_brg = cc.kel_brg AND ff.coa_inv = aa.coaid
+              INNER JOIN mst_otoritas_d ee ON aa.kode_gk = ee.kode_otoritas_d
+              LEFT JOIN mst_setup_minimal dd ON aa.kode_brg = dd.kode_brg AND aa.kode_gk = dd.kode_gk
+              WHERE aa.kode_brg IN (" . implode(',', $chunk) . ")
+                AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL
+                AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
+                AND aa.gttid IS NOT NULL
+              GROUP BY aa.kode_brg");
+      while ($rs_stok && !$rs_stok->EOF) {
+        $stok_map[rtrim((string) $rs_stok->fields['kode_brg'])] = $rs_stok->fields['volume_sisa'];
+        $rs_stok->moveNext();
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Loop item
+    // ------------------------------------------------------------------
+    $tot_pr       = $first['total_pr'];
     $tot_app      = 0;
     $tot_pan      = 0;
     $tot_can      = 0;
-    $tot_disc_app = 0; 
-    $tot_disc_pr  = 0;
-    $tot_disc_can = 0; 
+    $tot_disc_app = 0;
     $tot_disc_pan = 0;
-    
-    while(!$rs->EOF)
-    {
-      //query stok ambil dari sub_popup_approval_info
-      $sqlStok = "SELECT
-                      --aa.kode_brg, ee.otoritas_d AS gudang, MAX(dd.stok_min) AS stok_min,
-                      --SUM(aa.vol*bb.isikecil) AS stok,
-                      --SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN (aa.vol*bb.isikecil) ELSE 0 END) AS volume_expired,
-                      SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS volume_sisa 
-                  FROM gl_transdetail aa
-                      INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
-                      INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-                      INNER JOIN mst_kel_brg ff ON (ff.kel_brg=cc.kel_brg AND ff.coa_inv=aa.coaid)
-                      INNER JOIN mst_otoritas_d ee ON (aa.kode_gk=ee.kode_otoritas_d)
-                      LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND aa.kode_gk=dd.kode_gk)
-                  WHERE aa.kode_brg='".$rs->fields['kode_brg_app']."'
-                      AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL 
-                      AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
-                      AND aa.gttid IS NOT NULL";                    
-      $sql_stok = $base->dbgetone($sqlStok);
-      //end query
-      //===============
-      $subtot_after_discount = ($rs->fields['jumlah_app']*($rs->fields['harga_app'] - $rs->fields['discount_app']));
-      $tot_disc = ($rs->fields['jumlah_app'] * $rs->fields['discount_app']);
-      
-      //===============
-      
-      if (substr($rs->fields['apidd_app_type'],1,1)== 'a')
-      {
-        $tot_app=($tot_app)+$rs->fields['subtotal_app'];
+    $tot_disc_can = 0;
+
+    // Cache lookup per request: nilai yang sama hanya di-query sekali.
+    $cache_satuan  = array();  // kode_brg => array(recordset, deskripsi)
+    $cache_item    = array();  // kode_brg_app => nama_brg (mode PR, fallback)
+    $cache_supr    = array();  // kode_supp => nama_supp
+    $cache_ruangan = array();  // kode_gk_ruangan => otoritas_d
+    $cache_supp    = array();  // kode_supp => fields mst_supplier
+    $supp_all_loaded = false;
+    $kode_supp_all   = null;
+    $supp_all_conf   = ($is_log == 't') ? 'kode_supp_all_logistik' : 'kode_supp_all_farmasi';
+
+    foreach ($rows as $idx => $row) {
+      $k        = $idx + 1;
+      $app_type = (string) $row['apidd_app_type'];
+
+      $stok_key = rtrim((string) $row['kode_brg_app']);
+      $sql_stok = isset($stok_map[$stok_key]) ? $stok_map[$stok_key] : '';
+
+      $subtot_after_discount = ($row['jumlah_app'] * ($row['harga_app'] - $row['discount_app']));
+      $tot_disc              = ($row['jumlah_app'] * $row['discount_app']);
+
+      // PERILAKU ASLI: memakai karakter ke-2. Untuk tipe '-1a/-1b/-1c' hasilnya '1',
+      // sehingga semua baris aptype -1 masuk total "reject". Tidak diubah.
+      $status_char = substr($app_type, 1, 1);
+      if ($status_char == 'a') {
+        $tot_app      += $row['subtotal_app'];
         $tot_disc_app += $tot_disc;
-      }
-      elseif(substr($rs->fields['apidd_app_type'],1,1)== 'b')
-      {
-        $tot_pan=($tot_pan)+$rs->fields['subtotal_app'];
+      } elseif ($status_char == 'b') {
+        $tot_pan      += $row['subtotal_app'];
         $tot_disc_pan += $tot_disc;
-      }
-      else
-      {
-        $tot_can=($tot_can)+$rs->fields['subtotal_app'];
+      } else {
+        $tot_can      += $row['subtotal_app'];
         $tot_disc_can += $tot_disc;
       }
-      
-      $isa='';$isb='';$isc='';$va='';$vb='';$vc='';$vall='';
-      if ($rs->fields['apidd_app_type'] == '1a'){$isa='Checked'; $va='a';}
-      elseif ($rs->fields['apidd_app_type'] == '1b'){$isb='Checked';$vb='b';}
-      elseif ($rs->fields['apidd_app_type'] == '1c'){$isc='Checked';$vc='c';}
-      elseif ($rs->fields['apidd_app_type'] == '2a'){$isa='Checked';$va='a';}
-      elseif ($rs->fields['apidd_app_type'] == '2b'){$isb='Checked';$vb='b';}
-      elseif ($rs->fields['apidd_app_type'] == '2c'){$isc='Checked';$vc='c';}           
-      elseif ($rs->fields['apidd_app_type'] == '3a'){$isa='Checked';$va='a';}
-      elseif ($rs->fields['apidd_app_type'] == '3b'){$isb='Checked';$vb='b';}
-      elseif ($rs->fields['apidd_app_type'] == '3c'){$isc='Checked';$vc='c';} 
-      elseif ($rs->fields['apidd_app_type'] == '4a'){$isa='Checked';$va='a';}
-      elseif ($rs->fields['apidd_app_type'] == '4b'){$isb='Checked';$vb='b';}
-      elseif ($rs->fields['apidd_app_type'] == '4c'){$isc='Checked';$vc='c';} 
-      elseif ($rs->fields['apidd_app_type'] == '-1a'){$isa='Checked';$va='a';}
-      elseif ($rs->fields['apidd_app_type'] == '-1b'){$isb='Checked';$vb='b';}
-      elseif ($rs->fields['apidd_app_type'] == '-1c'){$isc='Checked';$vc='c';} 
-            
-      $sql = "SELECT kode_satuan,kode_satuan FROM barang_satuan where kode_brg='".$rs->fields['kode_brg']."'";
-      $rss  = $base->dbquery($sql);
-      //echo($rs->fields['apidd_parent'].'<br>');
-      
-      if($this->get_var('pr')=='yes')
-      {
-          $apidparent='0';
-          $isa='Checked';$va='a';
+
+      // Pengganti 15 elseif: tipe valid = (1..4 | -1) + (a|b|c)
+      $isa = ''; $isb = ''; $isc = ''; $va = ''; $vb = ''; $vc = '';
+      $m = array();
+      if (preg_match('/^(?:-1|[1-4])([abc])$/', $app_type, $m)) {
+        if ($m[1] == 'a')     { $isa = 'Checked'; $va = 'a'; }
+        elseif ($m[1] == 'b') { $isb = 'Checked'; $vb = 'b'; }
+        else                  { $isc = 'Checked'; $vc = 'c'; }
       }
-      else
-      {
-          if($rs->fields['apidd_parent']=='0' AND $this->get_var('aptype')!='1' )
-              $apidparent=$rs->fields['apidd'];
-          else
-              $apidparent=$rs->fields['apidd_parent'];
-      }
-      //var_dump($apidparent);
-      if($rs->fields['harga_app']=='0' OR $rs->fields['harga_app']=='') {
-          $diskon_persen = 0;
-					$disc_rp = 0;
+
+      if ($is_pr) {
+        $apidparent = '0';
+        $isa = 'Checked';
+        $va  = 'a';
+      } elseif ($row['apidd_parent'] == '0' AND $aptype != '1') {
+        $apidparent = $row['apidd'];
       } else {
-          $diskon_persen = $rs->fields['disc_persen'];//floatval(number_format(($rs->fields['discount_app'] / $rs->fields['harga_app'])*100,2,'.',''));
-					if(!$diskon_persen) $diskon_persen = 0;
-					if($diskon_persen != 0){
-						$disc_rp = $rs->fields['harga_app'] * ($diskon_persen / 100);
-					}else{
-						$disc_rp = 0;
-					}
-			}
-			$kode_brg = ($this->get_var('pr')=='yes')?$rs->fields['kode_brg_app']:$rs->fields['kode_brg'];
-			$rs_satuan = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan WHERE LOWER(kode_brg) = LOWER('{$kode_brg}') ORDER BY isikecil");
-			$desc_sat = '';
-			while (!$rs_satuan->EOF) {
-				$desc_sat .= "{$rs_satuan->fields['kode_satuan']} isi {$rs_satuan->fields['isikecil']} \n";
-				$rs_satuan->moveNext();
-			}
-			$rs_satuan->moveFirst();
-			$cb_satuan = $rs_satuan->getMenu2('satuan_barang', $rs->fields['isikecil'], false, false, 0, 'class="textbox" onchange="changeSatuanHandler(this, \''.$k.'\');" '.$disp_purchasing);
+        $apidparent = $row['apidd_parent'];
+      }
+
+      $harga_app = $row['harga_app'];
+      if ($harga_app == '0' OR $harga_app == '') {
+        $diskon_persen = 0;
+        $disc_rp       = 0;
+      } else {
+        $diskon_persen = $row['disc_persen'];
+        if (!$diskon_persen) $diskon_persen = 0;
+        $disc_rp = ($diskon_persen != 0) ? $harga_app * ($diskon_persen / 100) : 0;
+      }
+
+      // Combo satuan (cache per kode_brg)
+      $kode_brg = $is_pr ? $row['kode_brg_app'] : $row['kode_brg'];
+      $sat_key  = (string) $kode_brg;
+      if (!isset($cache_satuan[$sat_key])) {
+        $rs_sat = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan
+                                  WHERE LOWER(kode_brg) = LOWER(" . $db->qstr($sat_key) . ")
+                                  ORDER BY isikecil");
+        $desc_tmp = '';
+        while (!$rs_sat->EOF) {
+          $desc_tmp .= $rs_sat->fields['kode_satuan'] . " isi " . $rs_sat->fields['isikecil'] . " \n";
+          $rs_sat->moveNext();
+        }
+        $cache_satuan[$sat_key] = array('rs' => $rs_sat, 'desc' => $desc_tmp);
+      }
+      $rs_satuan = $cache_satuan[$sat_key]['rs'];
+      $desc_sat  = $cache_satuan[$sat_key]['desc'];
+      $rs_satuan->moveFirst();
+      $cb_satuan = $rs_satuan->getMenu2('satuan_barang', $row['isikecil'], false, false, 0,
+        'class="textbox" onchange="changeSatuanHandler(this, \'' . $k . '\');" ' . $disp_purchasing);
+
+      // Nama item mode PR: kolom join bila ada, fallback lookup (kasus pr=yes + aptype 4/-1).
+      if ($is_pr) {
+        if (array_key_exists('nama_brg_master', $row)) {
+          $vitem = $row['nama_brg_master'];
+        } else {
+          $ck = (string) $row['kode_brg_app'];
+          if (!array_key_exists($ck, $cache_item)) {
+            $cache_item[$ck] = $base->dbGetOne("SELECT nama_brg FROM mst_barang WHERE kode_brg = " . $db->qstr($ck));
+          }
+          $vitem = $cache_item[$ck];
+        }
+      } else {
+        $vitem = $row['nama_brg'];
+      }
+
+      // Nama supplier (VSUPR)
+      $ck = (string) $row['kode_supp'];
+      if (!array_key_exists($ck, $cache_supr)) {
+        $cache_supr[$ck] = $base->dbGetOne("SELECT nama_supp FROM mst_supplier WHERE TRIM(kode_supp) = TRIM(" . $db->qstr($ck) . ")");
+      }
+      $vsupr = $cache_supr[$ck];
+
+      // Nama ruangan
+      $ck = (string) $row['kode_gk_ruangan'];
+      if (!array_key_exists($ck, $cache_ruangan)) {
+        $cache_ruangan[$ck] = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = " . $db->qstr($ck));
+      }
+      $vruangan = $cache_ruangan[$ck];
+
+      $is_capex = ($row['is_capex'] == 't');
+
       $tpl->AssignDynamic('row', array(
-        'CBSAT' => $cb_satuan,
-        'DESC_SAT' => $desc_sat,
+        'CBSAT'           => $cb_satuan,
+        'DESC_SAT'        => $desc_sat,
         'HIDE_PURCHASING' => $hide_purchasing,
-        //'CBSAT' =>$rss->getMenu2('satuan_app['.$k.']',$rs->fields['kode_satuan'],false,false,0,'class="textbox"'),
-        'is_log'      =>$is_log,
-        'VNO'=>$k,
-        'VOK'=>$isa,
-        'VPND'=>$isb,
-        'VCNL'=>$isc,
-                'VALL'=> $rs->fields['row_status'],
-        'VA'=>$va,
-        'VB'=>$vb,
-        'VC'=>$vc,
-        // 'VKODE_BRG' =>($this->get_var('pr')=='yes')?$rs->fields['kode_brg_app']:$rs->fields['kode_brg'],
-        'VKODE_BRG' => $kode_brg,
-        'VKODE_SAT' =>($this->get_var('pr')=='yes')?$rs->fields['satuan_app']:$rs->fields['satuan'],
-        'VKODE_SUPP'=>($this->get_var('pr')=='yes')?$rs->fields['kode_supp_app']:$rs->fields['kode_supp'],
-        'VDISCOUNT' =>($this->get_var('pr')=='yes')?$rs->fields['discount_app']:$rs->fields['discount'],
-        'VDISC'     => $disc_rp,//number_format($rs->fields['discount_app'],'0','',''),
-        'VDISCPERSEN'=> $diskon_persen,
-        'VHARGA'    =>($this->get_var('pr')=='yes')?number_format($rs->fields['harga_app'],0,'',''):number_format($rs->fields['harga'],0,'',''),
-        'VJUMLAH'   =>($this->get_var('pr')=='yes')?$rs->fields['jumlah_app']:$rs->fields['jumlah'],
-        'VSUBTOTAL' =>$rs->fields['subtotal'],
-        
-        'VAPIDD_PARENT'=>$apidparent,
-        //'VAPIDD_PARENT'=>($rs->fields['apidd_parent']=='0')?$rs->fields['apidd']:$rs->fields['apidd_parent'],
-        //'VAPIDD_PARENT'=>$rs->fields['apidd_parent'],
-        
-        'VKODE'=>$rs->fields['kode_brg'],
-        'VKODEBRGASLI'=>$rs->fields['kode_brg'],
-        'VITEM'=>($this->get_var('pr')=='yes')?$base->dbGetOne("select nama_brg from mst_barang where kode_brg='{$rs->fields['kode_brg_app']}'"):$rs->fields['nama_brg'],
-        // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] START
-        'VKATEGORI'=>$rs->fields['kel_brg'],
-        // FT-232188-TC94927-Ticket_Keuangan_-_Memunculkan_kategori_barang_pada_menu_approve_PR_dan_PO[AI] END
-        'VJMLR'=>($this->get_var('pr')=='yes')?$rs->fields['jumlah_app']:$rs->fields['jumlah'],
-        'VSATR'=>($this->get_var('pr')=='yes')?$rs->fields['satuan_app']:$rs->fields['satuan'],
-        'VHRGR'=>($this->get_var('pr')=='yes')?number_format($rs->fields['harga_app'],0,'',''):number_format($rs->fields['harga'],0,'',''),
-        'VTOTR'=>($this->get_var('pr')=='yes')?number_format($rs->fields['subtotal_app'],'0','',''):$rs->fields['subtotal'],
-        'VSUPR'=>$base->dbGetOne("select nama_supp from mst_supplier where TRIM(kode_supp)=TRIM('{$rs->fields['kode_supp']}')"),
-              
-        'VKODE_BRGA'=>$rs->fields['kode_brg_app'],
-        'VKODEBRGASLIA'=>$rs->fields['kode_brg_app'],
-        // 'VITEMA'=>$base->dbGetOne("select nama_brg from mst_barang where kode_brg='{$rs->fields['kode_brg_app']}'"), // is_bayangan
-        'VITEMA' => $rs->fields['nama_brg'], // is_bayangan
-        'VJMLA'=>$rs->fields['jumlah_app'],
-        'VSATA'=>$rs->fields['satuan_app'],
-        'VHRGA'=>number_format($rs->fields['harga_app'],0,'',''),
-        'VTOTA'=> number_format($subtot_after_discount,0,'',''),
-        'VDIS'  =>$vdis,
-        'VCAPEX'  =>($rs->fields['is_capex']=='t')?'t':'f',
-        'VGAM'=>($rs->fields['is_capex']=='t')?'<img src="images/icon/ceklist.gif" width="12" height="12" align="absmiddle" />':'-',
-        'VAPPDESC'=>$rs->fields['app_desc'],
-        'VKODEGKRUANGAN'=>$rs->fields['kode_gk_ruangan'],
-        'VRUANGAN'=>$base->dbGetOne("select otoritas_d from mst_otoritas_d where kode_otoritas_d='{$rs->fields['kode_gk_ruangan']}'"),
-        'VNOPR'=>$rs->fields['nomorpr_d'],
-        'VNOMORPROLD'=>$rs->fields['nomorpr_d_old'],
-        'VSTATUSITEM'=>$rs->fields['status_item'],
-        'VSTOK_SEL' =>($sql_stok=='')?0 : number_format($sql_stok, 0, '', ''),
-        'VDISCOUNT'=>(is_null($rs->fields['discount']))? 0:$rs->fields['discount'],
-        //'VCLASS'=>($rs->fields['status_item']==1)?'bgcolor="#FFCC00"':'',
-        'VCLASS'=>($rs->fields['status_item']==1)?'class="urgent"':'',
-        'VKODE_SATUANA' =>($this->get_var('pr')=='yes')?$rs->fields['satuan_app']:$rs->fields['satuan'],//add icep 240414
-        'SID'   => MYSID,//add icep 240414
-        'VISIKECIL' => $rs->fields['isikecil'],//add icep 240414
-                'VAPIDD'=> $rs->fields['apidd'],
-                'alasan_pembelian'=> $rs->fields['alasan_pembelian'],
+        'is_log'          => $is_log,
+        'VNO'             => $k,
+        'VOK'             => $isa,
+        'VPND'            => $isb,
+        'VCNL'            => $isc,
+        'VALL'            => $row['row_status'],
+        'VA'              => $va,
+        'VB'              => $vb,
+        'VC'              => $vc,
+        'VKODE_BRG'       => $kode_brg,
+        'VKODE_SAT'       => $is_pr ? $row['satuan_app']    : $row['satuan'],
+        'VKODE_SUPP'      => $is_pr ? $row['kode_supp_app'] : $row['kode_supp'],
+        'VDISC'           => $disc_rp,
+        'VDISCPERSEN'     => $diskon_persen,
+        'VHARGA'          => number_format((float) ($is_pr ? $harga_app : $row['harga']), 0, '', ''),
+        'VJUMLAH'         => $is_pr ? $row['jumlah_app'] : $row['jumlah'],
+        'VSUBTOTAL'       => $row['subtotal'],
+        'VAPIDD_PARENT'   => $apidparent,
+        'VKODE'           => $row['kode_brg'],
+        'VKODEBRGASLI'    => $row['kode_brg'],
+        'VITEM'           => $vitem,
+        // FT-232188-TC94927
+        'VKATEGORI'       => $row['kel_brg'],
+        'VJMLR'           => $is_pr ? $row['jumlah_app'] : $row['jumlah'],
+        'VSATR'           => $is_pr ? $row['satuan_app'] : $row['satuan'],
+        'VHRGR'           => number_format((float) ($is_pr ? $harga_app : $row['harga']), 0, '', ''),
+        'VTOTR'           => $is_pr ? number_format((float) $row['subtotal_app'], 0, '', '') : $row['subtotal'],
+        'VSUPR'           => $vsupr,
+        'VKODE_BRGA'      => $row['kode_brg_app'],
+        'VKODEBRGASLIA'   => $row['kode_brg_app'],
+        'VITEMA'          => $row['nama_brg'], // is_bayangan
+        'VJMLA'           => $row['jumlah_app'],
+        'VSATA'           => $row['satuan_app'],
+        'VHRGA'           => number_format((float) $harga_app, 0, '', ''),
+        'VTOTA'           => number_format((float) $subtot_after_discount, 0, '', ''),
+        'VDIS'            => $vdis,
+        'VCAPEX'          => $is_capex ? 't' : 'f',
+        'VGAM'            => $is_capex ? '<img src="images/icon/ceklist.gif" width="12" height="12" align="absmiddle" />' : '-',
+        'VAPPDESC'        => $row['app_desc'],
+        'VKODEGKRUANGAN'  => $row['kode_gk_ruangan'],
+        'VRUANGAN'        => $vruangan,
+        'VNOPR'           => $row['nomorpr_d'],
+        'VNOMORPROLD'     => $row['nomorpr_d_old'],
+        'VSTATUSITEM'     => $row['status_item'],
+        'VSTOK_SEL'       => ($sql_stok == '') ? 0 : number_format((float) $sql_stok, 0, '', ''),
+        // Di kode asli VDISCOUNT di-assign 2x; hanya nilai terakhir ini yang efektif.
+        'VDISCOUNT'       => is_null($row['discount']) ? 0 : $row['discount'],
+        'VCLASS'          => ($row['status_item'] == 1) ? 'class="urgent"' : '',
+        'VKODE_SATUANA'   => $is_pr ? $row['satuan_app'] : $row['satuan'],
+        'SID'             => MYSID,
+        'VISIKECIL'       => $row['isikecil'],
+        'VAPIDD'          => $row['apidd'],
+        'alasan_pembelian'=> $row['alasan_pembelian'],
       ));
 
-			if ($rs->fields['kode_supp_app'] == '' || $rs->fields['kode_supp_app'] == 'SCMM') {
-				$supp_all = ($is_log == 't') ? 'kode_supp_all_logistik' : 'kode_supp_all_farmasi';
-				$kode_supp_all = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$supp_all}'");
-				$rs_supp = $base->dbQuery("SELECT nama_supp, kode_supp FROM mst_supplier WHERE kode_supp = '{$kode_supp_all}'");
-			} else {
-				$rs_supp = $base->dbQuery("SELECT nama_supp, kode_supp FROM mst_supplier WHERE kode_supp = '{$rs->fields['kode_supp_app']}'");
-			}
-			$tpl->assignDynamic('row', array(
-				//TASK :: ALL SUPPLIER
-				'VSUPA' => $rs_supp->fields['nama_supp'],
-				'VKODESUPA' => $rs_supp->fields['kode_supp'],
-				//TASK :: ALL SUPPLIER
-			));
-      $tpl->parseConcatDynamic('row');
-      $rs->moveNext();
-      $k++;
-    //  } 
-    } //end while
-    
-    if($this->get_var('pr')=='yes')
-    {
-      $tpl->assign(array(
-        'VTOTAPP_AFTER_DISC'=>$totPr,
-        'VTOTPND_AFTER_DISC'=>'0',
-        'VTOTREJ_AFTER_DISC'=>'0',
-        'VTOTAPP'           =>$totPr,
-        'VTOTPND'           =>'0',
-        'VTOTREJ'           =>'0',
-        'VTOTPR'            =>$totPr,
-        'VTOTPR_AFTER_DISC' =>$totPr,
-        'VTOTDISC'          =>'0'
+      //TASK :: ALL SUPPLIER
+      $kode_supp_app = $row['kode_supp_app'];
+      if ($kode_supp_app == '' || $kode_supp_app == 'SCMM') {
+        if (!$supp_all_loaded) {
+          $kode_supp_all   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '" . $supp_all_conf . "'");
+          $supp_all_loaded = true;
+        }
+        $ck = (string) $kode_supp_all;
+      } else {
+        $ck = (string) $kode_supp_app;
+      }
+      if (!array_key_exists($ck, $cache_supp)) {
+        $rs_supp = $base->dbQuery("SELECT nama_supp, kode_supp FROM mst_supplier WHERE kode_supp = " . $db->qstr($ck));
+        $cache_supp[$ck] = ($rs_supp && !$rs_supp->EOF && is_array($rs_supp->fields)) ? $rs_supp->fields : array();
+      }
+      $supp = $cache_supp[$ck];
+      $tpl->assignDynamic('row', array(
+        'VSUPA'     => isset($supp['nama_supp']) ? $supp['nama_supp'] : null,
+        'VKODESUPA' => isset($supp['kode_supp']) ? $supp['kode_supp'] : null,
       ));
-    } 
-    else
-    {
+      //TASK :: ALL SUPPLIER
+
+      $tpl->parseConcatDynamic('row');
+    }
+
+    // ------------------------------------------------------------------
+    // Total
+    // ------------------------------------------------------------------
+    if ($is_pr) {
       $tpl->assign(array(
-        'VTOTAPP_AFTER_DISC'=>$tot_app,
-        'VTOTPND_AFTER_DISC'=>$tot_pan,
-        'VTOTREJ_AFTER_DISC'=>$tot_can,
-        'VTOTAPP'           =>$tot_app+$tot_disc_app,
-        'VTOTPND'           =>$tot_pan+$tot_disc_pan,
-        'VTOTREJ'           =>$tot_can+$tot_disc_can,
-        'VTOTPR'            =>$tot_app+$tot_pan+$tot_can+($tot_disc_app+$tot_disc_pan+$tot_disc_can),
-        'VTOTPR_AFTER_DISC' =>$tot_pr,
-        //'VTOTPR_AFTER_DISC' =>$tot_app+$tot_pan+$tot_can,
-        'VTOTDISC'          =>$tot_disc_app+$tot_disc_pan+$tot_disc_can
+        'VTOTAPP_AFTER_DISC' => $totPr,
+        'VTOTPND_AFTER_DISC' => '0',
+        'VTOTREJ_AFTER_DISC' => '0',
+        'VTOTAPP'            => $totPr,
+        'VTOTPND'            => '0',
+        'VTOTREJ'            => '0',
+        'VTOTPR'             => $totPr,
+        'VTOTPR_AFTER_DISC'  => $totPr,
+        'VTOTDISC'           => '0',
+      ));
+    } else {
+      $tot_disc_all = $tot_disc_app + $tot_disc_pan + $tot_disc_can;
+      $tpl->assign(array(
+        'VTOTAPP_AFTER_DISC' => $tot_app,
+        'VTOTPND_AFTER_DISC' => $tot_pan,
+        'VTOTREJ_AFTER_DISC' => $tot_can,
+        'VTOTAPP'            => $tot_app + $tot_disc_app,
+        'VTOTPND'            => $tot_pan + $tot_disc_pan,
+        'VTOTREJ'            => $tot_can + $tot_disc_can,
+        'VTOTPR'             => $tot_app + $tot_pan + $tot_can + $tot_disc_all,
+        'VTOTPR_AFTER_DISC'  => $tot_pr,
+        'VTOTDISC'           => $tot_disc_all,
       ));
     }
-    /* /isi tambah barang
-      $sql = "SELECT satuan,trim(both ' ' from kode_satuan) as kode_satuan FROM mst_satuan";
-        $rs  = $base->dbquery($sql);
-        $tpl->assign(array(
-        'CBSAT' =>$rs->getMenu2('kode_satuan','',false,false,0,'class="textbox"'),
-        'Pilihan_Item'=>$base->getlang('Pilihan Item'),
-        ));
-    */    
+
     $this->tpl = $tpl;
-  }/*}}}*/
+  }/*}}}*/ 
     
     
  function sub_approval_process_action_org4may2009($base) /*{{{*/
