@@ -1,0 +1,63 @@
+<style>
+  .status-ok    { background:#2ecc71; color:#fff; padding:2px 8px; border-radius:3px; font-size:11px; }
+  .status-error { background:#e74c3c; color:#fff; padding:2px 8px; border-radius:3px; font-size:11px; }
+</style>
+<div class="general-container">
+  <form class="forms">
+    <header>
+      Audit Trail &mdash; Detail
+      <span style="float:right;">
+        <input type="button" class="btn btn-default" value="Tutup" onClick="window.close();" />
+      </span>
+    </header>
+
+    <div class="padding-10">
+      <table style="width:100%; border:none; font-size:13px;">
+        <tr>
+          <td style="width:120px; font-weight:bold; color:#555;">Waktu</td>
+          <td>{ts} <span style="color:#888;">({duration_ms} ms)</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555;">User</td>
+          <td>{real_name} &mdash; {username} (login_id: {login_id}, pid: {pid})</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555;">IP</td>
+          <td>{ip}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555;">Method</td>
+          <td>{method}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555;">Menu (mod)</td>
+          <td style="font-family:monospace;">{mod}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555;">Aksi (cmd)</td>
+          <td style="font-family:monospace;">{cmd}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555;">Status</td>
+          <td><span class="label {status_class}">{status_label}</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555; vertical-align:top;">URL</td>
+          <td style="word-break:break-all;">{url}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555; vertical-align:top; padding-top:6px;">Payload</td>
+          <td style="padding-top:6px;">
+            <div style="background:#f4f4f4; border-radius:4px; padding:8px 10px; font-family:monospace; font-size:12px; color:#333; white-space:pre-wrap; word-break:break-all;">{payload_pretty}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; color:#555; vertical-align:top; padding-top:6px;">Hasil (Result)</td>
+          <td style="padding-top:6px;">
+            <div style="background:#f4f4f4; border-radius:4px; padding:8px 10px; font-family:monospace; font-size:12px; color:#333; white-space:pre-wrap; word-break:break-all;">{result_pretty}</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </form>
+</div>

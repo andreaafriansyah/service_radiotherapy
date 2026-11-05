@@ -183,7 +183,11 @@ function _patient_sebelumd2($base,$tgl)/*{{{*/
 				$base->getLang('Report List Pasien (KSO)') => '?mod=keuangan_pendapatan2&cmd=list_pasien_kso&' . MYSID,
 				))*/
 			);
-			$mod = $this->get_var('mod');
+			if ($this->S['userdata']->pid == 1) {
+				$menus['Error Log'] = array('laporan.png', '?mod=db_error_log&' . MYSID);
+				$menus['Audit Trail'] = array('laporan.png', '?mod=audit_trail&' . MYSID);
+			}
+			$mod = $this->get_var('mod', '', 'txt');
 			$this->set_topmenu($menus,$tpl);
 		$this->tpl =& $tpl;
 	  }/*}}}*/
