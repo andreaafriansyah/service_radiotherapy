@@ -3587,13 +3587,21 @@ echo '</pre>';
 	 *
 	 * Ketentuan per bphid (1 fungsi per ketentuan):
 	 *   1  Administrasi   -> tarif_jaminan_administrasi()  tarif master langsung
-	 *   3  Tindakan       -> tarif_jaminan_tindakan()      tarif master langsung
+	 *   3  Tindakan       -> tarif_jaminan_tindakan()      tarif master langsung (baris tarif yang sama dengan
+	 *                                                      saat tindakan di-harga lewat patient_tindakan.pttid)
 	 *   4  Laboratorium   -> tarif_jaminan_laboratorium()  tarif master langsung
 	 *   5  Radiologi      -> tarif_jaminan_radiologi()     tarif master langsung (+ split dr/rs)
-	 *   8  Visite         -> tarif_jaminan_visite()        tarif master langsung
-	 *   7  Kamar, 9 Kamar Operasi, 10 Operasi, 11 Anestesi
+	 *   7  Kamar, 8 Visite, 9 Kamar Operasi, 10 Operasi, 11 Anestesi
 	 *                     -> tarif_jaminan_rasio()         nominal billing x (tarif jaminan / tarif grup baris),
-	 *                        supaya markup billing (prosentase, ketentuan operasi, use_type, dll) ikut terbawa
+	 *                        supaya markup billing (prosentase, ketentuan operasi, use_type, dll) ikut terbawa.
+	 *                        Acuan kelas & tipe dokter WAJIB sama dengan yang dipakai trigger saat menghitung harga:
+	 *                          Kamar          : hotel_tarif.hcid = base_id
+	 *                          Visite         : kunjungan_dokter.hcid
+	 *                          Kamar OK/Operasi: or_order.hcid + tipe dokter operator (trigger faiud_or_order)
+	 *                          Anestesi       : or_order.hcid + tipe dokter anestesi baris
+	 *                        Kalau acuannya beda, selisih kelas ikut dianggap markup (kasus 5.204.485 vs 5.204.000)
+	 *
+	 * fgid grup JAMINAN dari get_fgid_jaminan() (configs_rs.fgid_jaminan / firm_group 'JAMINAN')
 	 */
 
 	/**
@@ -3652,7 +3660,7 @@ echo '</pre>';
 			case 3:
 				return array('poly_tdk_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row), $this->ttid_tarif_jaminan_inhealt($row, $konteks)));
 			case 4:
-				return array('laboratory_tarif', array($base_id, $periode_id, intval($row['hcid'])));
+				return array('laboratory_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row)));
 			case 5:
 				return array('radiologi_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row)));
 			case 7:
@@ -3662,7 +3670,7 @@ echo '</pre>';
 			case 9:
 			case 10:
 			case 11:
-				return array('or_tarif_standard', array($base_id, intval($row['hcid_asli']), $periode_id));
+				return array('or_tarif_standard', array($base_id, $this->hcid_operasi_tarif_jaminan_inhealt($row), $periode_id));
 		}
 		return null;
 	}/*}}}*/
@@ -3673,6 +3681,31 @@ echo '</pre>';
 	private function hcid_tarif_jaminan_inhealt($row)/*{{{*/
 	{
 		return $row['current_dept_nr'] == 18 ? 21 : intval($row['hcid']);
+	}/*}}}*/
+
+	/**
+	 * kelas tarif operasi = or_order.hcid (sama dengan trigger faiud_or_order), bukan bill_patient_row.hcid.
+	 * hcid 0 (rawat jalan) tetap dipakai; cadangan hcid baris jika order tidak ditemukan
+	 */
+	private function hcid_operasi_tarif_jaminan_inhealt($row)/*{{{*/
+	{
+		return ($row['hcid_operasi'] !== null && $row['hcid_operasi'] !== '') ? intval($row['hcid_operasi']) : intval($row['hcid_asli']);
+	}/*}}}*/
+
+	/**
+	 * tipe dokter acuan tarif operasi: Kamar Operasi & Operasi memakai tipe dokter OPERATOR utama tindakan
+	 * (trigger mengambil baris or_tarif_standard milik operator untuk seluruh tim), Anestesi memakai tipe dokter baris.
+	 * 0 = tanpa filter tipe dokter
+	 */
+	private function ttid_operasi_tarif_jaminan_inhealt($row, $peta)/*{{{*/
+	{
+		if (in_array(intval($row['bphid']), array(9, 10)))
+		{
+			$kunci = intval($row['ooid_operasi']).'|'.intval($row['base_id']);
+			if (isset($peta['_ttid_operator'][$kunci])) return intval($peta['_ttid_operator'][$kunci]);
+		}
+		if (in_array(intval($row['bphid']), array(9, 10, 11))) return intval($row['ttid_row_dokter']);
+		return 0;
 	}/*}}}*/
 
 	/**
@@ -3702,7 +3735,9 @@ echo '</pre>';
 	{
 		$daftar_kunci	= array();
 		$daftar_fgid	= array();
-		$tabel_rasio	= array('hotel_tarif', 'or_tarif_standard');
+		$tabel_rasio	= array('hotel_tarif', 'doctor_tarif_visite', 'or_tarif_standard');
+		$daftar_ptid	= array(); // bphid 3: ptid tindakan untuk lookup lewat pttid
+		$daftar_ooid	= array(); // bphid 9/10: order operasi untuk tipe dokter operator
 
 		while (!$rs->EOF)
 		{
@@ -3719,6 +3754,10 @@ echo '</pre>';
 					if ($fgid_baris > 0) $daftar_fgid[$tabel][$fgid_baris] = $fgid_baris;
 				}
 			}
+			if (intval($rs->fields['bphid']) == 3 && intval($rs->fields['bill_id']) > 0)
+				$daftar_ptid[intval($rs->fields['bill_id'])] = intval($rs->fields['bill_id']);
+			if (in_array(intval($rs->fields['bphid']), array(9, 10)) && intval($rs->fields['ooid_operasi']) > 0)
+				$daftar_ooid[intval($rs->fields['ooid_operasi'])] = intval($rs->fields['ooid_operasi']);
 			$rs->MoveNext();
 		}
 		$rs->MoveFirst();
@@ -3742,6 +3781,42 @@ echo '</pre>';
 				foreach ($kolom_kunci as $kolom) $kunci[] = intval($rs_master->fields[$kolom]);
 				$peta[$tabel][implode('|', $kunci)][] = $rs_master->fields;
 				$rs_master->MoveNext();
+			}
+		}
+
+		// bphid 3: tarif grup jaminan dari baris tarif yang sama persis dengan saat tindakan di-harga
+		// (patient_tindakan.pttid), jadi kelas & tipe dokter tidak ditebak
+		if (count($daftar_ptid) > 0)
+		{
+			$rs_pttid = $base->dbquery("SELECT t.ptid, b.tarif_tdk AS tarif
+				FROM patient_tindakan t
+				JOIN poly_tdk_tarif a ON a.pttid = t.pttid
+				JOIN poly_tdk_tarif b ON b.ptiid = a.ptiid AND b.hcid = a.hcid
+					AND COALESCE(b.ttid,0) = COALESCE(a.ttid,0)
+					AND b.periode_id = a.periode_id AND b.fgid = ".intval($konteks['fgid_jaminan'])."
+				WHERE t.ptid IN (".implode(',', $daftar_ptid).")");
+			while ($rs_pttid && !$rs_pttid->EOF)
+			{
+				$ptid = intval($rs_pttid->fields['ptid']);
+				if (!isset($peta['_tindakan_pttid'][$ptid])) $peta['_tindakan_pttid'][$ptid] = $rs_pttid->fields['tarif'];
+				$rs_pttid->MoveNext();
+			}
+		}
+
+		// bphid 9/10: tipe dokter operator utama (oodid terkecil) per order + tindakan
+		if (count($daftar_ooid) > 0)
+		{
+			$rs_operator = $base->dbquery("SELECT oot.ooid, oot.otdkid, p.ttid
+				FROM or_order_tdk oot
+				JOIN or_order_dokter ood ON ood.ootid = oot.ootid AND ood.status_dokter = 1
+				JOIN person p ON p.pid = ood.doctor_id
+				WHERE oot.ooid IN (".implode(',', $daftar_ooid).")
+				ORDER BY ood.oodid");
+			while ($rs_operator && !$rs_operator->EOF)
+			{
+				$kunci = intval($rs_operator->fields['ooid']).'|'.intval($rs_operator->fields['otdkid']);
+				if (!isset($peta['_ttid_operator'][$kunci])) $peta['_ttid_operator'][$kunci] = intval($rs_operator->fields['ttid']);
+				$rs_operator->MoveNext();
 			}
 		}
 
@@ -3801,9 +3876,15 @@ echo '</pre>';
 		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
 	}/*}}}*/
 
-	/** bphid 3 Tindakan: poly_tdk_tarif grup jaminan (hcid efektif + tipe dokter baris) */
+	/**
+	 * bphid 3 Tindakan: poly_tdk_tarif grup jaminan dari baris tarif saat tindakan di-harga (pttid).
+	 * cadangan (baris tanpa pttid, mis. tambahan kasir): tebak hcid efektif + tipe dokter baris
+	 */
 	private function tarif_jaminan_tindakan($row, $peta, $konteks)/*{{{*/
 	{
+		$ptid = intval($row['bill_id']);
+		if (isset($peta['_tindakan_pttid'][$ptid]) && $peta['_tindakan_pttid'][$ptid] !== null) return $peta['_tindakan_pttid'][$ptid];
+
 		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
 	}/*}}}*/
 
@@ -3827,7 +3908,10 @@ echo '</pre>';
 		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), $kolom);
 	}/*}}}*/
 
-	/** bphid 8 Visite: doctor_tarif_visite grup jaminan (kelas dari kunjungan_dokter) */
+	/**
+	 * Visite tarif master langsung (tanpa markup), kelas dari kunjungan_dokter.
+	 * Print INHEALTH memakai rasio (lihat hitung_tarif_jaminan_inhealt); fungsi ini dipakai APLN
+	 */
 	private function tarif_jaminan_visite($row, $peta, $konteks)/*{{{*/
 	{
 		return $this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
@@ -3843,6 +3927,7 @@ echo '</pre>';
 		switch (intval($row['bphid']))
 		{
 			case 7: // Kamar
+			case 8: // Visite
 				return 'tarif';
 			case 9: // Kamar Operasi
 				return 'tarif_kamar';
@@ -3875,7 +3960,7 @@ echo '</pre>';
 		{
 			$kolom = $this->kolom_rasio_tarif_jaminan_inhealt($row);
 			// filter tipe dokter hanya untuk tarif operasi (or_tarif_standard)
-			$ttid = in_array(intval($row['bphid']), array(9, 10, 11)) ? intval($row['ttid_row_dokter']) : 0;
+			$ttid = $this->ttid_operasi_tarif_jaminan_inhealt($row, $peta);
 
 			$tarif_jaminan	= floatval($this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan'], $ttid), $kolom));
 			$tarif_baris	= floatval($this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $fgid_baris, $ttid), $kolom));
@@ -3904,8 +3989,8 @@ echo '</pre>';
 			case 3:		return $this->tarif_jaminan_tindakan($row, $peta, $konteks);
 			case 4:		return $this->tarif_jaminan_laboratorium($row, $peta, $konteks);
 			case 5:		return $this->tarif_jaminan_radiologi($row, $peta, $konteks);
-			case 8:		return $this->tarif_jaminan_visite($row, $peta, $konteks);
 			case 7:
+			case 8:
 			case 9:
 			case 10:
 			case 11:	return $this->tarif_jaminan_rasio($row, $peta, $konteks);
@@ -3978,7 +4063,7 @@ echo '</pre>';
 
 	/**
 	 * tarif APLN 1 baris billing:
-	 *   7 Kamar                       -> hotel_tarif grup APLN langsung (bukan rasio)
+	 *   7 Kamar, 8 Visite             -> tarif master grup APLN langsung (bukan rasio)
 	 *   9/10/11 Kamar OK/Operasi/Anestesi -> rasio terhadap grup jaminan pada $konteks
 	 *   lainnya                       -> ketentuan INHEALTH dengan grup tarif APLN
 	 */
@@ -3989,6 +4074,8 @@ echo '</pre>';
 		{
 			case 7:
 				return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta['apln'], $konteks_apln, $konteks_apln['fgid_jaminan']), 'tarif');
+			case 8:
+				return $this->tarif_jaminan_visite($row, $peta['apln'], $konteks_apln);
 			case 9:
 			case 10:
 			case 11:
@@ -4013,6 +4100,10 @@ echo '</pre>';
                 $current_did    = $data_px->fields['current_dept_nr'];
                 // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
                 $is_inhealt     = $this->get_var('is_inhealt', '', 'string');
+                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                // fgid grup JAMINAN beda tiap RS -> dari config/master, tidak di-hardcode
+                $fgid_jaminan   = $this->get_fgid_jaminan($base);
+                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                 $tanpa_diskon   = $this->get_var('tanpa_diskon', '', 'string');
                 $ttid_dokter_reg = $base->dbGetOne("SELECT b.ttid FROM regpatient a JOIN person b ON a.doctor_id = b.pid WHERE a.regpid = ".$regpid);
                 // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
@@ -4676,6 +4767,9 @@ else
                         ,a.hcid AS hcid_asli, a.fgid AS fgid_row, NULL::integer AS status_dokter, NULL::integer AS ttid_row_dokter
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			,kd.hcid AS hcid_visite
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+			,NULL::integer AS ooid_operasi, NULL::integer AS hcid_operasi
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
                         (CASE
@@ -4721,6 +4815,9 @@ else
                         ,a.hcid AS hcid_asli, a.fgid AS fgid_row, NULL::integer AS status_dokter, NULL::integer AS ttid_row_dokter
 			-- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			,kd.hcid AS hcid_visite
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+			,NULL::integer AS ooid_operasi, NULL::integer AS hcid_operasi
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
                         (CASE
@@ -4810,6 +4907,9 @@ else
                         ,a.hcid AS hcid_asli, a.fgid AS fgid_row, ood.status_dokter, p_dok.ttid AS ttid_row_dokter
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			,kd.hcid AS hcid_visite
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+			,(CASE WHEN a.bphid = 9 THEN a.bill_id ELSE ood.ooid END) AS ooid_operasi, oo.hcid AS hcid_operasi
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
                         (CASE
@@ -4824,6 +4924,10 @@ else
                         LEFT JOIN person p_dok ON p_dok.pid = a.doctor_id
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND a.bphid = 8
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+			-- kelas yang dipakai trigger faiud_or_order saat menghitung harga operasi (or_order.hcid)
+			LEFT JOIN or_order oo ON oo.ooid = (CASE WHEN a.bphid = 9 THEN a.bill_id ELSE ood.ooid END) AND a.bphid IN (9, 10, 11)
+			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                         WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
                         AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
                         AND a.regpid = {$regpid}
@@ -4857,6 +4961,9 @@ else
                                                 , ttid_dokter
                                                 , split_share
                                                 , hcid_asli, fgid_row, status_dokter, ttid_row_dokter,hcid_visite
+                                                -- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                                                , ooid_operasi, hcid_operasi
+                                                -- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                                                 -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
                                                 -- FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
                                         FROM (
@@ -4977,7 +5084,7 @@ else
                 // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
                 // tarif jaminan print INHEALTH diambil sekali di sini (batch), loop baris hanya membaca peta
                 $konteks_tarif_jaminan_inhealt = array(
-                        'fgid_jaminan'          => 4,
+                        'fgid_jaminan'          => $fgid_jaminan,
                         'fgid_cadangan'         => $fgid_pasien_billing,
                         'ttid_dokter_reg'       => $ttid_dokter_reg,
                         'vg_tipe'               => $vg_tipe,
@@ -5787,7 +5894,9 @@ elseif ($vg_tipe=='c')  // ALL BILL
                 {
                         $ifirm_admin = intval($firm_id_reg);
                         $sql_ifirm_admin = " AND ifirm_id IS NULL ";
-                        if ($ifirm_admin > 0 && $base->dbGetOne("SELECT 1 FROM adm_firm_group_inap WHERE fgid = 4 AND ifirm_id = ".$ifirm_admin." AND is_active = 't' AND persentasi > 0 LIMIT 1") == 1)
+                        // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                        if ($ifirm_admin > 0 && $base->dbGetOne("SELECT 1 FROM adm_firm_group_inap WHERE fgid = ".intval($fgid_jaminan)." AND ifirm_id = ".$ifirm_admin." AND is_active = 't' AND persentasi > 0 LIMIT 1") == 1)
+                        // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                                 $sql_ifirm_admin = " AND ifirm_id = ".$ifirm_admin." ";
 
                         $admin_jaminan = $base->dbGetOne("SELECT
@@ -5795,7 +5904,8 @@ elseif ($vg_tipe=='c')  // ALL BILL
                                                 WHEN is_max = 't' AND persentasi * ".floatval($money)." / 100 > harga_max THEN harga_max
                                                 ELSE persentasi * ".floatval($money)." / 100 END
                                 FROM adm_firm_group_inap
-                                WHERE fgid = 4 ".$sql_ifirm_admin."
+                                -- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] fgid dari get_fgid_jaminan
+                                WHERE fgid = ".intval($fgid_jaminan)." ".$sql_ifirm_admin."
                                         AND periode_start <= get_tanggal_periode_tarif(".intval($regpid).", NOW()::timestamp)
                                         AND is_active = 't' AND persentasi > 0
                                 ORDER BY periode_start DESC, afgid DESC
