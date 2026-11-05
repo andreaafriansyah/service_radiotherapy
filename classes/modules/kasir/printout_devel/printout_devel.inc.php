@@ -3643,6 +3643,368 @@ echo '</pre>';
 	}/*}}}*/
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 
+	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+	/*
+	 * ======================================================================
+	 * TARIF JAMINAN UNTUK PRINT INHEALTH (is_inhealt=t)
+	 * ======================================================================
+	 * Tagihan ke pasien tetap sesuai billing. Hanya print yang dikirim ke INHEALTH
+	 * yang nominalnya diarahkan ke tarif grup JAMINAN.
+	 *
+	 * Alur di sub_printout_bill_printable_new:
+	 *   1. muat_peta_tarif_jaminan_inhealt() : sekali sebelum loop baris billing,
+	 *      seluruh tarif master diambil batch (1 query per tabel master)
+	 *   2. hitung_tarif_jaminan_inhealt()    : per baris, pilih ketentuan sesuai bphid
+	 *      (hanya membaca peta, tanpa query)
+	 *   3. terapkan_tarif_jaminan_inhealt()  : override amount/potongan baris
+	 *
+	 * Ketentuan per bphid (1 fungsi per ketentuan):
+	 *   1  Administrasi   -> tarif_jaminan_administrasi()  tarif master langsung
+	 *   3  Tindakan       -> tarif_jaminan_tindakan()      tarif master langsung
+	 *   4  Laboratorium   -> tarif_jaminan_laboratorium()  tarif master langsung
+	 *   5  Radiologi      -> tarif_jaminan_radiologi()     tarif master langsung (+ split dr/rs)
+	 *   8  Visite         -> tarif_jaminan_visite()        tarif master langsung
+	 *   7  Kamar, 9 Kamar Operasi, 10 Operasi, 11 Anestesi
+	 *                     -> tarif_jaminan_rasio()         nominal billing x (tarif jaminan / tarif grup baris),
+	 *                        supaya markup billing (prosentase, ketentuan operasi, use_type, dll) ikut terbawa
+	 */
+
+	/**
+	 * daftar tabel master tarif: kolom kunci (urutan wajib sama dengan sumber_master_tarif_jaminan_inhealt)
+	 * dan kolom nilai yang diambil
+	 */
+	private function tabel_master_tarif_jaminan_inhealt()/*{{{*/
+	{
+		return array(
+			'tarif_statis_group'	=> array(
+				'kunci'	=> array('tsid', 'periode_id'),
+				'nilai'	=> "tarif"),
+			'poly_tdk_tarif'		=> array(
+				'kunci'	=> array('ptiid', 'periode_id', 'hcid', 'ttid'),
+				'nilai'	=> "tarif_tdk AS tarif"),
+			'laboratory_tarif'		=> array(
+				'kunci'	=> array('lpid', 'periode_id', 'hcid'),
+				'nilai'	=> "tarif"),
+			'radiologi_tarif'		=> array(
+				'kunci'	=> array('rsid', 'periode_id', 'hcid'),
+				'nilai'	=> "tarif_khusus AS tarif, cost_dr AS tarif_dr, sales_rs + COALESCE(cost_other,0) AS tarif_rs"),
+			'doctor_tarif_visite'	=> array(
+				'kunci'	=> array('pid', 'hcid', 'periode_id'),
+				'nilai'	=> "COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0) AS tarif"),
+			'hotel_tarif'			=> array(
+				'kunci'	=> array('hcid', 'periode_id'),
+				'nilai'	=> "tarif"),
+			'or_tarif_standard'		=> array(
+				'kunci'	=> array('otdkid', 'hcid', 'periode_id'),
+				'nilai'	=> "ttid, tarif_kamar
+					, COALESCE(cost_dr,0) + COALESCE(sales_rs,0) AS tarif_operator
+					, COALESCE(cost_dr_ass,0) + COALESCE(sales_rs_ass,0) AS tarif_asisten
+					, COALESCE(cost_dr_res,0) + COALESCE(sales_rs_res,0) AS tarif_resusitator
+					, COALESCE(cost_dr1,0) + COALESCE(sales_rs1,0) AS tarif_tim_1
+					, COALESCE(cost_dr2,0) + COALESCE(sales_rs2,0) AS tarif_tim_2
+					, COALESCE(cost_dr3,0) + COALESCE(sales_rs3,0) AS tarif_tim_3
+					, COALESCE(cost_dr4,0) + COALESCE(sales_rs4,0) AS tarif_tim_4
+					, COALESCE(cost_dr5,0) + COALESCE(sales_rs5,0) AS tarif_tim_5
+					, COALESCE(cost_dr_anas,0) + COALESCE(sales_rs_anas,0) AS tarif_anestesi
+					, COALESCE(cost_dr_ass_anas,0) + COALESCE(sales_rs_ass_anas,0) AS tarif_asisten_anestesi"),
+		);
+	}/*}}}*/
+
+	/**
+	 * tabel master + nilai kunci untuk 1 baris billing. return null jika bphid tidak diarahkan ke tarif jaminan
+	 */
+	private function sumber_master_tarif_jaminan_inhealt($row, $konteks)/*{{{*/
+	{
+		$base_id	= intval($row['base_id']);
+		$periode_id	= intval($row['periode_id']);
+
+		switch (intval($row['bphid']))
+		{
+			case 1:
+				return array('tarif_statis_group', array($base_id, $periode_id));
+			case 3:
+				return array('poly_tdk_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row), $this->ttid_tarif_jaminan_inhealt($row, $konteks)));
+			case 4:
+				return array('laboratory_tarif', array($base_id, $periode_id, intval($row['hcid'])));
+			case 5:
+				return array('radiologi_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row)));
+			case 7:
+				return array('hotel_tarif', array($base_id, $periode_id));
+			case 8:
+				return array('doctor_tarif_visite', array($base_id, intval($row['hcid_visite']), $periode_id));
+			case 9:
+			case 10:
+			case 11:
+				return array('or_tarif_standard', array($base_id, intval($row['hcid_asli']), $periode_id));
+		}
+		return null;
+	}/*}}}*/
+
+	/**
+	 * hcid efektif baris (kelas titipan / merge), pasien IGD (dept 18) memakai kelas 21
+	 */
+	private function hcid_tarif_jaminan_inhealt($row)/*{{{*/
+	{
+		return $row['current_dept_nr'] == 18 ? 21 : intval($row['hcid']);
+	}/*}}}*/
+
+	/**
+	 * tipe dokter baris (registrasi hasil merge mengikuti registrasi asal baris), cadangan tipe dokter registrasi
+	 */
+	private function ttid_tarif_jaminan_inhealt($row, $konteks)/*{{{*/
+	{
+		return $row['ttid_row_dokter'] != '' ? intval($row['ttid_row_dokter']) : intval($konteks['ttid_dokter_reg']);
+	}/*}}}*/
+
+	/**
+	 * fgid grup baris billing saat di-harga, cadangan fgid penjamin pasien
+	 */
+	private function fgid_baris_tarif_jaminan_inhealt($row, $konteks)/*{{{*/
+	{
+		return intval($row['fgid_row']) > 0 ? intval($row['fgid_row']) : intval($konteks['fgid_cadangan']);
+	}/*}}}*/
+
+	/**
+	 * dipanggil sekali sebelum loop: kumpulkan kunci tarif dari seluruh baris, lalu ambil tarif master
+	 * 1 query per tabel. Recordset dikembalikan ke baris pertama.
+	 * $konteks: fgid_jaminan, fgid_cadangan, ttid_dokter_reg, vg_tipe, vins_pay_type
+	 */
+	private function muat_peta_tarif_jaminan_inhealt($base, $rs, $konteks)/*{{{*/
+	{
+		$daftar_kunci	= array();
+		$daftar_fgid	= array();
+		$tabel_rasio	= array('hotel_tarif', 'or_tarif_standard');
+
+		while (!$rs->EOF)
+		{
+			$sumber = $this->sumber_master_tarif_jaminan_inhealt($rs->fields, $konteks);
+			if ($sumber !== null)
+			{
+				list($tabel, $kunci) = $sumber;
+				$daftar_kunci[$tabel][implode('|', $kunci)] = $kunci;
+				$daftar_fgid[$tabel][intval($konteks['fgid_jaminan'])] = intval($konteks['fgid_jaminan']);
+				// rasio butuh tarif grup baris juga
+				if (in_array($tabel, $tabel_rasio))
+				{
+					$fgid_baris = $this->fgid_baris_tarif_jaminan_inhealt($rs->fields, $konteks);
+					if ($fgid_baris > 0) $daftar_fgid[$tabel][$fgid_baris] = $fgid_baris;
+				}
+			}
+			$rs->MoveNext();
+		}
+		$rs->MoveFirst();
+
+		$peta = array();
+		$tabel_master = $this->tabel_master_tarif_jaminan_inhealt();
+		foreach ($daftar_kunci as $tabel => $kunci_tabel)
+		{
+			$kolom_kunci = $tabel_master[$tabel]['kunci'];
+			$values = array();
+			foreach ($kunci_tabel as $kunci) $values[] = "(".implode(',', $kunci).")";
+
+			$rs_master = $base->dbquery("SELECT fgid, ".implode(', ', $kolom_kunci).", ".$tabel_master[$tabel]['nilai']."
+				FROM ".$tabel."
+				WHERE fgid IN (".implode(',', $daftar_fgid[$tabel]).")
+				AND (".implode(', ', $kolom_kunci).") IN (VALUES ".implode(', ', $values).")");
+
+			while ($rs_master && !$rs_master->EOF)
+			{
+				$kunci = array();
+				foreach ($kolom_kunci as $kolom) $kunci[] = intval($rs_master->fields[$kolom]);
+				$peta[$tabel][implode('|', $kunci)][] = $rs_master->fields;
+				$rs_master->MoveNext();
+			}
+		}
+
+		return $peta;
+	}/*}}}*/
+
+	/**
+	 * baris tarif master yang cocok dengan baris billing, difilter fgid (dan ttid jika > 0)
+	 */
+	private function cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $fgid, $ttid = 0)/*{{{*/
+	{
+		$sumber = $this->sumber_master_tarif_jaminan_inhealt($row, $konteks);
+		if ($sumber === null) return array();
+
+		list($tabel, $kunci) = $sumber;
+		$kunci_peta = implode('|', $kunci);
+		if (!isset($peta[$tabel][$kunci_peta])) return array();
+
+		$hasil = array();
+		foreach ($peta[$tabel][$kunci_peta] as $master)
+		{
+			if (intval($master['fgid']) != intval($fgid)) continue;
+			if ($ttid > 0 && intval($master['ttid']) != $ttid) continue;
+			$hasil[] = $master;
+		}
+		return $hasil;
+	}/*}}}*/
+
+	/**
+	 * nilai tarif master pertama yang cocok. return null jika tidak ada
+	 */
+	private function tarif_master_pertama_inhealt($daftar_master, $kolom)/*{{{*/
+	{
+		return count($daftar_master) > 0 ? $daftar_master[0][$kolom] : null;
+	}/*}}}*/
+
+	/**
+	 * nilai tarif master tertinggi (setara ORDER BY tarif DESC LIMIT 1, NULL dianggap paling atas).
+	 * return null jika tidak ada
+	 */
+	private function tarif_master_tertinggi_inhealt($daftar_master, $kolom)/*{{{*/
+	{
+		$tertinggi = null;
+		foreach ($daftar_master as $master)
+		{
+			if ($master[$kolom] === null || $master[$kolom] === '') return null;
+			if ($tertinggi === null || floatval($master[$kolom]) > floatval($tertinggi)) $tertinggi = $master[$kolom];
+		}
+		return $tertinggi;
+	}/*}}}*/
+
+	// ---------------------------------------------------------------- ketentuan per bphid
+
+	/** bphid 1 Administrasi: tarif_statis_group grup jaminan */
+	private function tarif_jaminan_administrasi($row, $peta, $konteks)/*{{{*/
+	{
+		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
+	}/*}}}*/
+
+	/** bphid 3 Tindakan: poly_tdk_tarif grup jaminan (hcid efektif + tipe dokter baris) */
+	private function tarif_jaminan_tindakan($row, $peta, $konteks)/*{{{*/
+	{
+		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
+	}/*}}}*/
+
+	/** bphid 4 Laboratorium: laboratory_tarif grup jaminan */
+	private function tarif_jaminan_laboratorium($row, $peta, $konteks)/*{{{*/
+	{
+		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
+	}/*}}}*/
+
+	/**
+	 * bphid 5 Radiologi: radiologi_tarif grup jaminan.
+	 * bill split: baris Dokter = share DR (cost_dr), baris Sarana = share RS (sales_rs + cost_other),
+	 * baris non-split = tarif_khusus
+	 */
+	private function tarif_jaminan_radiologi($row, $peta, $konteks)/*{{{*/
+	{
+		if ($row['split_share'] == 'dr') $kolom = 'tarif_dr';
+		elseif ($row['split_share'] == 'rs') $kolom = 'tarif_rs';
+		else $kolom = 'tarif';
+
+		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), $kolom);
+	}/*}}}*/
+
+	/** bphid 8 Visite: doctor_tarif_visite grup jaminan (kelas dari kunjungan_dokter) */
+	private function tarif_jaminan_visite($row, $peta, $konteks)/*{{{*/
+	{
+		return $this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
+	}/*}}}*/
+
+	/**
+	 * kolom tarif master yang dibandingkan untuk rasio (Kamar/Kamar Operasi/Operasi/Anestesi).
+	 * Operasi & Anestesi: kolom share sesuai status dokter
+	 */
+	private function kolom_rasio_tarif_jaminan_inhealt($row)/*{{{*/
+	{
+		$status = intval($row['status_dokter']);
+		switch (intval($row['bphid']))
+		{
+			case 7: // Kamar
+				return 'tarif';
+			case 9: // Kamar Operasi
+				return 'tarif_kamar';
+			case 10: // Operasi
+				if ($status == 3) return 'tarif_asisten';
+				if ($status == 5) return 'tarif_resusitator';
+				if ($status >= 6 && $status <= 10) return 'tarif_tim_'.($status - 5);
+				return 'tarif_operator';
+			case 11: // Anestesi
+				if ($status == 4) return 'tarif_asisten_anestesi';
+				return 'tarif_anestesi';
+		}
+		return null;
+	}/*}}}*/
+
+	/**
+	 * bphid 7 Kamar, 9 Kamar Operasi, 10 Operasi, 11 Anestesi:
+	 * nominal billing x (tarif grup jaminan / tarif grup baris saat di-harga), sehingga markup billing ikut.
+	 */
+	private function tarif_jaminan_rasio($row, $peta, $konteks)/*{{{*/
+	{
+		$fgid_baris = $this->fgid_baris_tarif_jaminan_inhealt($row, $konteks);
+		if ($fgid_baris == 0 || intval($row['base_id']) == 0 || intval($row['periode_id']) == 0) return null;
+
+		if ($fgid_baris == intval($konteks['fgid_jaminan']))
+		{
+			$rasio = 1;
+		}
+		else
+		{
+			$kolom = $this->kolom_rasio_tarif_jaminan_inhealt($row);
+			// filter tipe dokter hanya untuk tarif operasi (or_tarif_standard)
+			$ttid = in_array(intval($row['bphid']), array(9, 10, 11)) ? intval($row['ttid_row_dokter']) : 0;
+
+			$tarif_jaminan	= floatval($this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan'], $ttid), $kolom));
+			$tarif_baris	= floatval($this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $fgid_baris, $ttid), $kolom));
+			if ($tarif_jaminan <= 0 || $tarif_baris <= 0) return null;
+
+			$rasio = $tarif_jaminan / $tarif_baris;
+		}
+
+		if ($konteks['vg_tipe'] == 'a') $nilai_ori_row = $row['amount'];
+		elseif ($konteks['vg_tipe'] == 'b') $nilai_ori_row = $konteks['vins_pay_type'] == 1 ? $row['amount'] : $row['potongan'];
+		else $nilai_ori_row = $row['amount'] + $row['potongan'];
+
+		return round(($nilai_ori_row + $row['discount']) * $rasio);
+	}/*}}}*/
+
+	// ---------------------------------------------------------------- dispatcher & override
+
+	/**
+	 * tarif jaminan 1 baris billing sesuai ketentuan bphid. return null jika tidak ada tarif (baris tidak di-override)
+	 */
+	private function hitung_tarif_jaminan_inhealt($row, $peta, $konteks)/*{{{*/
+	{
+		switch (intval($row['bphid']))
+		{
+			case 1:		return $this->tarif_jaminan_administrasi($row, $peta, $konteks);
+			case 3:		return $this->tarif_jaminan_tindakan($row, $peta, $konteks);
+			case 4:		return $this->tarif_jaminan_laboratorium($row, $peta, $konteks);
+			case 5:		return $this->tarif_jaminan_radiologi($row, $peta, $konteks);
+			case 8:		return $this->tarif_jaminan_visite($row, $peta, $konteks);
+			case 7:
+			case 9:
+			case 10:
+			case 11:	return $this->tarif_jaminan_rasio($row, $peta, $konteks);
+		}
+		return null;
+	}/*}}}*/
+
+	/**
+	 * override amount & potongan baris dengan tarif jaminan, supaya Total/Subtotal/Total Tagihan
+	 * (turunan kedua field ini) ikut menyesuaikan. return true jika baris di-override.
+	 * Total = tarif jaminan - discount asli baris; tanpa_diskon=t: Total = tarif jaminan apa adanya
+	 */
+	private function terapkan_tarif_jaminan_inhealt(&$row, $tarif_jaminan, $tanpa_diskon)/*{{{*/
+	{
+		if ($tarif_jaminan === null || $tarif_jaminan === false) return false;
+
+		$row['potongan']	= $tarif_jaminan - $row['discount'];
+		$row['amount']		= $tarif_jaminan - $row['discount'];
+
+		if ($tanpa_diskon == 't')
+		{
+			$row['potongan']	= $tarif_jaminan;
+			$row['amount']		= $tarif_jaminan;
+		}
+		return true;
+	}/*}}}*/
+	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
+
 	function sub_printout_bill_printable_new(&$base)/*{{{*/
         {
                  #if($this->S['userdata']->pid == 1) $base->db->debug=true;
@@ -4619,6 +4981,19 @@ else
                 // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
                 $tot_nilai_ori = 0;
                 // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
+                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                // tarif jaminan print INHEALTH diambil sekali di sini (batch), loop baris hanya membaca peta
+                $konteks_tarif_jaminan_inhealt = array(
+                        'fgid_jaminan'          => 4,
+                        'fgid_cadangan'         => $fgid_pasien_billing,
+                        'ttid_dokter_reg'       => $ttid_dokter_reg,
+                        'vg_tipe'               => $vg_tipe,
+                        'vins_pay_type'         => $vins_pay_type,
+                );
+                $peta_tarif_jaminan_inhealt = array();
+                if ($is_inhealt == 't' && $new_format != 1 && !$rs->EOF)
+                        $peta_tarif_jaminan_inhealt = $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $konteks_tarif_jaminan_inhealt);
+                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
               if($rs->EOF)
                 {
                         $tpl->assign("row","<tr><td>tidak ada data</td></tr>");
@@ -4719,74 +5094,11 @@ else
                                 $tarif_inhealt = null;
                                 if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11)))
                                 {
-                                        $hcidnya = $rs->fields['hcid'];
-                                        if($rs->fields['current_dept_nr'] == 18) $hcidnya = 21;
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                        // registrasi hasil merge: tipe dokter mengikuti registrasi asal baris
-                                        $ttid_dokter_row = $rs->fields['ttid_row_dokter'] != '' ? $rs->fields['ttid_row_dokter'] : $ttid_dokter_reg;
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-                                        if ($rs->fields['bphid'] == 1)
-                                        {
-                                                $tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
-                                        }
-                                        elseif ($rs->fields['bphid'] == 3)
-                                        {
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                                $tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_row));
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-                                        }
-                                        elseif ($rs->fields['bphid'] == 4)
-                                        {
-                                                $tarif_inhealt = $base->dbGetOne("SELECT tarif FROM laboratory_tarif WHERE fgid=4 AND lpid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
-                                        }
-                                        elseif ($rs->fields['bphid'] == 5)
-                                        {
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                                // bill split Radiologi: baris Dokter = share DR (cost_dr), baris Sarana = share RS (sales_rs + cost_other)
-                                                // dari grup tarif jaminan; baris non-split tetap pakai tarif_khusus
-                                                if ($rs->fields['split_share'] == 'dr')
-                                                        $kolom_tarif_rad = "cost_dr";
-                                                elseif ($rs->fields['split_share'] == 'rs')
-                                                        $kolom_tarif_rad = "sales_rs + COALESCE(cost_other,0)";
-                                                else
-                                                        $kolom_tarif_rad = "tarif_khusus";
-                                                $tarif_inhealt = $base->dbGetOne("SELECT ".$kolom_tarif_rad." FROM radiologi_tarif WHERE fgid=4 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-                                        }
-					elseif ($rs->fields['bphid'] == 8){
-						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0) FROM doctor_tarif_visite WHERE pid = ".intval($rs->fields['base_id'])." AND hcid = ".intval($rs->fields['hcid_visite'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 4 ORDER BY 1 DESC LIMIT 1");
-					}
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                        // Kamar/Visite/Kamar Operasi/Operasi/Anestesi: nominal sudah kena pengali (cito, prosentase dokter,
-                                        // urutan tindakan, use_type, extra bed) -> pakai rasio tarif grup jaminan / tarif grup saat baris di-harga
-                                        else
-                                        {
-                                                if ($vg_tipe=='a') $nilai_ori_row = $rs->fields['amount'];
-                                                elseif ($vg_tipe=='b') $nilai_ori_row = $vins_pay_type == 1 ? $rs->fields['amount'] : $rs->fields['potongan'];
-                                                else $nilai_ori_row = $rs->fields['amount'] + $rs->fields['potongan'];
-
-                                                $rasio_jaminan = $this->get_rasio_tarif_jaminan($base, $rs->fields, $fgid_pasien_billing);
-                                                if ($rasio_jaminan !== null)
-                                                        $tarif_inhealt = round(($nilai_ori_row + $rs->fields['discount']) * $rasio_jaminan);
-                                        }
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-
-                                        if ($tarif_inhealt !== null && $tarif_inhealt !== false)
-                                        {
-                                                $is_biaya_inhealt_override = true;
-                                                // Total = tarif inhealth (Biaya) - discount asli baris
-                                                // override amount & potongan supaya Total/Subtotal/Total Tagihan (semua turunan
-                                                // dari kedua field ini) ikut menyesuaikan juga
-                                                $rs->fields['potongan'] = $tarif_inhealt - $rs->fields['discount'];
-                                                $rs->fields['amount'] = $tarif_inhealt - $rs->fields['discount'];
-
-                                                // versi tanpa diskon: Total = tarif inhealth apa adanya, Nilai Pengurang tetap berlaku
-                                                if ($tanpa_diskon == 't')
-                                                {
-                                                        $rs->fields['potongan'] = $tarif_inhealt;
-                                                        $rs->fields['amount'] = $tarif_inhealt;
-                                                }
-                                        }
+                                        // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                                        // ketentuan per bphid ada di hitung_tarif_jaminan_inhealt(), peta tarif dimuat sebelum loop
+                                        $tarif_inhealt = $this->hitung_tarif_jaminan_inhealt($rs->fields, $peta_tarif_jaminan_inhealt, $konteks_tarif_jaminan_inhealt);
+                                        $is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
+                                        // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                                 }
 				else if (in_array($regpid, array(1066884,946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406)) && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11)))
                                 {
