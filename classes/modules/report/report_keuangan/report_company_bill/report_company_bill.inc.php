@@ -29610,7 +29610,7 @@ if($val['gcid']<>0)
 				continue;
 			}
 
-			if ($item['tgl_db'] != '')
+			/*if ($item['tgl_db'] != '')
 			{
 				$alasan = $this->act_cek_tgl_tanda_terima($base, $item['tgl_db'], $invoice['tgl_billing']);
 				if ($alasan != '')
@@ -29619,7 +29619,7 @@ if($val['gcid']<>0)
 					$jml_gagal++;
 					continue;
 				}
-			}
+			}*/
 
 			$record = array();
 			if ($item['tgl_db'] != '')
