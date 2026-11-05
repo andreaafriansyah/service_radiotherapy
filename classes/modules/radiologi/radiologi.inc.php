@@ -12035,6 +12035,7 @@ class radiologi extends modules
 			'No. RM'		=> $base->getLang('No. RM'),
 			'Nama Pasien'		=> $base->getLang('Nama Pasien'),
 			'No. Registrasi'		=> $base->getLang('No. Registrasi'),
+			'No. Order'			=> $base->getLang('No. Order'),
 			'Departemen'		=> $base->getLang('Departemen'),
 			'Pemeriksaan'		=> $base->getLang('Pemeriksaan'),
 			'Waktu Konfirmasi'		=> $base->getLang('Konfirmasi Billing'), # myTask : response time
@@ -12235,7 +12236,8 @@ class radiologi extends modules
 				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?$rs->fields['selisih_esign_order'] : '-',
 				'VWAKTU_SELESAI_PACS' =>  $rs->fields['waktu_selesai_pacs']? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
 				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_selesai'] ?: '-',
-				'VNAMA_DOKTER' => $rs->fields['nama_dokter']
+				'VNAMA_DOKTER' => $rs->fields['nama_dokter'],
+				'VNO_ORDER'	=> $rs->fields['romid'],
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
