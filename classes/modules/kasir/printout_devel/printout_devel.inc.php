@@ -3570,79 +3570,6 @@ echo '</pre>';
         return;
     } 
 	
-	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-	/**
-	 * rasio tarif grup jaminan (fgid=4) terhadap tarif grup saat baris billing di-harga (fgid baris),
-	 * untuk grup biaya yang nominalnya sudah kena pengali (Kamar, Visite, Kamar Operasi, Operasi, Anestesi).
-	 * return null jika tarif tidak ditemukan / tidak bisa dihitung.
-	 */
-	private function get_rasio_tarif_jaminan($base, $row, $fgid_cadangan)/*{{{*/
-	{
-		$fgid_row	= intval($row['fgid_row']) > 0 ? intval($row['fgid_row']) : intval($fgid_cadangan);
-		$base_id	= intval($row['base_id']);
-		$hcid		= intval($row['hcid_asli']);
-		$periode_id	= intval($row['periode_id']);
-		$ttid		= intval($row['ttid_row_dokter']);
-		$status		= intval($row['status_dokter']);
-
-		if ($fgid_row == 0 || $base_id == 0 || $periode_id == 0) return null;
-		if ($fgid_row == 4) return 1;
-
-		$kolom = '';
-		$tabel = '';
-		$kondisi = '';
-		switch (intval($row['bphid']))
-		{
-			case 7: // Kamar
-				$tabel = 'hotel_tarif';
-				$kolom = 'tarif';
-				$kondisi = "hcid = ".$base_id;
-				break;
-			case 8: // Visite
-				$tabel = 'doctor_tarif_visite';
-				$kolom = 'COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0)';
-				$kondisi = "pid = ".$base_id." AND hcid = ".$hcid;
-				break;
-			case 9: // Kamar Operasi
-				$tabel = 'or_tarif_standard';
-				$kolom = 'tarif_kamar';
-				break;
-			case 10: // Operasi: kolom share sesuai status dokter
-				$tabel = 'or_tarif_standard';
-				if ($status == 3) $kolom = 'COALESCE(cost_dr_ass,0) + COALESCE(sales_rs_ass,0)';
-				elseif ($status == 5) $kolom = 'COALESCE(cost_dr_res,0) + COALESCE(sales_rs_res,0)';
-				elseif ($status >= 6 && $status <= 10) $kolom = 'COALESCE(cost_dr'.($status - 5).',0) + COALESCE(sales_rs'.($status - 5).',0)';
-				else $kolom = 'COALESCE(cost_dr,0) + COALESCE(sales_rs,0)';
-				break;
-			case 11: // Anestesi
-				$tabel = 'or_tarif_standard';
-				if ($status == 4) $kolom = 'COALESCE(cost_dr_ass_anas,0) + COALESCE(sales_rs_ass_anas,0)';
-				else $kolom = 'COALESCE(cost_dr_anas,0) + COALESCE(sales_rs_anas,0)';
-				break;
-			default:
-				return null;
-		}
-
-		if ($tabel == 'or_tarif_standard')
-		{
-			$kondisi = "otdkid = ".$base_id." AND hcid = ".$hcid;
-			if ($ttid > 0) $kondisi .= " AND ttid = ".$ttid;
-		}
-
-		$sql_tarif = "SELECT ".$kolom." FROM ".$tabel." WHERE ".$kondisi." AND periode_id = ".$periode_id;
-		$rs_rasio = $base->dbquery("SELECT
-				(".$sql_tarif." AND fgid = 4 ORDER BY 1 DESC LIMIT 1) AS tarif_jaminan,
-				(".$sql_tarif." AND fgid = ".$fgid_row." ORDER BY 1 DESC LIMIT 1) AS tarif_row");
-
-		if (!$rs_rasio || $rs_rasio->EOF) return null;
-		$tarif_jaminan	= floatval($rs_rasio->fields['tarif_jaminan']);
-		$tarif_row		= floatval($rs_rasio->fields['tarif_row']);
-		if ($tarif_jaminan <= 0 || $tarif_row <= 0) return null;
-
-		return $tarif_jaminan / $tarif_row;
-	}/*}}}*/
-	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-
 	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
 	/*
 	 * ======================================================================
@@ -3749,11 +3676,13 @@ echo '</pre>';
 	}/*}}}*/
 
 	/**
-	 * tipe dokter baris (registrasi hasil merge mengikuti registrasi asal baris), cadangan tipe dokter registrasi
+	 * tipe dokter baris (registrasi hasil merge mengikuti registrasi asal baris), cadangan tipe dokter registrasi.
+	 * $konteks['kolom_ttid_dokter'] (opsional): kolom acuan tipe dokter, default ttid_row_dokter
 	 */
 	private function ttid_tarif_jaminan_inhealt($row, $konteks)/*{{{*/
 	{
-		return $row['ttid_row_dokter'] != '' ? intval($row['ttid_row_dokter']) : intval($konteks['ttid_dokter_reg']);
+		$kolom_ttid = isset($konteks['kolom_ttid_dokter']) ? $konteks['kolom_ttid_dokter'] : 'ttid_row_dokter';
+		return $row[$kolom_ttid] != '' ? intval($row[$kolom_ttid]) : intval($konteks['ttid_dokter_reg']);
 	}/*}}}*/
 
 	/**
@@ -4002,6 +3931,70 @@ echo '</pre>';
 			$row['amount']		= $tarif_jaminan;
 		}
 		return true;
+	}/*}}}*/
+	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
+
+	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+	/*
+	 * ======================================================================
+	 * APLN SEMENTARA - KHUSUS CIBINONG, JANGAN DIBAWA KE SITE LAIN
+	 * task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
+	 * ======================================================================
+	 * Kebutuhan print ulang ke PLN: tarif RS salah (seharusnya tarif 2024, terpakai 2026),
+	 * sehingga print untuk registrasi di is_regpid_apln() diarahkan ke grup tarif APLN (fgid 8).
+	 *
+	 * TAKEOUT jika sudah selesai: hapus blok fungsi ini + pemanggil yang memakai *_apln()
+	 * di sub_printout_bill_printable_new (cari "is_regpid_apln": muat peta sebelum loop,
+	 * blok "else if" di loop, dan flag Grand Total).
+	 */
+
+	/** registrasi APLN yang print-nya diarahkan ke grup tarif APLN */
+	private function is_regpid_apln($regpid)/*{{{*/
+	{
+		return in_array(intval($regpid), array(1066884,946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406));
+	}/*}}}*/
+
+	/**
+	 * konteks APLN: grup tarif APLN (fgid 8), tipe dokter mengikuti dokter registrasi (ttid_dokter)
+	 */
+	private function konteks_tarif_apln($konteks)/*{{{*/
+	{
+		$konteks['fgid_jaminan']		= 8;
+		$konteks['kolom_ttid_dokter']	= 'ttid_dokter';
+		return $konteks;
+	}/*}}}*/
+
+	/**
+	 * peta tarif APLN: 'apln' = tarif grup APLN, 'rasio' = tarif untuk rasio Kamar Operasi/Operasi/Anestesi
+	 * (rasio APLN tetap mengacu ke grup jaminan pada $konteks, perilaku lama dipertahankan)
+	 */
+	private function muat_peta_tarif_apln($base, $rs, $konteks)/*{{{*/
+	{
+		return array(
+			'apln'	=> $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $this->konteks_tarif_apln($konteks)),
+			'rasio'	=> $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $konteks),
+		);
+	}/*}}}*/
+
+	/**
+	 * tarif APLN 1 baris billing:
+	 *   7 Kamar                       -> hotel_tarif grup APLN langsung (bukan rasio)
+	 *   9/10/11 Kamar OK/Operasi/Anestesi -> rasio terhadap grup jaminan pada $konteks
+	 *   lainnya                       -> ketentuan INHEALTH dengan grup tarif APLN
+	 */
+	private function hitung_tarif_apln($row, $peta, $konteks)/*{{{*/
+	{
+		$konteks_apln = $this->konteks_tarif_apln($konteks);
+		switch (intval($row['bphid']))
+		{
+			case 7:
+				return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta['apln'], $konteks_apln, $konteks_apln['fgid_jaminan']), 'tarif');
+			case 9:
+			case 10:
+			case 11:
+				return $this->tarif_jaminan_rasio($row, $peta['rasio'], $konteks);
+		}
+		return $this->hitung_tarif_jaminan_inhealt($row, $peta['apln'], $konteks_apln);
 	}/*}}}*/
 	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
 
@@ -4994,6 +4987,12 @@ else
                 if ($is_inhealt == 't' && $new_format != 1 && !$rs->EOF)
                         $peta_tarif_jaminan_inhealt = $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $konteks_tarif_jaminan_inhealt);
                 // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
+                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                // APLN sementara (MD-244464, khusus Cibinong) - takeout bersama fungsi *_apln()
+                $peta_tarif_apln = array();
+                if ($is_inhealt != 't' && $new_format != 1 && !$rs->EOF && $this->is_regpid_apln($regpid))
+                        $peta_tarif_apln = $this->muat_peta_tarif_apln($base, $rs, $konteks_tarif_jaminan_inhealt);
+                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
               if($rs->EOF)
                 {
                         $tpl->assign("row","<tr><td>tidak ada data</td></tr>");
@@ -5100,86 +5099,14 @@ else
                                         $is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                                 }
-				else if (in_array($regpid, array(1066884,946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406)) && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11)))
+                                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+                                // APLN sementara (MD-244464, khusus Cibinong) - takeout bersama fungsi *_apln()
+                                else if ($this->is_regpid_apln($regpid) && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11)))
                                 {
-					# SEMENTARA AJA INI MAH. kalo udah hapus seluruh else if nya
-					# kebutuhan nya untuk kirim print ke PLN nya, ada kesalahan tarif dari RS nya seharusnya tarif 2024 tapi malah 2026
-					# task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
-
-                                        $hcidnya = $rs->fields['hcid'];
-                                        if($rs->fields['current_dept_nr'] == 18) $hcidnya = 21;
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                        // registrasi hasil merge: tipe dokter mengikuti registrasi asal baris
-                                        $ttid_dokter_row = $rs->fields['ttid_dokter'] != '' ? $rs->fields['ttid_dokter'] : $ttid_dokter_reg;
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-                                        if ($rs->fields['bphid'] == 1)
-                                        {
-                                                $tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=8 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
-                                        }
-                                        elseif ($rs->fields['bphid'] == 3)
-                                        {
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                                $tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=8 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_row));
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-                                        }
-                                        elseif ($rs->fields['bphid'] == 4)
-                                        {
-                                                $tarif_inhealt = $base->dbGetOne("SELECT tarif FROM laboratory_tarif WHERE fgid=8 AND lpid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($rs->fields['hcid']));
-                                        }
-                                        elseif ($rs->fields['bphid'] == 5)
-                                        {
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                                // bill split Radiologi: baris Dokter = share DR (cost_dr), baris Sarana = share RS (sales_rs + cost_other)
-                                                // dari grup tarif jaminan; baris non-split tetap pakai tarif_khusus
-                                                if ($rs->fields['split_share'] == 'dr')
-                                                        $kolom_tarif_rad = "cost_dr";
-                                                elseif ($rs->fields['split_share'] == 'rs')
-                                                        $kolom_tarif_rad = "sales_rs + COALESCE(cost_other,0)";
-                                                else
-                                                        $kolom_tarif_rad = "tarif_khusus";
-                                                $tarif_inhealt = $base->dbGetOne("SELECT ".$kolom_tarif_rad." FROM radiologi_tarif WHERE fgid=8 AND rsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya));
-                                                // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-					}
-					elseif ($rs->fields['bphid'] == 7){
-						# kondisi untul APLN saja
-						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif) FROM hotel_tarif WHERE hcid = ".intval($rs->fields['base_id'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 8");
-					}
-					elseif ($rs->fields['bphid'] == 8){
-						# kondisi untuk APLN saja
-						$tarif_inhealt = $base->dbGetOne("SELECT COALESCE(tarif_khusus,0) + COALESCE(tarif_khusus_p,0) FROM doctor_tarif_visite WHERE pid = ".intval($rs->fields['base_id'])." AND hcid = ".intval($rs->fields['hcid_visite'])." AND periode_id = ".intval($rs->fields['periode_id'])." AND fgid = 8 ORDER BY 1 DESC LIMIT 1");
-					}
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
-                                        // Kamar/Visite/Kamar Operasi/Operasi/Anestesi: nominal sudah kena pengali (cito, prosentase dokter,
-                                        // urutan tindakan, use_type, extra bed) -> pakai rasio tarif grup jaminan / tarif grup saat baris di-harga
-                                        else
-                                        {
-                                                if ($vg_tipe=='a') $nilai_ori_row = $rs->fields['amount'];
-                                                elseif ($vg_tipe=='b') $nilai_ori_row = $vins_pay_type == 1 ? $rs->fields['amount'] : $rs->fields['potongan'];
-                                                else $nilai_ori_row = $rs->fields['amount'] + $rs->fields['potongan'];
-
-                                                $rasio_jaminan = $this->get_rasio_tarif_jaminan($base, $rs->fields, $fgid_pasien_billing);
-                                                if ($rasio_jaminan !== null)
-                                                        $tarif_inhealt = round(($nilai_ori_row + $rs->fields['discount']) * $rasio_jaminan);
-                                        }
-                                        // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
-
-                                        if ($tarif_inhealt !== null && $tarif_inhealt !== false)
-                                        {
-                                                $is_biaya_inhealt_override = true;
-                                                // Total = tarif inhealth (Biaya) - discount asli baris
-                                                // override amount & potongan supaya Total/Subtotal/Total Tagihan (semua turunan
-                                                // dari kedua field ini) ikut menyesuaikan juga
-                                                $rs->fields['potongan'] = $tarif_inhealt - $rs->fields['discount'];
-                                                $rs->fields['amount'] = $tarif_inhealt - $rs->fields['discount'];
-
-                                                // versi tanpa diskon: Total = tarif inhealth apa adanya, Nilai Pengurang tetap berlaku
-                                                if ($tanpa_diskon == 't')
-                                                {
-                                                        $rs->fields['potongan'] = $tarif_inhealt;
-                                                        $rs->fields['amount'] = $tarif_inhealt;
-                                                }
-                                        }
+                                        $tarif_inhealt = $this->hitung_tarif_apln($rs->fields, $peta_tarif_apln, $konteks_tarif_jaminan_inhealt);
+                                        $is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
                                 }
+                                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
 
                                 if ($vg_tipe=='a') { //bill patient
                                         $nilai = $rs->fields['amount'];
@@ -5852,7 +5779,9 @@ elseif ($vg_tipe=='c')  // ALL BILL
 		# SEMENTARA AJA INI MAH. kalo udah hapus seluruh else if nya
              	# kebutuhan nya untuk kirim print ke PLN nya, ada kesalahan tarif dari RS nya seharusnya tarif 2024 tapi malah 2026
              	# task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
-		if(in_array($regpid, array(1066884,946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406))) $show_grandtotal_inhealt = true;
+		// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
+		if ($this->is_regpid_apln($regpid)) $show_grandtotal_inhealt = true;
+		// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                 $total_admin_inhealt = $total_admin;
                 if ($show_grandtotal_inhealt && $total_admin != 0)
                 {
