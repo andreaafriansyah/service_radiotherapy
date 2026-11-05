@@ -12237,7 +12237,7 @@ class radiologi extends modules
 				'VWAKTU_SELESAI_PACS' =>  $rs->fields['waktu_selesai_pacs']? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
 				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_selesai'] ?: '-',
 				'VNAMA_DOKTER' => $rs->fields['nama_dokter'],
-				'VNO_ORDER'	=> $rs->fields['romid'],
+				'VNO_ORDER'	=> $this->get_admit_key($rs->fields['romid']),
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
