@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
-        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -365,6 +365,9 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
                                 get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
                                 ,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien
         , b.tester_id, b.is_pa
+        -- PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+        , f.ifirm_id
+        -- PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
         , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
         , (CASE
           WHEN bool_and(ay.signer_status = 1) THEN 2
@@ -456,7 +459,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		$tpl->assign('PREVNEXT','');
 	}
 
-	$kosong = "<tr bgcolor=\"#EEEEEE\"><td align=\"center\" colspan=\"13\">".$base->getLang('Tidak ada data')." <font color=\"red\">".$regpid." ".$locid." ".$name_real."</font>..</td></tr> ";
+	$kosong = "<tr bgcolor=\"#EEEEEE\"><td align=\"center\" colspan=\"19\">".$base->getLang('Tidak ada data')." <font color=\"red\">".$regpid." ".$locid." ".$name_real."</font>..</td></tr> ";
 	if($rs->EOF)
 	{
 		$tpl->assign(array(
@@ -477,6 +480,13 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 	$datauser = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_resend_wa_blast'");
 	$userpids = array_map('intval', explode(',', $datauser));
+
+	// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+	$ifirm_bpjs_list = array_filter(array_map('intval', explode(',', $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"))));
+	// Grup otorisasi kirim WA hasil penunjang (dicari lewat description, id bisa beda antar RS)
+	$autgid_send_wa = $base->dbGetOne("SELECT autgid FROM auth_group WHERE description = 'Otorisasi Kirim WA Hasil Penunjang'");
+	$tpl->assign('VAUTGID_WA', $autgid_send_wa);
+	// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
 
 	while(!$rs->EOF)
 	{
@@ -556,6 +566,23 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       }
     }
 
+    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+    // Pasien penjamin BPJS: checkbox pindah ke kolom Pilih WA JKN.
+    // Setiap checkbox diberi penanda jenis penjamin agar pengiriman lintas JKN / non JKN bisa dicegah di sisi JS.
+    $checkbox_jkn = '';
+    $color_jkn = '';
+    $is_penjamin_jkn = in_array((int)$rs->fields['ifirm_id'], $ifirm_bpjs_list);
+    $attr_penjamin = " data-jenis-penjamin='".($is_penjamin_jkn ? 'jkn' : 'non')."' onclick='cek_cross_penjamin(this)'";
+    $checkbox_real = str_replace("class='wa_kann'", "class='wa_kann'".$attr_penjamin, $checkbox_real);
+    if ($is_penjamin_jkn)
+    {
+      $checkbox_jkn = $checkbox_real;
+      $color_jkn = $color_real;
+      $checkbox_real = '';
+      $color_real = '';
+    }
+    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
+
     if($rs->fields['is_send_wa'] == 1){
       $is_send_wa = '<img src="images/ceklist.gif" style="margin-left:25px">';
     }
@@ -586,6 +613,10 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			'VCLASS' => $vclass,
 			'VCHECKBOX'             => $checkbox_real,
 	    		'VCOLORREAL'    => $color_real,
+			// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+			'VCHECKBOX_JKN'  => $checkbox_jkn,
+			'VCOLORREAL_JKN' => $color_jkn,
+			// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
 			'SUDAHSENDWA' => ($rs->fields['is_send_wa'] != 1) ? '' : $is_send_wa,
 			'VNO' => $no+$num,
 			'VNO_RM'		=>($rs->fields['pid'] == 0)?'Px Bebas':$this->get_medical_record_id($rs->fields['pid']),
