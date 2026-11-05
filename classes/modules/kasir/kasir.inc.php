@@ -28655,14 +28655,23 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 					  MAX(CASE WHEN confname = 'orjid_non_bedah' THEN data END) AS orjid_non_bedah
 					, MAX(CASE WHEN confname = 'id_makanan' THEN data END) AS id_makanan
 					, MAX(CASE WHEN confname = 'allianz_provid' THEN data END) AS allianz_provid
-					, MAX(CASE WHEN confname = 'allianz_provider_name' THEN data END) AS allianz_provider_name
 				FROM configs_rs
-				WHERE confname IN ('orjid_non_bedah','id_makanan','allianz_provid','allianz_provider_name')");
+				WHERE confname IN ('orjid_non_bedah','id_makanan','allianz_provid')");
 
-		$orjid_non_bedah       = $rs_conf->fields['orjid_non_bedah'];
-		$id_makanan            = $rs_conf->fields['id_makanan'];
-		$allianz_provid        = $rs_conf->fields['allianz_provid'];
-		$allianz_provider_name = $rs_conf->fields['allianz_provider_name'];
+		$orjid_non_bedah = $rs_conf->fields['orjid_non_bedah'];
+		$id_makanan      = $rs_conf->fields['id_makanan'];
+
+		// PROVID diisi dari config 'allianz_provid' (script insert-nya: update_sql/PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz.sql)
+		$allianz_provid = $rs_conf->fields['allianz_provid'];
+
+		// PROVIDER_NAME hardcode nama RS, wajib disesuaikan per site saat rollout :
+		//   OSENCI-000  RS SENTRA MEDIKA CIBINONG
+		//   OSENMM-000  RS SENTRA MEDIKA MINAHASA UTARA
+		//   OSENME-000  RS SENTRA MEDIKA CISALAK
+		//   OSENME-000  RS SENTRA MEDIKA CIKARANG
+		//   OSENME-000  RS SENTRA MEDIKA HARAPAN BUNDA
+		//   OSENME-000  RS SENTRA MEDIKA GEMPOL
+		$allianz_provider_name = 'RS SENTRA MEDIKA CIBINONG';
 		// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 
 		$sql    = "select
