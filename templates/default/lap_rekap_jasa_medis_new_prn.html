@@ -4,6 +4,12 @@
         margin-top: -1.5cm;
     }
 </style>
+<style type="text/css">
+    .table-content {
+        font-size: 8pt !important;
+        font-family: 'Tw Cen MT', sans-serif !important;
+    }
+</style>
 <script type="text/javascript">
     function changePeriode () {
         var key = $('#periode').val();
@@ -21,103 +27,107 @@
 </script>
 
 <!-- B: Functions -->
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
 <div id="functions">
     <ul>
         <li><a href="#" onclick="hidePeriode();">Print This Page</a></li>
         <li><a href="#" onclick="window.close();">Close Page</a></li>
     </ul>
 </div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
 <!-- E: Functions -->
 
 <!-- B: Print View -->
 <div id="previews">
 
-	<h2 class="bdr">
-        <span class="rgt"><span class="til">PERIODE</span><span>{VBLN} {VYEAR}</span></span>
-        {JUDUL}
-    </h2>
+	<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        {header_print}
+        <div style="font-size:13pt;">{JUDUL}</div>
+        <div style="font-size:11pt;">Periode: {VTGL1} s.s. {VTGL2}</div>
+    </div>
 
     <table width="100%" class="bdr1 pad">
         <thead>
             <tr>
-                <th rowspan="2">No.</th>
-                <th rowspan="2">{Nama Dokter}</th>
-		<th rowspan="2">{{NPWP}}</th>
-                <th colspan="2" {hidedetail}>Pembayaran</th>
-                <th rowspan="2" {hidedetail}>{{Guarantee Income}}</th>
-                <th rowspan="2" {hidedetail}>{Penambahan}</th>
-                <th rowspan="2" {hidedetail}>{Pengurangan}</th>
-                <th rowspan="2" {hiderekapsimple}>BRUTO</th>
-                <th rowspan="2" {hidedetail}>{Jasa Kena Pajak}</th>
-                <th rowspan="2" {hideme} {hidedetail}>JKP RI</th>
-                <th rowspan="2" {hideme} {hidedetail}>JKP RJ</th>
-                <th rowspan="2" {hideme} {hidedetail}>Jasa RS RI</th>
-                <th rowspan="2" {hideme} {hidedetail}>Jasa RS RJ</th>
+                <th class="table-content" rowspan="2">No.</th>
+                <th class="table-content" rowspan="2">{Nama Dokter}</th>
+		<th class="table-content" rowspan="2">{{NPWP}}</th>
+                <th class="table-content" colspan="2" {hidedetail}>Pembayaran</th>
+                <th class="table-content" rowspan="2" {hidedetail}>{{Guarantee Income}}</th>
+                <th class="table-content" rowspan="2" {hidedetail}>{Penambahan}</th>
+                <th class="table-content" rowspan="2" {hidedetail}>{Pengurangan}</th>
+                <th class="table-content" rowspan="2" {hiderekapsimple}>BRUTO</th>
+                <th class="table-content" rowspan="2" {hidedetail}>{Jasa Kena Pajak}</th>
+                <th class="table-content" rowspan="2" {hideme} {hidedetail}>JKP RI</th>
+                <th class="table-content" rowspan="2" {hideme} {hidedetail}>JKP RJ</th>
+                <th class="table-content" rowspan="2" {hideme} {hidedetail}>Jasa RS RI</th>
+                <th class="table-content" rowspan="2" {hideme} {hidedetail}>Jasa RS RJ</th>
                 <!--th rowspan="2">Gross Income Opening Balance</th>
                 <th rowspan="2">Income Tax 21 Opening Balance</th-->
-                <th rowspan="2" {hiderekapsimple}>{Pajak}</th>
-                <th rowspan="2" {hidedetail} style="display: none;">Credit Card</th>
-                <th rowspan="2" {hidedetail} style="display: none;">Keskar</th>
-                <th rowspan="2" {hidedetail}>Add/Less Setelah Pajak</th>
-                <th rowspan="2" {hidedetail}>Hutang Pengobatan</th>
-                <th rowspan="2">NETTO</th>
-                <th rowspan="2">No Rek</th>
+                <th class="table-content" rowspan="2" {hiderekapsimple}>{Pajak}</th>
+                <th class="table-content" rowspan="2" {hidedetail} style="display: none;">Credit Card</th>
+                <th class="table-content" rowspan="2" {hidedetail} style="display: none;">Keskar</th>
+                <th class="table-content" rowspan="2" {hidedetail}>Add/Less Setelah Pajak</th>
+                <th class="table-content" rowspan="2" {hidedetail}>Hutang Pengobatan</th>
+                <th class="table-content" rowspan="2">NETTO</th>
+                <th class="table-content" rowspan="2">No Rek</th>
             </tr>
             <tr {hidedetail}>
-                <th>RI</th>
-                <th>RJ</th>
+                <th class="table-content">RI</th>
+                <th class="table-content">RJ</th>
             </tr>
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr>
-                <td>{vno}</td>
-                <td>{vdokter}</td>
-		<td>{vnpwp}</td>
-                <td align="right" {hidedetail}>{vtunai_ri}</td>
-                <td align="right" {hidedetail}>{vtunai_rj}</td>
-                <td align="right" {hidedetail}>{vguarantee}</td>
-                <td align="right" {hidedetail}>{vpenambahan}</td>
-                <td align="right" {hidedetail}>{vpengurangan}</td>
-                <td align="right" {hiderekapsimple}>{vgross}</td>
-                <td align="right" {hidedetail}>{vjasa_kena_pajak}</td>
-                <td align="right" {hideme} {hidedetail}>{vjkp_ri}</td>
-                <td align="right" {hideme} {hidedetail}>{vjkp_rj}</td>
-                <td align="right" {hideme} {hidedetail}>{vjasars_ri}</td>
-                <td align="right" {hideme} {hidedetail}>{vjasars_rj}</td>
+                <td class="table-content">{vno}</td>
+                <td class="table-content">{vdokter}</td>
+		<td class="table-content">{vnpwp}</td>
+                <td class="table-content" align="right" {hidedetail}>{vtunai_ri}</td>
+                <td class="table-content" align="right" {hidedetail}>{vtunai_rj}</td>
+                <td class="table-content" align="right" {hidedetail}>{vguarantee}</td>
+                <td class="table-content" align="right" {hidedetail}>{vpenambahan}</td>
+                <td class="table-content" align="right" {hidedetail}>{vpengurangan}</td>
+                <td class="table-content" align="right" {hiderekapsimple}>{vgross}</td>
+                <td class="table-content" align="right" {hidedetail}>{vjasa_kena_pajak}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vjkp_ri}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vjkp_rj}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vjasars_ri}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vjasars_rj}</td>
                 <!--td align="right">{vgrossopenbalance}</td>
                 <td align="right">{vpphpenbalance}</td-->
-                <td align="right" {hiderekapsimple}>{vpajak}</td>
-                <td align="right" {hidedetail} style="display: none;">{vcc}</td>
-                <td align="right" {hidedetail} style="display: none;">{vkeskar}</td>
-                <td align="right" {hidedetail}>{vaddlass_after}</td>
-                <td align="right" {hidedetail}>{vhutang_pengobatan}</td>
-                <td align="right">{vnetto}</td>
-                <td align="left">{vnorek}</td>
+                <td class="table-content" align="right" {hiderekapsimple}>{vpajak}</td>
+                <td class="table-content" align="right" {hidedetail} style="display: none;">{vcc}</td>
+                <td class="table-content" align="right" {hidedetail} style="display: none;">{vkeskar}</td>
+                <td class="table-content" align="right" {hidedetail}>{vaddlass_after}</td>
+                <td class="table-content" align="right" {hidedetail}>{vhutang_pengobatan}</td>
+                <td class="table-content" align="right">{vnetto}</td>
+                <td class="table-content" align="left">{vnorek}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
             <tr>
-                <td align="right" colspan="2"><strong>TOTAL</strong></td>
-                <td align="right" {hidedetail}><strong>{vtot_tunai_ri}</strong></td>
-                <td align="right" {hidedetail}><strong>{vtot_tunai_rj}</strong></td>
-                <td align="right" {hidedetail}><strong>{vtot_guarantee_income}</strong></td>
-                <td align="right" {hidedetail}><strong>{vtot_penambahan}</strong></td>
-                <td align="right" {hidedetail}><strong>{vtot_pengurangan}</strong></td>
-                <td align="right" {hiderekapsimple}><strong>{vtot_gross}</strong></td>
-                <td align="right" {hidedetail}><strong>{vtot_jasa_kena_pajak}</strong></td>
-                <td align="right" {hideme} {hidedetail}>{vtotjkp_ri}</td>
-                <td align="right" {hideme} {hidedetail}>{vtotjkp_rj}</td>
-                <td align="right" {hideme} {hidedetail}>{vtotjasars_ri}</td>
-                <td align="right" {hideme} {hidedetail}>{vtotjasars_rj}</td>
+                <td class="table-content" align="right" colspan="2"><strong>TOTAL</strong></td>
+                <td class="table-content" align="right" {hidedetail}><strong>{vtot_tunai_ri}</strong></td>
+                <td class="table-content" align="right" {hidedetail}><strong>{vtot_tunai_rj}</strong></td>
+                <td class="table-content" align="right" {hidedetail}><strong>{vtot_guarantee_income}</strong></td>
+                <td class="table-content" align="right" {hidedetail}><strong>{vtot_penambahan}</strong></td>
+                <td class="table-content" align="right" {hidedetail}><strong>{vtot_pengurangan}</strong></td>
+                <td class="table-content" align="right" {hiderekapsimple}><strong>{vtot_gross}</strong></td>
+                <td class="table-content" align="right" {hidedetail}><strong>{vtot_jasa_kena_pajak}</strong></td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vtotjkp_ri}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vtotjkp_rj}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vtotjasars_ri}</td>
+                <td class="table-content" align="right" {hideme} {hidedetail}>{vtotjasars_rj}</td>
                 <!--td align="right">{vgrossopenbalance}</td>
                 <td align="right">{vpphpenbalance}</td-->
-                <td align="right" {hiderekapsimple}><strong>{vtot_pajak}</strong></td>
-                <td align="right" {hidedetail} style="display: none;"><strong>{vtot_cc}</strong></td>
-                <td align="right" {hidedetail} style="display: none;"><strong>{vtot_keskar}</strong></td>
-                <td align="right" {hidedetail}>{vtotaddlass_after}</td>
-                <td align="right" {hidedetail}>{vtothutang_pengobatan}</td>
-                <td align="right"><strong>{vtot_netto}</strong></td>
-                <td align="right"><strong>&nbsp;</strong></td>
+                <td class="table-content" align="right" {hiderekapsimple}><strong>{vtot_pajak}</strong></td>
+                <td class="table-content" align="right" {hidedetail} style="display: none;"><strong>{vtot_cc}</strong></td>
+                <td class="table-content" align="right" {hidedetail} style="display: none;"><strong>{vtot_keskar}</strong></td>
+                <td class="table-content" align="right" {hidedetail}>{vtotaddlass_after}</td>
+                <td class="table-content" align="right" {hidedetail}>{vtothutang_pengobatan}</td>
+                <td class="table-content" align="right"><strong>{vtot_netto}</strong></td>
+                <td class="table-content" align="right"><strong>&nbsp;</strong></td>
             </tr>
         </tbody>
     </table>
@@ -125,7 +135,7 @@
     <div id="ftr" class="tp4">
         <div class="wpr">
             <div>
-                <p align="center">
+                <p align="center" class="table-content">
                     {RSCITY}, {MYDATE}<br>
                     Dibuat,<br>
                     <br>

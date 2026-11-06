@@ -1823,7 +1823,7 @@ class rekap_jasa_medis extends keuangan
 
 		if ($rs->EOF)
 			$tpl->assign(array(
-				'row'		=> $base->getLang('Tidak ada data'),
+				'row'		=> '<tr><td colspan="21" class="table-content">Tidak ada data.</td></tr>',
 				'PREVNEXT'	=> '',
 			));
 		else {
@@ -1966,6 +1966,8 @@ class rekap_jasa_medis extends keuangan
 			'SELECT_0'				=> $cbistatus == '0' ? 'selected="selected"' : '',
 			'SELECT_2'				=> $cbistatus == '2' ? 'selected="selected"' : '',
 			'SELECT_4'				=> $cbistatus == '4' ? 'selected="selected"' : '',
+			'header_excel'		=> ($excel) ? $this->temp_kop_excel($base) : '',
+			'header_print'		=> ($prn) ? $this->temp_kop_surat($base) : '',
 		));
 
     	$this->tpl =& $tpl;
