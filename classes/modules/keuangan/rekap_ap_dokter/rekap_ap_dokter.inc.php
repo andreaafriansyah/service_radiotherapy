@@ -1220,37 +1220,37 @@ class rekap_ap_dokter extends keuangan
 
 	if($npwp=='' && $doctor_id != '')
 				$ket_kenaikan = "<tr>
-				                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='5' class='label'> Dokter : ".$nama_dok." tidak memiliki NPWP</td>
-				                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;'  colspan='14'><font color='red'>Naik 20%</font></td>
+				                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> Dokter : ".$nama_dok." tidak memiliki NPWP</td>
+				                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;'  colspan='14'><font color='red'>Naik 20%</font></td>
 				                </tr>";
 	$ket_tarif = "<thead>
 	                <tr>
-	                        <Th style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='20' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
+	                        <Th style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='20' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
 	                </tr>
                 </thead>
                 ".$ket_kenaikan."
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif <= Rp. 60.000.000,-</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;'  colspan='15'> 5%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif <= Rp. 60.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;'  colspan='15'> 5%</td>
 
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 60.000.000,- <= Rp. 250.000.000,- </td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 15%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 60.000.000,- <= Rp. 250.000.000,- </td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 15%</td>
 
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 25%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 25%</td>
 
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,- <= Rp. 5.000.000.000</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 30%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,- <= Rp. 5.000.000.000</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 30%</td>
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 5.000.000.000,-</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 35%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 5.000.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 35%</td>
                 </tr>
 	";
 
@@ -1258,28 +1258,28 @@ class rekap_ap_dokter extends keuangan
                 $ket_tarif = "
                 <thead>
 	                <tr>
-	                        <Th style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='19' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
+	                        <Th style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='19' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
 	                </tr>
                 </thead>
                 ".$ket_kenaikan."
 								<tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;'  colspan='15'> 5%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;'  colspan='15'> 5%</td>
 
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 15%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 15%</td>
 
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 25%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 25%</td>
 
                 </tr>
                 <tr>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
-                        <td style='font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;' colspan='15'> 30%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 30%</td>
                 </tr>
                 ";
         }
