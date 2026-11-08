@@ -1,0 +1,66 @@
+<!-- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START -->
+<!-- start setup_persentase_tarif_operasi.html -->
+<style>
+/* tabel memakai rowspan: tanpa strp (stripe/hover per baris) & border tiap sel dibuat halus */
+#tbl_persentase_tarif_operasi tbody td{
+	border: 1px solid #E5E5E5;
+}
+/* judul kolom tabel rata tengah */
+#tbl_persentase_tarif_operasi thead th{
+	text-align: center;
+}
+</style>
+<div class="general-container">
+	<table width="100%" class="typ1" id="tbl_persentase_tarif_operasi">
+		<div class="header">{TITLE}</div>
+		<thead>
+			<tr>
+				<th rowspan="2" width="40">{NO}</th>
+				<th rowspan="2">{GROUP_TARIF}</th>
+				<th rowspan="2">{PENJAMIN}</th>
+				<th colspan="2">{KETENTUAN}</th>
+				<th rowspan="2">{KETENTUAN_KAMAR}</th>
+				<th rowspan="2" width="70">{KAMAR_OK}</th>
+				<th rowspan="2" width="90">{TINDAKAN_KE}</th>
+				<th colspan="5">{TIM_OPERASI}</th>
+				<th rowspan="2" width="130">{TERAKHIR_DIUBAH}</th>
+				<th rowspan="2" width="60"></th>
+			</tr>
+			<tr>
+				<th width="40">{NO}</th>
+				<th>{KRITERIA}</th>
+				<th width="9%" style="{ODC_STYLE_1}">{ODC_LABEL_1}</th>
+				<th width="9%" style="{ODC_STYLE_2}">{ODC_LABEL_2}</th>
+				<th width="9%" style="{ODC_STYLE_3}">{ODC_LABEL_3}</th>
+				<th width="9%" style="{ODC_STYLE_4}">{ODC_LABEL_4}</th>
+				<th width="9%" style="{ODC_STYLE_5}">{ODC_LABEL_5}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row_kosong -->
+			<tr>
+				<td colspan="16" align="center">{DATA_KOSONG}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row_kosong -->
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				{VCELL_HEADER}
+				{VCELL_KRITERIA}
+				{VCELL_KAMAR}
+				<td align="center">{VTINDAKAN_KE}</td>
+				<td align="center" style="{VSTYLE_1}">{VP_1}</td>
+				<td align="center" style="{VSTYLE_2}">{VP_2}</td>
+				<td align="center" style="{VSTYLE_3}">{VP_3}</td>
+				<td align="center" style="{VSTYLE_4}">{VP_4}</td>
+				<td align="center" style="{VSTYLE_5}">{VP_5}</td>
+				{VCELL_EDIT}
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+	<br>
+	<input class="btn btn-primary" name="tambah" type="button" value="{TAMBAH}"
+		onclick="window.location.replace('?mod=operasi_jenis&cmd=setup_peresentase_tarif_operasi_form&act=tambah&{SID}');" />
+</div>
+<!-- end setup_persentase_tarif_operasi.html -->
+<!-- FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END -->

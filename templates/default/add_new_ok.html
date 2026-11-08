@@ -505,6 +505,23 @@ function cek_form()
 			}
 		}
 	}
+
+	// FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START
+	// peringatan bila checkbox Sayatan sama belum dicentang (mempengaruhi persentase biaya operasi)
+	var chkSayatanSama = document.getElementById('is_lubangsama');
+	if (chkSayatanSama && !chkSayatanSama.checked)
+	{
+		if (!confirm("Checkbox Sayatan sama belum dicentang.\nTindakan akan dihitung sebagai Beda Sayatan.\n\nLanjutkan simpan?"))
+		{
+			//enable button
+			btnsimpan.value = "{SIMPAN}";
+			btnsimpan.disabled = false;
+			btnbatal.disabled = false;
+
+			return false;
+		}
+	}
+	// FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
 		
 	frm.submit();
 }
