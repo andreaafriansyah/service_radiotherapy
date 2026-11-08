@@ -816,11 +816,13 @@
 
       $_JWT = create_token();
 
-      $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr, ifirm_id, b.dept_code, c.sep 
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START : tambah bpjs_dept_code (dept registrasi) & poli_tujuan (dept SEP) untuk konfirmasi rencana kontrol
+      $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr, ifirm_id, b.dept_code, c.sep, b.bpjs_dept_code, c.poli_tujuan 
 	      			FROM regpatient a 
 				JOIN department b ON a.current_dept_nr = b.did 
 				LEFT JOIN verifikasi_bpjs c ON a.regpid = c.regpid
 				WHERE a.regpid = $regpid");
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
       
       $ifirm = $data_regis->fields['ifirm_id'];
 
@@ -878,7 +880,15 @@
       }
 
       //NEW NEXT PATIENT
-      $cek_soap = $base->dbGetone("SELECT odid FROM ops_diagnosa  WHERE regpid = ".$regpid." AND doctor_id = ".$this->S['userdata']->pid);
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START : satu query ops_diagnosa untuk cek SOAP dokter ini sekaligus SOAP pertama di registrasi
+      $rs_soap_reg = $base->dbQuery("SELECT MAX(odid) AS odid_reg,
+                                            MAX(CASE WHEN doctor_id = ".$this->S['userdata']->pid." THEN odid END) AS odid_dokter
+                                     FROM ops_diagnosa
+                                     WHERE regpid = ".$regpid);
+
+      $cek_soap     = $rs_soap_reg->fields['odid_dokter'];
+      $soap_pertama = $rs_soap_reg->fields['odid_reg'];
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
       //NEW NEXT PATIENT
 
       //CEK PAKET ASKEP ATAU TIDAK
@@ -1037,6 +1047,19 @@
         $disp_rk = 'none';
       }
 
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+      /* konfirmasi buat rencana kontrol saat simpan SOAP:
+         hanya pasien BPJS rawat jalan, dept SEP = dept registrasi,
+         dan baru muncul sekali yaitu pada simpan SOAP pertama di registrasi ini */
+      $poli_sep   = trim($data_regis->fields['poli_tujuan']);
+      $poli_regis = trim($data_regis->fields['bpjs_dept_code']);
+      $rk_confirm = 'f';
+      if ( $disp_bpjs == '' && $inpatient != 't' && trim($sep) != '' && $poli_sep != '' && $poli_sep == $poli_regis && $soap_pertama == '' )
+      {
+        $rk_confirm = 't';
+      }
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
+
       //B: icare_jkn
       if($this->S['userdata']->pid == 1) // Info dari tim adhoc, katanya untuk admin pid 1 tetep boleh
         $kode_dokter = $base->dbGetOne("SELECT a.kd_dpjp FROM emp a, regpatient b WHERE a.pid = b.doctor_id AND b.regpid = ".$regpid);
@@ -1049,6 +1072,9 @@
       	'VDIS_BPJS'     => $disp_bpjs,
         'VDIS_RK'       => $disp_rk,
         'SEP'           => $sep,
+        // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+        'VRK_CONFIRM'   => $rk_confirm,
+        // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
         'REGPID'        => $regpid,
       ));
       //E: icare_jkn
