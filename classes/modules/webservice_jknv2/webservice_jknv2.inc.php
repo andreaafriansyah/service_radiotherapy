@@ -3498,7 +3498,7 @@ class webservice_jknv2 extends Modules
 
           $cek_double  = $base->dbQuery("SELECT xx.peid FROM (
               -- B: Cek yg masih data perjanjian
-              (SELECT peid
+              (SELECT peid, no_referensi_jkn
                                                   FROM perjanjian
                                                   WHERE 1=1 -- no_referensi_jkn = '{$nomorreferensi}'
                                                   AND DATE(tgl_janji) = DATE('{$time}')
@@ -3506,6 +3506,7 @@ class webservice_jknv2 extends Modules
                                                   AND pid = '".$rs_pasien->fields['pid']."'
               --AND dsid = ".$dsid."
               AND doctor_id = ".$docs."
+	      AND ifirm_id IN (".$this->ifirm_bpjs_hardcode.")
               )
               -- E: Cek yg masih data perjanjian
               /*
@@ -3528,7 +3529,18 @@ class webservice_jknv2 extends Modules
 							WHERE dsid = ".$dsid);
       //B: Bloking kalo sudah ada di perjanjian
       if(!$cek_double->EOF){
-        $rs_janji_lama = $base->dbQuery("SELECT * FROM perjanjian WHERE peid = ".$cek_double->fields['peid']);
+	      if($cek_double->fields['no_referensi_jkn'] == $nomorreferensi){
+		      $message = 'Nomor referensi '.$nomorreferensi.' sudah memiliki antrean pada tanggal dan dokter yang sama';
+	      }else{
+		      $message = 'Nomor Antrean Hanya Dapat Diambil 1 Kali Pada Tanggal dan Dokter Yang Sama';
+	      }
+	      $code = 201;
+	      $data_meta['message'] = $message;
+	      $data_meta['code'] = $code;
+	      $data['metadata'] = $data_meta;
+	      die(json_encode($data));
+
+        /*$rs_janji_lama = $base->dbQuery("SELECT * FROM perjanjian WHERE peid = ".$cek_double->fields['peid']);
 
 				$data_update_janji['kode_booking_jkn'] = $kode_booking;
 				$data_update_janji['no_referensi_jkn'] = $nomorreferensi;
@@ -3573,7 +3585,7 @@ class webservice_jknv2 extends Modules
 				$data_meta['code']    = $code;
 				$d['response'] = $data_resp;
 				$d['metadata'] = $data_meta;
-				die(json_encode($d));
+				die(json_encode($d));*/
       }
       //E: Bloking kalo sudah ada di perjanjian
 
