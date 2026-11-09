@@ -967,6 +967,8 @@ class rekap_ap_dokter extends keuangan
           'VADDR'     => $addr_dok,
           'JENISLAP'    => $base->getLang('Jenis Laporan'),
 					'KETPPH'		=> ($ryear < 2024) ? 'SETAHUN' : 'SEBULAN',
+					'header_excel' => ($xls == 'yes') ? $this->temp_kop_excel($base) : '',
+					'header_print' => ($print == 'yes') ? $this->temp_kop_surat($base) : '',
         ));
 
         $bulan = array('', 'JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGUS', 'SEP', 'OKT', 'NOV', 'DES');
@@ -1181,29 +1183,29 @@ class rekap_ap_dokter extends keuangan
 		$tot_ap_after_pajak = round($rl[$i + 1]->fields['jasa_dokter']) + round($before_tax_Debet) - round($before_tax_Credit) + round($after_tax_Debet) - round($after_tax_Credit) - round($paid_tax);
 
 
-                if((int)$thn >= 2022) {$tarif_1_d = '<td align="right">'.$this->format_money($base,$tarif_1).'</td>';}
+                if((int)$thn >= 2022) {$tarif_1_d = '<td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$tarif_1).'</td>';}
                 else {$tarif_1_d = '';}
 								$isian .= '<tr>
-                      <td align="center">'.$bulan[$bln_ap].'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['guarantee_income']).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['jasa_dokter']).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['jasa_dokter_kena_pajak']).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $before_tax_Debet).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $before_tax_Credit).'</td>
-											<td {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['gross_addless']).'</td>
-                      <td align="right">'.$this->format_money($base, $curr_gross_income).'</td>
-                      <td align="right">'.$this->format_money($base, $total_jasa_dokter_setahun).'</td>
-                      <td align="right">'.$this->format_money($base, $taxable_income_text).'</td>
-                      <td align="right">'.$this->format_money($base,$tarif_5).'</td>
-                      <td align="right">'.$this->format_money($base,$tarif_4).'</td>
-                      <td align="right">'.$this->format_money($base,$tarif_3).'</td>
-                      <td align="right">'.$this->format_money($base,$tarif_2).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="center">'.$bulan[$bln_ap].'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['guarantee_income']).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['jasa_dokter']).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['jasa_dokter_kena_pajak']).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $before_tax_Debet).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $before_tax_Credit).'</td>
+											<td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['gross_addless']).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base, $curr_gross_income).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base, $total_jasa_dokter_setahun).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base, $taxable_income_text).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$tarif_5).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$tarif_4).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$tarif_3).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$tarif_2).'</td>
                       '.$tarif_1_d.'
-                      <td align="right">'.$this->format_money($base,$tax).'</td>
-                      <td align="right">'.$this->format_money($base,$paid_tax).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $after_tax_Debet).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $after_tax_Credit).'</td>
-                      <td {VDISP} align="right">'.$this->format_money($base, $tot_ap_after_pajak).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$tax).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" align="right">'.$this->format_money($base,$paid_tax).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $after_tax_Debet).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $after_tax_Credit).'</td>
+                      <td style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;" {VDISP} align="right">'.$this->format_money($base, $tot_ap_after_pajak).'</td>
                       </tr>';
           $rl[$i + 1]->MoveNext();
         }
@@ -1218,37 +1220,37 @@ class rekap_ap_dokter extends keuangan
 
 	if($npwp=='' && $doctor_id != '')
 				$ket_kenaikan = "<tr>
-				                        <td colspan='5' class='label'> Dokter : ".$nama_dok." tidak memiliki NPWP</td>
-				                        <td  colspan='14'><font color='red'>Naik 20%</font></td>
+				                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> Dokter : ".$nama_dok." tidak memiliki NPWP</td>
+				                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;'  colspan='14'><font color='red'>Naik 20%</font></td>
 				                </tr>";
 	$ket_tarif = "<thead>
 	                <tr>
-	                        <Th colspan='20' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
+	                        <Th style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='20' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
 	                </tr>
                 </thead>
                 ".$ket_kenaikan."
                 <tr>
-                        <td colspan='5' class='label'> DPP PPh 21 Kumulatif <= Rp. 60.000.000,-</td>
-                        <td  colspan='15'> 5%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif <= Rp. 60.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;'  colspan='15'> 5%</td>
 
                 </tr>
                 <tr>
-                        <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 60.000.000,- <= Rp. 250.000.000,- </td>
-                        <td colspan='15'> 15%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 60.000.000,- <= Rp. 250.000.000,- </td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 15%</td>
 
                 </tr>
                 <tr>
-                        <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
-                        <td colspan='15'> 25%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 25%</td>
 
                 </tr>
                 <tr>
-                        <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,- <= Rp. 5.000.000.000</td>
-                        <td colspan='15'> 30%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,- <= Rp. 5.000.000.000</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 30%</td>
                 </tr>
                 <tr>
-                        <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 5.000.000.000,-</td>
-                        <td colspan='15'> 35%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 5.000.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 35%</td>
                 </tr>
 	";
 
@@ -1256,28 +1258,28 @@ class rekap_ap_dokter extends keuangan
                 $ket_tarif = "
                 <thead>
 	                <tr>
-	                        <Th colspan='19' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
+	                        <Th style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='19' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
 	                </tr>
                 </thead>
                 ".$ket_kenaikan."
 								<tr>
-                        <td colspan='4' class='label'> DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
-                        <td  colspan='15'> 5%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;'  colspan='15'> 5%</td>
 
                 </tr>
                 <tr>
-                        <td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
-                        <td colspan='15'> 15%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 15%</td>
 
                 </tr>
                 <tr>
-                        <td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
-                        <td colspan='15'> 25%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 25%</td>
 
                 </tr>
                 <tr>
-                        <td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
-                        <td colspan='15'> 30%</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
+                        <td style='font-size: 8pt !important; font-family: \"Tw Cen MT\", sans-serif !important;' colspan='15'> 30%</td>
                 </tr>
                 ";
         }
@@ -1286,7 +1288,7 @@ class rekap_ap_dokter extends keuangan
           'VDISP' => $type_report == 2 ? 'style="display: none;"' : '',
 	  'NOW' => $dp->dbtstamp2stringina(date('Y-m-d')),
 	  'VKET_TARIF' => $ket_tarif,
-          'VHTARIF35' => ((int)$ryear >= 2022 ) ? '<Th>35</Th>' : '',
+          'VHTARIF35' => ((int)$ryear >= 2022 ) ? '<Th style="font-size: 8pt !important; font-family: \'Tw Cen MT\', sans-serif !important;">35</Th>' : '',
           'VJUMTARIF' => ((int)$ryear >= 2022 ) ? 5 : 4,
         ));
 
