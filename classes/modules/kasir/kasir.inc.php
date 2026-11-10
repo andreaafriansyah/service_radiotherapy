@@ -28650,9 +28650,29 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 		}
 		# E : FT-173672-TC64011-RSUBJ
 
-		$orjid_non_bedah = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'orjid_non_bedah'");
+		// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+		$rs_conf = $base->dbquery("SELECT
+					  MAX(CASE WHEN confname = 'orjid_non_bedah' THEN data END) AS orjid_non_bedah
+					, MAX(CASE WHEN confname = 'id_makanan' THEN data END) AS id_makanan
+					, MAX(CASE WHEN confname = 'allianz_provid' THEN data END) AS allianz_provid
+				FROM configs_rs
+				WHERE confname IN ('orjid_non_bedah','id_makanan','allianz_provid')");
 
-		$id_makanan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'id_makanan'");
+		$orjid_non_bedah = $rs_conf->fields['orjid_non_bedah'];
+		$id_makanan      = $rs_conf->fields['id_makanan'];
+
+		// PROVID diisi dari config 'allianz_provid' (script insert-nya: update_sql/PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz.sql)
+		$allianz_provid = $rs_conf->fields['allianz_provid'];
+
+		// PROVIDER_NAME hardcode nama RS, wajib disesuaikan per site saat rollout :
+		//   OSENCI-000  RS SENTRA MEDIKA CIBINONG
+		//   OSENMM-000  RS SENTRA MEDIKA MINAHASA UTARA
+		//   OSENME-000  RS SENTRA MEDIKA CISALAK
+		//   OSENME-000  RS SENTRA MEDIKA CIKARANG
+		//   OSENME-000  RS SENTRA MEDIKA HARAPAN BUNDA
+		//   OSENME-000  RS SENTRA MEDIKA GEMPOL
+		$allianz_provider_name = 'RS SENTRA MEDIKA CIBINONG';
+		// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 
 		$sql    = "select
 							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
@@ -28677,8 +28697,16 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							else bpr.base_id::varchar end ) as servicecode
 							, bpr.bphid
 							{$jns_detail_select_desc}
-							, case when r.is_inpatient = 't' then va.hcid else 0 end as servicecode_kelas
-							, case when r.is_inpatient = 't' then va.class_name else 'RAWAT JALAN' end as kelas
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+							-- kelas mengikuti kelas tarif saat item diinput (bpr.hcid), bukan kelas bed terakhir pasien.
+							-- hcid = 0 berarti item diinput saat pasien belum masuk kamar -> pakai dept registrasi asalnya (18 = IGD).
+							-- khusus biaya kamar (bphid 7), kelasnya diambil dari base_id (= hcid kamar yang ditagih), karena
+							-- bpr.hcid menyimpan kelas pasien saat input yang bisa beda dari kelas Room Charge-nya.
+							, (CASE WHEN bpr.bphid = 7 THEN COALESCE(hc.class_name, 'RAWAT JALAN')
+									WHEN COALESCE(bpr.hcid,0) = 0 AND rsrc.current_dept_nr = 18 THEN 'IGD'
+									ELSE COALESCE(hcb.class_name, 'RAWAT JALAN')
+								END) as kelas
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 							, case when ot.orjid NOT IN ($orjid_non_bedah) then 'RUANG BEDAH (SURGERY)' 
 								else 'RUANG NON BEDAH (NON SURGERY)' end as ruang_bedah
 							{$jns_detail_select_tarif}
@@ -28740,7 +28768,6 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, to_char(r.discharge_date, 'MM/dd/yyyy') as service_to -- FT-144072-TC51139
 							, (r.discharge_date - r.reg_date) as los
 							, (r.discharge_date::date - r.reg_date::date)::int  AS los_day
-							, (CASE WHEN cla.class_name != '' THEN cla.class_name ELSE '-' END) as class_allianz
 							, CASE 
 								WHEN bpr.bphid = 10 AND bpr.title LIKE '%kepala%' THEN
 									COALESCE(
@@ -28767,7 +28794,10 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 						from
 							bill_patient_row bpr
 							inner join regpatient r on r.regpid = bpr.regpid
-							left join vhotel_allbed va on va.hbid = r.current_bed_nr
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+							left join hotel_class hcb on hcb.hcid = COALESCE(bpr.hcid,0)
+							left join regpatient rsrc on rsrc.regpid = COALESCE(bpr.from_regpid, bpr.regpid)
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 							left join transaksi_d td on  td.kode_trans_d = bpr.bill_id and bpr.bphid in (16,30,29,40)
 							left join mst_barang mb on mb.kode_brg = td.kode_brg
 							left join person pd on pd.pid = bpr.doctor_id
@@ -28778,7 +28808,6 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join radiologi_setup rs on rs.rsid = bpr.base_id and (bpr.bphid in (5) or bpr.bphid in (5))
 							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and bpr.bphid in (3, 42)
 							left join person pp on pp.pid = bpr.base_id and bpr.bphid = 8
-							left join class_allianz cla ON va.claid = cla.claid
 							left join or_tindakan ot ON bpr.base_id = ot.otdkid
 							left join or_order_dokter ood ON bpr.bill_id = ood.oodid
 							LEFT JOIN or_order oor ON oor.ooid = ood.ooid 
@@ -28863,9 +28892,12 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 			$tpl->assignDynamic('row', array(
 				'VSERVICECODE'          => $servicecode, //$rs->fields['servicecode'],
 				'VSERVICECODE_DESC'     => $rs->fields['servicecode_description'],
-				'VSERVICECODE_KELAS'    => $rs->fields['servicecode_kelas'],
+				// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+				'VPROVID'               => $allianz_provid,
+				'VPROVIDER_NAME'        => $allianz_provider_name,
+				'VSERVICECODE_KELAS'    => $rs->fields['kelas'],
 				'VKELAS'                => $rs->fields['kelas'],
-				'VKELAS_ALLIANZ'		=> $rs->fields['class_allianz'],
+				// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 				'VRUANG'                => $rs->fields['ruang_bedah'],
 				'VHELPER'               => $rs->fields['helper'],
 				'VTARIFF'               => $rs->fields['tarif'],
