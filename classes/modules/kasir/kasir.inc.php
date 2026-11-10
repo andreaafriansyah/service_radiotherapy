@@ -28686,7 +28686,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, case when lower(bpr.description) like lower('%[CITO]%') then 'CITO' else '' end as tarif_description
 							, bpr.numcount as quantity
 							{$jns_detail_select_tot_bill}
-							, to_char(bpr.input_date,'MM/dd/yyyy HH24:MI:SS') as given_date -- FT-144072-TC51139
+							, to_char(bpr.input_date,'MM/dd/yyyy') as given_date -- FT-144072-TC51139
 							, case when bpr.bphid = 42 then 'HEMODIALISA'
 							when bpr.bphid =9999 then 'KEMOTERAPI'  --perlu konfirmasi terkait kemoterapi
 							when r.current_dept_nr = 26 then 'ODC'
