@@ -816,6 +816,8 @@ var $errormsg = "";
 
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
     $ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
+    $ifirm_tipe_bpjs = $base->dbGetOne("select string_agg(ifirm_id::TEXT,',') from insurance_firm where fgid in (select fgid from firm_group where fgname = 'BPJS') and ftid = 3");
+    $ifirm_jaspel_bpjs = $ifirm_jaspel_bpjs.",".$ifirm_tipe_bpjs;
     $arr_ifirm_jaspel_bpjs = explode(',', $ifirm_jaspel_bpjs);
 
     // jaspel BPJS
