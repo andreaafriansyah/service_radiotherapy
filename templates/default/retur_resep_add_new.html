@@ -164,9 +164,20 @@ function cek_jumlah(objitem, idbprid, idbrg, maxretur, ygsudah)
 	hitung_total();
 }
 
+// BG-252557-bugs_double_klik_saat_simpan_retur[AI] START
+var sedang_simpan = false;
+// BG-252557-bugs_double_klik_saat_simpan_retur[AI] END
+
 function cek_sebelum_submit()
 {
-    var tblList         = document.getElementById("list_barang");
+	// BG-252557-bugs_double_klik_saat_simpan_retur[AI] START
+	if (sedang_simpan)
+	{
+		return false;
+	}
+	// BG-252557-bugs_double_klik_saat_simpan_retur[AI] END
+
+    var tblList        = document.getElementById("list_barang");
     var tblBody         = tblList.tBodies[0];	
 		
     var vnama_brg = document.getElementsByName("nama_barang[]");
@@ -193,7 +204,14 @@ function cek_sebelum_submit()
 		alert('Jumlah retur tidak boleh kosong atau nol.');
 		return false;
 	}
-	
+
+	// BG-252557-bugs_double_klik_saat_simpan_retur[AI] START
+	sedang_simpan = true;
+	var btnsimpan = document.getElementById("simpan");
+	btnsimpan.value = " Please wait ... ";
+	btnsimpan.disabled = true;
+	// BG-252557-bugs_double_klik_saat_simpan_retur[AI] END
+
 	return true;
 }
 
@@ -373,7 +391,9 @@ function cariItemRuangan () {
     </tfoot>
 </table>
 <footer>
-<input name="submit" type="submit" value="Simpan" class="btn btn-small btn-primary" />
+<!-- BG-252557-bugs_double_klik_saat_simpan_retur[AI] START -->
+<input name="submit" id="simpan" type="submit" value="Simpan" class="btn btn-small btn-primary" />
+<!-- BG-252557-bugs_double_klik_saat_simpan_retur[AI] END -->
 </footer>
 </form>
 </div>
