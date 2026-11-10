@@ -16548,14 +16548,25 @@ ORDER BY
     }
     $rmonth2 .= "</select>";
 
-    $sql = "SELECT coacode||' '||coaname , coaid FROM gl_coa WHERE coaid IN (5369,5144,6301,6302) AND  allow_post IS TRUE AND coatid = 1 order by coacode";
-    $rs  = $base->dbquery($sql);
-	
-    $cb_coa_asal  = $rs->getMenu2('coaid_asal',$coaid_asal,true,false,0,"id='coaid_asal' class='combobox'");
-    $rs->moveFirst();
+    // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] START
+    // COA asal hanya Persediaan Rawat Inap, COA tujuan otomatis dari mapping (acuan coacode)
+    $map_coaid_asal_tujuan = $this->get_map_coa_jurnal_balik_persediaan($base);
 
-    $cb_coa_tujuan  = $rs->getMenu2('coaid',$coaid,true,false,0,"id='coaid' class='combobox'");
-		
+    $opt_coa_asal = "<option value=''>-</option>";
+    $opt_coa_tujuan = "<option value=''>-</option>";
+    foreach ($map_coaid_asal_tujuan as $coaid_asal => $coa_pair) {
+      $opt_coa_asal .= "<option value='".$coaid_asal."'>".$coa_pair['label_asal']."</option>";
+      $opt_coa_tujuan .= "<option value='".$coa_pair['coaid_tujuan']."'>".$coa_pair['label_tujuan']."</option>";
+    }
+    $cb_coa_asal = "<select name='coaid_asal' id='coaid_asal' class='combobox' onchange='isiCoaTujuan()'>".$opt_coa_asal."</select>";
+    $cb_coa_tujuan = "<select name='coaid' id='coaid' class='combobox' disabled>".$opt_coa_tujuan."</select>";
+
+    $map_coa_js = array();
+    foreach ($map_coaid_asal_tujuan as $coaid_asal => $coa_pair) {
+      $map_coa_js[$coaid_asal] = $coa_pair['coaid_tujuan'];
+    }
+    // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] END
+
     $tpl->assign(array(
 		  'VMOD'  => $vmod,
           'LIST'  => 'Jurnal Pembalik Untuk Persediaan',
@@ -16567,18 +16578,62 @@ ORDER BY
           'NILAI_REAL' => $nilai,
           'COA_ASAL' => $cb_coa_asal,
           'COA_TUJUAN' => $cb_coa_tujuan,
+          // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] START
+          'MAP_COA_JSON' => json_encode($map_coa_js),
+          // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] END
           'SID'	=>MYSID,
 		));
   
         $this->tpl = $tpl;
   }/*}}}*/
 
+  // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] START
+  // mapping COA asal (Persediaan RI) -> COA tujuan (Persediaan RJ) berdasarkan coacode, return array keyed coaid asal
+  public function get_map_coa_jurnal_balik_persediaan($base)
+  {
+    $map_coacode_asal_tujuan = array(
+      '101050103' => '101050101', // PERSEDIAAN OBAT RAWAT INAP -> PERSEDIAAN OBAT RAWAT JALAN
+      '101050104' => '101050102', // PERSEDIAAN ALKES RAWAT INAP -> PERSEDIAAN ALKES RAWAT JALAN
+    );
+
+    $list_coacode = array_merge(array_keys($map_coacode_asal_tujuan), array_values($map_coacode_asal_tujuan));
+    $sql = "SELECT coaid, coacode, coacode||' '||coaname AS coa_label
+      FROM gl_coa
+      WHERE coacode IN ('".implode("','", $list_coacode)."') AND allow_post IS TRUE AND coatid = 1";
+    $rs = $base->dbquery($sql);
+
+    $coa_by_coacode = array();
+    while ($rs && !$rs->EOF) {
+      $coa_by_coacode[$rs->fields['coacode']] = $rs->fields;
+      $rs->moveNext();
+    }
+
+    $map_coaid_asal_tujuan = array();
+    foreach ($map_coacode_asal_tujuan as $coacode_asal => $coacode_tujuan) {
+      if (!isset($coa_by_coacode[$coacode_asal]) || !isset($coa_by_coacode[$coacode_tujuan])) continue;
+      $map_coaid_asal_tujuan[$coa_by_coacode[$coacode_asal]['coaid']] = array(
+        'label_asal'   => $coa_by_coacode[$coacode_asal]['coa_label'],
+        'coaid_tujuan' => $coa_by_coacode[$coacode_tujuan]['coaid'],
+        'label_tujuan' => $coa_by_coacode[$coacode_tujuan]['coa_label'],
+      );
+    }
+    return $map_coaid_asal_tujuan;
+  }
+  // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] END
+
   function sub_act_jurnal_balik_persediaan($base){
 
   //	$base->db->debug=true;
   	//myprint_r($this->P);
-  	$coaid_asal = $this->get_var('coaid_asal'); 
-  	$coaid =  $this->get_var('coaid');
+  	// PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] START
+  	// COA tujuan tidak diambil dari form, tapi dari mapping COA asal
+  	$coaid_asal = $this->get_var('coaid_asal', '', 'int');
+  	$map_coaid_asal_tujuan = $this->get_map_coa_jurnal_balik_persediaan($base);
+  	if (!isset($map_coaid_asal_tujuan[$coaid_asal])) {
+  		die("<script>alert('COA Asal tidak valid / mapping COA Tujuan tidak ditemukan');window.close();</script>");
+  	}
+  	$coaid = $map_coaid_asal_tujuan[$coaid_asal]['coaid_tujuan'];
+  	// PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] END
   	$bulan_koreksi =  $this->get_var('bulan_koreksi');
 		$bulan_koreksi2 =  $this->get_var('bulan_koreksi2');
 		$tahun_koreksi = $this->get_var('tahun_koreksi');
@@ -16609,6 +16664,28 @@ ORDER BY
     $bulan_awal = (str_pad($bulan_awal,2,"0",STR_PAD_LEFT));
     
     $trans_date_awal = "01-".$bulan_awal.'-'.$tahun_koreksi2." 00:00:01";
+
+    // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] START
+    // tolak jika jurnal balik COA asal ini sudah pernah dibuat di tanggal akhir / awal bulan yang sama
+    $tgl_jurnal_akhir = date('Y-m-d', strtotime($trans_date_akhir));
+    $tgl_jurnal_awal = date('Y-m-d', strtotime($trans_date_awal));
+    $sql_cek_jurnal_balik = "SELECT t.gltid, to_char(t.trans_date,'DD-MM-YYYY') AS tgl_jurnal
+      FROM gl_trans t
+      INNER JOIN gl_transdetail d ON d.gltid = t.gltid
+      WHERE t.gttid = 1
+        AND t.description ILIKE 'Reklasifikasi Persediaan berdasarkan stock RI RJ%'
+        AND d.coaid = $coaid_asal
+        AND (
+          (t.trans_date >= '$tgl_jurnal_akhir' AND t.trans_date < '$tgl_jurnal_akhir'::date + 1)
+          OR (t.trans_date >= '$tgl_jurnal_awal' AND t.trans_date < '$tgl_jurnal_awal'::date + 1)
+        )
+      LIMIT 1";
+    $rs_cek_jurnal_balik = $base->dbquery($sql_cek_jurnal_balik);
+    if ($rs_cek_jurnal_balik && !$rs_cek_jurnal_balik->EOF) {
+      $base->db->rollbackTrans();
+      die("<script>alert('Jurnal balik untuk COA ".addslashes($map_coaid_asal_tujuan[$coaid_asal]['label_asal'])." tanggal ".$rs_cek_jurnal_balik->fields['tgl_jurnal']." sudah pernah dibuat (gltid ".$rs_cek_jurnal_balik->fields['gltid'].").\\nHapus jurnal sebelumnya terlebih dahulu.');window.close();</script>");
+    }
+    // PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] END
 
 
     $sqlinput_trans = "INSERT INTO gl_trans (gttid,create_id,modify_id,glstatus,trans_date,description,gcid,curr_rate,is_posted)
