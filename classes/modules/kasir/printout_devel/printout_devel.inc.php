@@ -3710,12 +3710,10 @@ echo '</pre>';
 
 	/**
 	 * tipe dokter baris (registrasi hasil merge mengikuti registrasi asal baris), cadangan tipe dokter registrasi.
-	 * $konteks['kolom_ttid_dokter'] (opsional): kolom acuan tipe dokter, default ttid_row_dokter
 	 */
 	private function ttid_tarif_jaminan_inhealt($row, $konteks)/*{{{*/
 	{
-		$kolom_ttid = isset($konteks['kolom_ttid_dokter']) ? $konteks['kolom_ttid_dokter'] : 'ttid_row_dokter';
-		return $row[$kolom_ttid] != '' ? intval($row[$kolom_ttid]) : intval($konteks['ttid_dokter_reg']);
+		return $row['ttid_row_dokter'] != '' ? intval($row['ttid_row_dokter']) : intval($konteks['ttid_dokter_reg']);
 	}/*}}}*/
 
 	/**
@@ -3909,15 +3907,6 @@ echo '</pre>';
 	}/*}}}*/
 
 	/**
-	 * Visite tarif master langsung (tanpa markup), kelas dari kunjungan_dokter.
-	 * Print INHEALTH memakai rasio (lihat hitung_tarif_jaminan_inhealt); fungsi ini dipakai APLN
-	 */
-	private function tarif_jaminan_visite($row, $peta, $konteks)/*{{{*/
-	{
-		return $this->tarif_master_tertinggi_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
-	}/*}}}*/
-
-	/**
 	 * kolom tarif master yang dibandingkan untuk rasio (Kamar/Kamar Operasi/Operasi/Anestesi).
 	 * Operasi & Anestesi: kolom share sesuai status dokter
 	 */
@@ -4016,72 +4005,6 @@ echo '</pre>';
 			$row['amount']		= $tarif_jaminan;
 		}
 		return true;
-	}/*}}}*/
-	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
-
-	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
-	/*
-	 * ======================================================================
-	 * APLN SEMENTARA - KHUSUS CIBINONG, JANGAN DIBAWA KE SITE LAIN
-	 * task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
-	 * ======================================================================
-	 * Kebutuhan print ulang ke PLN: tarif RS salah (seharusnya tarif 2024, terpakai 2026),
-	 * sehingga print untuk registrasi di is_regpid_apln() diarahkan ke grup tarif APLN (fgid 8).
-	 *
-	 * TAKEOUT jika sudah selesai: hapus blok fungsi ini + pemanggil yang memakai *_apln()
-	 * di sub_printout_bill_printable_new (cari "is_regpid_apln": muat peta sebelum loop,
-	 * blok "else if" di loop, dan flag Grand Total).
-	 */
-
-	/** registrasi APLN yang print-nya diarahkan ke grup tarif APLN */
-	private function is_regpid_apln($regpid)/*{{{*/
-	{
-		return in_array(intval($regpid), array(1066884,946440,955683,955939,964172,965481,971754,982093,991893,992736,994980,1006802,1009348,1010162,1011232,1014490,1018576,1028406));
-	}/*}}}*/
-
-	/**
-	 * konteks APLN: grup tarif APLN (fgid 8), tipe dokter mengikuti dokter registrasi (ttid_dokter)
-	 */
-	private function konteks_tarif_apln($konteks)/*{{{*/
-	{
-		$konteks['fgid_jaminan']		= 8;
-		$konteks['kolom_ttid_dokter']	= 'ttid_dokter';
-		return $konteks;
-	}/*}}}*/
-
-	/**
-	 * peta tarif APLN: 'apln' = tarif grup APLN, 'rasio' = tarif untuk rasio Kamar Operasi/Operasi/Anestesi
-	 * (rasio APLN tetap mengacu ke grup jaminan pada $konteks, perilaku lama dipertahankan)
-	 */
-	private function muat_peta_tarif_apln($base, $rs, $konteks)/*{{{*/
-	{
-		return array(
-			'apln'	=> $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $this->konteks_tarif_apln($konteks)),
-			'rasio'	=> $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $konteks),
-		);
-	}/*}}}*/
-
-	/**
-	 * tarif APLN 1 baris billing:
-	 *   7 Kamar, 8 Visite             -> tarif master grup APLN langsung (bukan rasio)
-	 *   9/10/11 Kamar OK/Operasi/Anestesi -> rasio terhadap grup jaminan pada $konteks
-	 *   lainnya                       -> ketentuan INHEALTH dengan grup tarif APLN
-	 */
-	private function hitung_tarif_apln($row, $peta, $konteks)/*{{{*/
-	{
-		$konteks_apln = $this->konteks_tarif_apln($konteks);
-		switch (intval($row['bphid']))
-		{
-			case 7:
-				return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta['apln'], $konteks_apln, $konteks_apln['fgid_jaminan']), 'tarif');
-			case 8:
-				return $this->tarif_jaminan_visite($row, $peta['apln'], $konteks_apln);
-			case 9:
-			case 10:
-			case 11:
-				return $this->tarif_jaminan_rasio($row, $peta['rasio'], $konteks);
-		}
-		return $this->hitung_tarif_jaminan_inhealt($row, $peta['apln'], $konteks_apln);
 	}/*}}}*/
 	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
 
@@ -5094,12 +5017,6 @@ else
                 if ($is_inhealt == 't' && $new_format != 1 && !$rs->EOF)
                         $peta_tarif_jaminan_inhealt = $this->muat_peta_tarif_jaminan_inhealt($base, $rs, $konteks_tarif_jaminan_inhealt);
                 // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
-                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
-                // APLN sementara (MD-244464, khusus Cibinong) - takeout bersama fungsi *_apln()
-                $peta_tarif_apln = array();
-                if ($is_inhealt != 't' && $new_format != 1 && !$rs->EOF && $this->is_regpid_apln($regpid))
-                        $peta_tarif_apln = $this->muat_peta_tarif_apln($base, $rs, $konteks_tarif_jaminan_inhealt);
-                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
               if($rs->EOF)
                 {
                         $tpl->assign("row","<tr><td>tidak ada data</td></tr>");
@@ -5205,13 +5122,6 @@ else
                                         $tarif_inhealt = $this->hitung_tarif_jaminan_inhealt($rs->fields, $peta_tarif_jaminan_inhealt, $konteks_tarif_jaminan_inhealt);
                                         $is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
-                                }
-                                // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
-                                // APLN sementara (MD-244464, khusus Cibinong) - takeout bersama fungsi *_apln()
-                                else if ($this->is_regpid_apln($regpid) && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11)))
-                                {
-                                        $tarif_inhealt = $this->hitung_tarif_apln($rs->fields, $peta_tarif_apln, $konteks_tarif_jaminan_inhealt);
-                                        $is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
                                 }
                                 // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
 
@@ -5883,12 +5793,6 @@ elseif ($vg_tipe=='c')  // ALL BILL
                 // FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
                 // Grand Total (khusus rawat inap) = Subtotal + Total Admin Rawat Inap
                 $show_grandtotal_inhealt = ($is_print_inhealt && $in_patient == 't');
-		# SEMENTARA AJA INI MAH. kalo udah hapus seluruh else if nya
-             	# kebutuhan nya untuk kirim print ke PLN nya, ada kesalahan tarif dari RS nya seharusnya tarif 2024 tapi malah 2026
-             	# task: MD-244464-TC104279-Ticket_Keuangan_-_APLN_utk_proses_tarif_jaminan_2024_dan_penarikan_AR_APLN_ke_devel_utk_print_ulang
-		// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
-		if ($this->is_regpid_apln($regpid)) $show_grandtotal_inhealt = true;
-		// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                 $total_admin_inhealt = $total_admin;
                 if ($show_grandtotal_inhealt && $total_admin != 0)
                 {
