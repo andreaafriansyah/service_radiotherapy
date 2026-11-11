@@ -515,9 +515,15 @@ class mcu_upload extends mcu
 				$rec2['gender'] = $v[2];
 				$rec2['birth_place'] = $v[3];
 				if($v[4]) {
-					$arrDatebirth = explode('/',$v[4]);
-					$datebirth = $arrDatebirth[2] . '-' . $arrDatebirth[0] . '-' . $arrDatebirth[1];
-					$rec2['date_birth'] = $datebirth;
+					if (preg_match('/^\d+(\.\d+)?$/', trim($v[4]))) {
+						// Excel date cell (serial number) tidak terbaca sbg string mm/dd/yyyy oleh Spreadsheet_Excel_Reader
+						$datebirth = date('Y-m-d', (intval($v[4]) - 25569) * 86400);
+						$rec2['date_birth'] = $datebirth;
+					} else {
+						$arrDatebirth = explode('/',$v[4]);
+						$datebirth = $arrDatebirth[2] . '-' . $arrDatebirth[0] . '-' . $arrDatebirth[1];
+						$rec2['date_birth'] = $datebirth;
+					}
 				}
 				$rec2['addr_str1'] = $v[5];
 				$rec2['ph_code'] = $v[6];
