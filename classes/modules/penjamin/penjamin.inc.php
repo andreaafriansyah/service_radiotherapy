@@ -473,7 +473,20 @@ class penjamin extends Modules
 	function sub_penjamin_verifikasi_list($base)/*{{{*/
 	{
 		# if($this->S['userdata']->pid == 1) $base->db->debug = 1;
-		$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
+
+		$excel = $this->get_var('is_excel', '', 'txt');
+		if($excel == 't')
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=monitoring_salesforce.xls');
+			$tpl = $base->_get_tpl('penjamin_verifikasi_list_excel.html');
+			$this->no_format_money = true;
+		}
+		else
+		{
+			$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
+		}
+		
 		$this->_static_vars_penjamin($tpl,$base);
 
 		$mod                = $this->get_var('mod');

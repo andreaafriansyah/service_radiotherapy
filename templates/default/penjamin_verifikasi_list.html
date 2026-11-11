@@ -35,6 +35,7 @@
             </fieldset>
         </div>
         <footer>
+            <input class="btn btn-default" type="button" name="Excel" value="Excel" onClick="window.location.replace('?mod=penjamin_noheader&cmd=penjamin_verifikasi_list&key=' + MWJ_findObj('key').value + '&status_verifikasi=' + MWJ_findObj('status_verifikasi').value + '&tipe_penjamin=' + MWJ_findObj('tipe_penjamin').value + '&tgl1=' + MWJ_findObj('tgl1').value + '&tgl2=' + MWJ_findObj('tgl2').value + '&is_excel=t&{SID}');">
             <input class="btn btn-primary" type="button" name="Submit" value="Search" onClick="window.location.replace('?mod={mod}&cmd=penjamin_verifikasi_list&key=' + MWJ_findObj('key').value + '&status_verifikasi=' + MWJ_findObj('status_verifikasi').value + '&tipe_penjamin=' + MWJ_findObj('tipe_penjamin').value + '&tgl1=' + MWJ_findObj('tgl1').value + '&tgl2=' + MWJ_findObj('tgl2').value + '&{SID}');">
         </footer>
     </form>
