@@ -77,10 +77,24 @@ function set_manual(id,tipe,nilai) {
     }
 }
 
+// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+// Isi margin (%) dari Setup Margin Jual sesuai Harga Standar Terbaru. Return false jika master margin belum disetting (margin lama dipertahankan).
+function terapkan_margin_master(id) {
+	var margin_master = document.getElementsByName('margin_master[]')[id].value;
+	if(margin_master === '') return false;
+
+	document.getElementsByName('margin_persen[]')[id].value = margin_master;
+	return true;
+}
+
 function samakan_harga_dasar(id,nilai) {
 	document.getElementsByName('harga_dasar[]')[id].value = nilai;
+	if(!terapkan_margin_master(id)) {
+		alert('Setting Master Margin Jual untuk item ' + document.getElementsByName('kode_brg[]')[id].value + ' belum tersedia.\nMargin (%) tetap memakai nilai sebelumnya.');
+	}
 	set_manual(id,'margin_persen',document.getElementsByName('margin_persen[]')[id].value);
 }
+// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
 
 function viewItemsGroup() {
     var periode_id      = document.getElementById('periode_id').value;
@@ -248,12 +262,24 @@ function prosesUpdate() {
 function set_hna_all() { //27Feb20
     var kode_brg            = document.getElementsByName('kode_brg[]');
     var harga_trandar_baru  = document.getElementsByName('harga_trandar_baru[]');
+    // PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+    var item_tanpa_margin_master = [];
+    // PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
 
      for(var i=0;i<kode_brg.length;i++)
     {
         document.getElementsByName('harga_dasar[]')[i].value = harga_trandar_baru[i].value;
+        // PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+        if(!terapkan_margin_master(i)) item_tanpa_margin_master.push(kode_brg[i].value);
+        // PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
         set_manual(i,'margin_persen',document.getElementsByName('margin_persen[]')[i].value);
     }
+
+    // PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+    if(item_tanpa_margin_master.length > 0) {
+        alert('Setting Master Margin Jual belum tersedia untuk item berikut:\n' + item_tanpa_margin_master.join(', ') + '\n\nMargin (%) item tersebut tetap memakai nilai sebelumnya.');
+    }
+    // PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
 }
 
 function report_hna()
@@ -410,6 +436,9 @@ function report_kenaikan_hna()
                 <input type="text" name="nama_brg[]" id="nama_brg[]" value="{VITEM_NAME}" readonly="readonly" size="45" />
                 <input type="hidden" name="kode_brg[]" id="kode_brg[]" value="{VKODE}" />
                 <input type="hidden" name="mhpid[]" id="mhpid[]" value="{VMHPID}" />
+                <!-- PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START -->
+                <input type="hidden" name="margin_master[]" value="{VMARGIN_MASTER}" />
+                <!-- PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END -->
                 </td>
                 <td align="center">{VSATUAN}&nbsp;</td>
                 <td align="center" nowrap="nowrap"><input type="text" name="harga_trandar_baru[]" size="10" id="harga_trandar_baru[]" value="{VHARGA_STANDAR_BARU}" readonly="readonly" style="text-align: right;width: 80%;"/>&nbsp;<input type="button" class='tombol'  value=">>" onclick="samakan_harga_dasar({VID},{VHARGA_STANDAR_BARU})"></td>
