@@ -242,17 +242,14 @@ body {
       width:210mm !important;
       background-color: white;
     }
+    /* FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] START */
+    /* footer ikut alur dokumen: tercetak sekali di akhir bill, tidak diulang per halaman */
     #ctr_footer2 {
-      z-index: -9999 !important;
-      /* FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START */
-      height: auto !important;
-      /* FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END */
-      position:fixed;
-      bottom:5mm;
-      left:5mm;
-      right:5mm;
-      display:block;
+      display: block;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
+    /* FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] END */
     }
 
 </style>
@@ -1271,9 +1268,11 @@ a.badge:hover {
 
     <script language="javascript">
         {VONLOAD}
-    </script> 
-</div>
+    </script>
+<!-- FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] START -->
+<!-- footer dipindah ke dalam #previews agar posisinya di akhir bill (#previews absolute saat print) -->
 <div id="ctr_footer2">
+<!-- FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] END -->
        <center class="ctr_footer" id="ctr_footer">
     <br>
 <br><br>
@@ -1358,6 +1357,10 @@ a.badge:hover {
 </table>
    </div>
            </center>
+<!-- FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] START -->
+</div><!-- /#ctr_footer2 -->
+</div><!-- /#previews -->
+<!-- FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] END -->
 </body>
 
 <!-- END: bill_patient_new2.html -->
