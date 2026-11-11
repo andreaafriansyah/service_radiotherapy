@@ -219,6 +219,21 @@ class authentifikasi extends Modules
 			$pid = $base->dbGetOne("SELECT pid FROM auth where autid=$autid");
 			$pass = md5($pass);
 			$pid_pass = $base->dbGetOne("SELECT login_pass FROM web_users where pid=$pid");
+
+			// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+			// Otorisasi Send WA hasil penunjang: terbitkan token sesi (sekali pakai) yang diverifikasi wablas::sub_send_wa_ajax.
+			// autid berasal dari browser, maka wajib dipastikan benar-benar anggota grup otorisasi WA.
+			$desc_otorisasi_wa = $this->get_var('description', '', 'string');
+			if ($pass == $pid_pass && strpos($desc_otorisasi_wa, 'send_wa_hasil_') === 0)
+			{
+				$autgid_grup_wa = $base->dbGetOne("SELECT autgid FROM auth_group WHERE description = 'Otorisasi Kirim WA Hasil Penunjang'");
+				$autgid_user_wa = $base->dbGetOne("SELECT autgid FROM auth WHERE autid = " . intval($autid));
+
+				if ($autgid_grup_wa == '' || $autgid_grup_wa != $autgid_user_wa) die("0");
+
+				$_SESSION['wa_otorisasi_penunjang'] = array('waktu' => time(), 'autid' => intval($autid));
+			}
+			// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
 			if ($pass == $pid_pass){
 				$ditemukan = 1;
 				

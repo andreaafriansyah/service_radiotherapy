@@ -543,6 +543,69 @@ class wablas extends Modules
     return $phone;
 }
 
+  // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+  /**
+   * Validasi sisi server untuk Send WA dari halaman Cari Hasil Penunjang (Lab & Rad).
+   * Return array('error' => '', 'regpids' => array). error kosong = lolos.
+   */
+  private function cek_otorisasi_wa_penunjang($base, $ids) {
+    $hasil = array('error' => '', 'regpids' => array());
+
+    // 1. Otorisasi: token dari authentifikasi::sub_cek_password, berlaku maksimal 5 menit dan sekali pakai
+    $token = isset($_SESSION['wa_otorisasi_penunjang']) ? $_SESSION['wa_otorisasi_penunjang'] : null;
+    if (!is_array($token) || (time() - $token['waktu']) > 300) {
+        unset($_SESSION['wa_otorisasi_penunjang']);
+        $hasil['error'] = 'Pengiriman WA belum diotorisasi atau otorisasi sudah kedaluwarsa. Silakan ulangi proses Send WA.';
+        return $hasil;
+    }
+
+    // 2. Normalisasi id: nilai "locid_regpid" (lab belum diisi) diambil regpid-nya, duplikat dibuang, wajib angka
+    $regpids = array();
+    foreach ($ids as $item) {
+        $item = trim($item);
+        $pos = strrpos($item, '_');
+        if ($pos !== false) $item = substr($item, $pos + 1);
+        if ($item === '' || !ctype_digit($item)) {
+            $hasil['error'] = 'Data pasien yang dipilih tidak valid.';
+            return $hasil;
+        }
+        $regpids[$item] = $item;
+    }
+    $regpids = array_values($regpids);
+    if (count($regpids) == 0) {
+        $hasil['error'] = 'Data pasien yang dipilih tidak valid.';
+        return $hasil;
+    }
+
+    // 3. Pengiriman lintas penjamin (JKN dan non JKN) ditolak, penjamin dibaca dari database
+    $ifirm_bpjs = array_filter(array_map('intval', explode(',', $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"))));
+    $rs_penjamin = $base->dbQuery("SELECT regpid, ifirm_id FROM regpatient WHERE regpid IN (" . implode(',', $regpids) . ")");
+    $jml_ditemukan = 0;
+    $jml_jkn = 0;
+    $jml_non_jkn = 0;
+    while (!$rs_penjamin->EOF) {
+        if (in_array((int)$rs_penjamin->fields['ifirm_id'], $ifirm_bpjs)) $jml_jkn++;
+        else $jml_non_jkn++;
+        $jml_ditemukan++;
+        $rs_penjamin->moveNext();
+    }
+
+    if ($jml_ditemukan != count($regpids)) {
+        $hasil['error'] = 'Data pasien yang dipilih tidak valid.';
+        return $hasil;
+    }
+    if ($jml_jkn > 0 && $jml_non_jkn > 0) {
+        $hasil['error'] = 'Pengiriman WhatsApp tidak dapat dilakukan lintas penjamin. Pasien JKN dan Non JKN wajib dikirim pada proses yang terpisah.';
+        return $hasil;
+    }
+
+    // Lolos: token dihanguskan agar satu otorisasi tidak dipakai berulang
+    unset($_SESSION['wa_otorisasi_penunjang']);
+    $hasil['regpids'] = $regpids;
+    return $hasil;
+  }
+  // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
+
   function sub_send_wa_ajax($base) {
     session_start();
     header('Content-Type: application/json');
@@ -558,6 +621,19 @@ class wablas extends Modules
     }
 
     $regpids = explode(',', $id);
+
+    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
+    // Parameter 'dari' hanya dikirim halaman Cari Hasil Lab & Rad. Halaman lain yang memakai fungsi ini tidak terpengaruh.
+    $dari = filter_input(INPUT_POST, 'dari', FILTER_SANITIZE_STRING);
+    if ($dari === 'cari_hasil_penunjang') {
+        $cek_wa_penunjang = $this->cek_otorisasi_wa_penunjang($base, $regpids);
+        if ($cek_wa_penunjang['error'] !== '') {
+            die(json_encode(['status' => 'error', 'message' => $cek_wa_penunjang['error'], 'error' => $cek_wa_penunjang['error']]));
+        }
+        $regpids = $cek_wa_penunjang['regpids'];
+    }
+    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
+
     $results = [];
 
     foreach ($regpids as $regpid) {
