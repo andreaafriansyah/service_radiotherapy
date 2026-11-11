@@ -119,31 +119,6 @@ function do_all_unfinish ()
     return false;
 }
 
-// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
-// Mencegah pemilihan lintas penjamin (JKN dan non JKN). Pilihan yang sudah dicentang tidak diubah.
-var wa_ids_menunggu_otorisasi = [];
-
-function cek_cross_penjamin(el) {
-    if (!el.checked) return true;
-
-    var jenis = el.getAttribute('data-jenis-penjamin');
-    var terpilih = document.querySelectorAll('.wa_kann:checked');
-
-    for (var i = 0; i < terpilih.length; i++) {
-        if (terpilih[i] !== el && terpilih[i].getAttribute('data-jenis-penjamin') !== jenis) {
-            el.checked = false;
-            var jenis_terpilih = (jenis === 'jkn') ? 'Non JKN' : 'JKN';
-            var jenis_dipilih = (jenis === 'jkn') ? 'JKN' : 'Non JKN';
-            alert('Pengiriman WhatsApp tidak dapat dilakukan lintas penjamin.\n\n'
-                + 'Saat ini Anda telah memilih pasien ' + jenis_terpilih + ', sehingga pasien ' + jenis_dipilih + ' tidak dapat dipilih bersamaan.\n'
-                + 'Pasien JKN dan Non JKN wajib dikirim pada proses yang terpisah.\n\n'
-                + 'Pilihan Anda sebelumnya tetap dipertahankan.');
-            return false;
-        }
-    }
-    return true;
-}
-
 function send_wa() {
     let checked = $('.wa_kann:checked').map((i, el) => el.value).get();
     if (checked.length === 0) {
@@ -151,45 +126,10 @@ function send_wa() {
         return false;
     }
 
-    // Validasi ulang lintas penjamin sebagai pengaman
-    var jenis_terpilih = $('.wa_kann:checked').map((i, el) => el.getAttribute('data-jenis-penjamin')).get();
-    var ada_jkn = jenis_terpilih.indexOf('jkn') !== -1;
-    var ada_non_jkn = jenis_terpilih.indexOf('non') !== -1;
-    if (ada_jkn && ada_non_jkn) {
-        alert('Pengiriman WhatsApp tidak dapat dilakukan lintas penjamin.\nPasien JKN dan Non JKN wajib dikirim pada proses yang terpisah.');
-        return false;
-    }
-
-    var autgid_wa = '{VAUTGID_WA}';
-    if (autgid_wa == '') {
-        alert('Grup otorisasi "Otorisasi Kirim WA Hasil Penunjang" belum tersedia. Silakan hubungi administrator.');
-        return false;
-    }
-
-    // Simpan pilihan saat ini, agar yang dikirim setelah otorisasi sama persis dengan yang diotorisasi
-    wa_ids_menunggu_otorisasi = checked;
-
-    NewWindow("?mod=authentifikasi&mode=admin&autgid=" + autgid_wa + "&description=send_wa_hasil_lab&{SID}", "otorisasi_send_wa", 600, 500, "no");
-    return false;
-}
-
-// Dipanggil dari popup otorisasi (authentifikasi.html) setelah user berwenang berhasil diverifikasi
-function lanjutkanSendWa(autid) {
-    let checked = wa_ids_menunggu_otorisasi;
-    wa_ids_menunggu_otorisasi = [];
-    if (checked.length === 0) {
-        alert('Data Send WA Belum Dipilih!!!');
-        return false;
-    }
-    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
-
     $('.luar').show();
     $.post('?mod=wablas_nh&cmd=send_wa_ajax', {
         id: checked.join(','),
-        tipe: 2,
-        // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
-        dari: 'cari_hasil_penunjang'
-        // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
+        tipe: 2
     }, null, 'json')
     .done(function(data) {
         if (data.status === 'success') {
@@ -497,8 +437,8 @@ $(document).ready(function ()
     <table width="100%" class="typ1 strp">
         <thead>
              <tr>
-                <th colspan='7' style='background: #CCFFCC;'>BERSEDIA KIRIM NOTIF VIA WA <input class="btn btn-default" type='button' value='Send WA' id='btn_wa' name='btn_wa' onclick='send_wa()'/></th>
-                <th colspan='12'>&nbsp;</th>
+                <th colspan='6' style='background: #CCFFCC;'>BERSEDIA KIRIM NOTIF VIA WA <input class="btn btn-default" type='button' value='Send WA' id='btn_wa' name='btn_wa' onclick='send_wa()'/></th>
+                <th colspan='9'>&nbsp;</th>
             </tr>
             <tr>
                 <th align="center" width="40">
@@ -507,9 +447,6 @@ $(document).ready(function ()
                 </th>
                 <th align="center">{NO}</th>
                 <th align="center" width="10">Pilih WA</th>
-                <!-- PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START -->
-                <th align="center" width="10">Pilih WA JKN</th>
-                <!-- PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END -->
                 <th align='center' width="15">Sudah Kirim WA</th>
                 <th align="center" style="display:{DISPPIL}">{PILIH}</th>
                 <th align="center"><a href="{ACT_BYDATE}">{TGL_ORDER}</a></th>
@@ -534,9 +471,6 @@ $(document).ready(function ()
                 <td align="center"><input type="checkbox" name="is_finish{VNOO}" id="is_finish{VNOO}" class="{DISPCHK}" value="{LOCID}" style="display:{DISPCHK}"></td>
                 <td align="center">{VNO}</td>
                 <td align='center' style='background: {VCOLORREAL};'>{VCHECKBOX}</td>
-                <!-- PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START -->
-                <td align='center' style='background: {VCOLORREAL_JKN};'>{VCHECKBOX_JKN}</td>
-                <!-- PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END -->
                 <td align='center'>{SUDAHSENDWA}</td>
                 <td align="center" style="display:{DISPPIL};"><input name="pilih" id="pilih" type="checkbox" value="{LOCID}" onchange="update_locid(this,{LOCID});" /></td>
                 <td align="center">{VTGL_ORDER}</td>
@@ -601,7 +535,7 @@ $(document).ready(function ()
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
         <tfoot>
-            <td colspan="19" align="right" class="paging">
+            <td colspan="15" align="right" class="paging">
                 <div style="float: left;">
                     <input type="button" class="btn" name="btn" value="{SUBMIT}" onClick="NewWindow('index.php?mod=laboratory_compare_result&result=yes&vlocid='+document.getElementById('vlocid').value+'&temp_now=1&all=1&page=lab&regpid={REGPID}&pid={PID}&cmd=compare_result&{SID}','popup_compare_result_lab',1000,600,'yes');" style="display:{DISPPIL}">
                 </div>

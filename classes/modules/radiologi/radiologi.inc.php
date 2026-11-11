@@ -7544,7 +7544,7 @@ class radiologi extends modules
         $tpl->assign('PREVNEXT','');
       }
 
-      $kosong = "<tr bgcolor=\"#EEEEEE\"><td align=\"center\" colspan=\"20\">".$base->getLang('Tidak ada data')." <font color=\"red\">".$regpid." ".$romid." ".$name_real."</font>..</td></tr> ";
+      $kosong = "<tr bgcolor=\"#EEEEEE\"><td align=\"center\" colspan=\"15\">".$base->getLang('Tidak ada data')." <font color=\"red\">".$regpid." ".$romid." ".$name_real."</font>..</td></tr> ";
       if($rs->EOF)
       {
         $tpl->assign(array(
@@ -7557,19 +7557,11 @@ class radiologi extends modules
       $no='1';
       loadClass('modules.e_sign');
       $e_s = new e_sign($base, '_dummy');
-
-      // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
-      $ifirm_bpjs_list = array_filter(array_map('intval', explode(',', $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"))));
-      // Grup otorisasi kirim WA hasil penunjang (dicari lewat description, id bisa beda antar RS)
-      $autgid_send_wa = $base->dbGetOne("SELECT autgid FROM auth_group WHERE description = 'Otorisasi Kirim WA Hasil Penunjang'");
-      $tpl->assign('VAUTGID_WA', $autgid_send_wa);
-      // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
-
       while(!$rs->EOF)
       {
         $tpl->assign('KOSONG','');
 
-        	$is_send_wa = $rs->fields['is_send_wa'];
+        	$is_send_wa = $rs->fields['is_send_wa'];	
 
 		$checkbox = '';
 
@@ -7633,23 +7625,6 @@ class radiologi extends modules
                     $color_real = '#CCFFCC !important';
             }
     }
-    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
-    // Pasien penjamin BPJS: checkbox pindah ke kolom Pilih WA JKN.
-    // Setiap checkbox diberi penanda jenis penjamin agar pengiriman lintas JKN / non JKN bisa dicegah di sisi JS.
-    $checkbox_jkn = '';
-    $color_jkn = '';
-    $is_penjamin_jkn = in_array((int)$rs->fields['ifirm_id'], $ifirm_bpjs_list);
-    $attr_penjamin = " data-jenis-penjamin='".($is_penjamin_jkn ? 'jkn' : 'non')."' onclick='cek_cross_penjamin(this)'";
-    $checkbox_real = str_replace("class='wa_kann'", "class='wa_kann'".$attr_penjamin, $checkbox_real);
-    if ($is_penjamin_jkn)
-    {
-            $checkbox_jkn = $checkbox_real;
-            $color_jkn = $color_real;
-            $checkbox_real = '';
-            $color_real = '';
-    }
-    // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
-
     if($rs->fields['is_send_wa'] == 1){
             $is_send_wa = '<img src="images/ceklist.gif" style="margin-left:25px">';
     }
@@ -7673,10 +7648,6 @@ class radiologi extends modules
 		$tpl->assignDynamic('row',array(
 			'VCHECKBOX'     => $checkbox_real,
       'VCOLORREAL'    => $color_real,
-      // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
-      'VCHECKBOX_JKN'  => $checkbox_jkn,
-      'VCOLORREAL_JKN' => $color_jkn,
-      // PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
       'SUDAHSENDWA' 	=> ($rs->fields['is_send_wa'] != 1) ? '' : $is_send_wa,
 		'VNO' 			=> 	$no+$num,
 		'VNO_RM'    	=>	$this->get_admit_id($rs->fields['regpid']),

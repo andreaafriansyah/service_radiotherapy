@@ -22,17 +22,13 @@
 		min-height: 100vh;
 	}
 
-	form.forms {
-		margin : 0px !important;
-	}
-
 	/* Container Styling */
 	.general-container {
 		background: #ffffff;
 		width: 100%;
 		max-width: 450px;
-		border-radius: 13px;
-		box-shadow: 2 4px 15px rgba(0, 0, 0, 0.1);
+		border-radius: 8px;
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 		overflow: hidden;
 		border: 1px solid rgba(0, 0, 0, 0.125);
 	}
@@ -235,13 +231,6 @@
 		else if (autgid == '100') {
 			window.opener.set_val_perusahaan('{id}'); window.close();
 		}
-		// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] START
-		else if (description == 'send_wa_hasil_rad' || description == 'send_wa_hasil_lab') {
-			var selected_autid_wa = $('#autid').val();
-			window.opener.lanjutkanSendWa(selected_autid_wa);
-			window.close();
-		}
-		// PF-251329-TC109974-Pembuatan_autorisasi_pada_pengiriman_WA_portal_pasien_di_cari_hasil_penunjang_(lab_dan_rad)[AI] END
 		else if (autgid == '101' || description == 'cetak_ulang_kwitansi') {
 			var selected_autid = $('#autid').val();
 			window.opener.lanjutkanCetakKwitansiSetelahOtorisasi(selected_autid);
