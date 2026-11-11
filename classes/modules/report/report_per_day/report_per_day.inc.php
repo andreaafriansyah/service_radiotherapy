@@ -1462,22 +1462,22 @@ class report_per_day extends modules
 		
 		if ($is_print == 't') {
 			$tpl = $base->_get_tpl('report_tindakan_pasien_prn.html');
-			if ($is_excel == 't') {
-				$this->no_format_money =true;
-				
-				$tpl->defineDynamicBlock('print');
-				$tpl->assign('print','');
-				
-				header('content-type: application/vnd.ms-excel');
-				header('Content-Disposition: attachment; filename=report_tindakan_pasien'.$row.'.xls');
-			
-				$filename 	= $base->kcfg['basedir']."/images/style.css";
-				$fd 		= fopen ($filename, "r");
-				$css 		= fread ($fd, filesize ($filename));
-				fclose ($fd);
-				$tpl->assign('STYLE.CSS'	, $css);
-			}
-		} else {
+		} elseif ($is_excel == 't') {
+      $tpl = $base->_get_tpl('report_tindakan_pasien_prn.html');
+      $this->no_format_money =true;
+      
+      $tpl->defineDynamicBlock('print');
+      $tpl->assign('print','');
+      
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=report_tindakan_pasien'.$row.'.xls');
+    
+      $filename 	= $base->kcfg['basedir']."/images/style.css";
+      $fd 		= fopen ($filename, "r");
+      $css 		= fread ($fd, filesize ($filename));
+      fclose ($fd);
+      $tpl->assign('STYLE.CSS'	, $css);
+    } else {
 			$tpl = $base->_get_tpl('report_tindakan_pasien.html');
 		}
 		$tpl->defineDynamicBlock('row');
@@ -1753,12 +1753,14 @@ class report_per_day extends modules
 			'CHECK3'    	=> $chek3,
 			'CHECK4'    	=> $chek4,
 			
-			'URL_XLS'			=> str_replace("&is_excel=t", "", $_SERVER["QUERY_STRING"])."&is_excel=t",
+			'URL_XLS'			=> str_replace(array("&is_excel=t", "&is_print=t"), "", $_SERVER["QUERY_STRING"])."&is_excel=t",
 			 'CB_PLACE'  => $rsdp->getMenu2('place', $place, true, false, 0, 'classs="textbox" id="dead_place" onchange="changeClass();"'),
 			'CB_CLASS'=> $rsc->getMenu2('hcid',$hcid,true,false,0," class='textboxt'"),
 			 'VCHECKED'		=> ($this->get_var('versi10') != '') ? 'checked' : '',
 			 'VDISP_RI'		=> $disp_ri,
 			 'VDISP_RJ'		=> $disp_rj,
+       'header_excel' => ($is_excel == 't') ? $this->temp_kop_excel($base) : '',
+       'header_print' => ($is_print == 't') ? $this->temp_kop_surat($base) : '',
 		));
 		
 		$this->tpl = $tpl;
