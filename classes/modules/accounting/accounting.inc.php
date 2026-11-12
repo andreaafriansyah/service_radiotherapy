@@ -23555,23 +23555,15 @@ function ubah(tipe)
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
 			LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
                         LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
-			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.") AND a.gltid NOT IN (16655493, 16655458, 16654962, 10459305)
-				AND CASE 
-        			   	WHEN b.coaid IN (6283, 6284) THEN 
-            			   CASE 
-			              	WHEN a.gttid NOT IN (1, 51) THEN true 
-              			   ELSE false 
-            			END
-       		 	    ELSE true
-      END	
-	   AND (CASE
-	        WHEN b.coaid IN (5632) THEN
-            CASE
-              WHEN b.regpid NOT IN (741787, 743910, 277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054, 752127,702043,710312,711428,722919,726952,729263) THEN true
-              ELSE false
-            END
-        ELSE true
-      END)	
+			-- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] START
+			LEFT JOIN custom_ar_outstanding_exclude ex ON (ex.is_active = true
+				AND (ex.gltid IS NULL OR ex.gltid = a.gltid)
+				AND (ex.coaid IS NULL OR ex.coaid = b.coaid)
+				AND (ex.gttid IS NULL OR ex.gttid = a.gttid)
+				AND (ex.regpid IS NULL OR ex.regpid = COALESCE(b.regpid, -1)))
+			WHERE a.is_posted='t'
+				AND b.coaid IN (".$coaid.") AND ex.id IS NULL
+			-- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] END
                             $addSqlAr
                     ) aa
                         LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid IN (15,16)
@@ -23632,11 +23624,22 @@ function ubah(tipe)
                       SUM(s.diskon_ar)            AS diskon_ar,
                       MAX(s.status_ar_manual)     AS status_ar_manual
                   FROM custom_ar_summary s
+                  -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] START
+                  -- take out laporan dari custom_ar_outstanding_exclude; gttid di cache tidak terisi, jadi dicek ke gl_trans
+                  LEFT JOIN custom_ar_outstanding_exclude ex ON (ex.is_active = true
+                    AND (ex.gltid IS NULL OR ex.gltid = s.gltid)
+                    AND (ex.coaid IS NULL OR ex.coaid = s.coaid)
+                    AND (ex.regpid IS NULL OR ex.regpid = COALESCE(s.myregpid, -1))
+                    AND (ex.gttid IS NULL OR EXISTS (SELECT 1 FROM gl_trans g WHERE g.gltid = s.gltid AND g.gttid = ex.gttid)))
+                  -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] END
                   -- AR accounts only (same filter as original: coaid IN ar accounts)
                   WHERE
                     -- As Of Date filter: only GL rows that existed on/before that date
                     s.trans_date <= '$mydatesql2'::timestamp
                     $addSql_sum7
+                    -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] START
+                    AND ex.id IS NULL
+                    -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] END
                   GROUP BY s.coaid, s.bpid, s.myifirm_id
                   HAVING SUM(s.saldo) <> 0          -- exclude zero-balance, same as original
               ),
