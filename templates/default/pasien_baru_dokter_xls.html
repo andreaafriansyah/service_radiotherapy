@@ -1,39 +1,49 @@
-  <h1>Laporan Rekap Pasien Baru Bulan {m} Tahun {y} 
-	<table width="100%" class="typ1 strp">
-    <thead>
-    <tr>
-      <th rowspan="2">{{No}}</th>
-      <th rowspan="2">{{Deskripsi}}</th>
-      <th colspan="{colspan}" align="center" style="text-align:center !important">{{Tanggal}}</th>
-      <th rowspan="2" style="text-align:center !important">Total</th>
-    </tr>
-    <tr>
-      <!-- BEGIN DYNAMIC BLOCK: head_d -->
-      <th style="text-align:center !important">{d}</th>
-      <!-- END DYNAMIC BLOCK: head_d -->
+<style type="text/css">
+  .table-content {
+    font-size: 8pt !important;
+    font-family: 'Tw Cen MT', sans-serif !important;
+  }
+</style>
+<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+  {header_excel}
+  <div style="font-size:13pt;">Laporan Jumlah Pasien Baru Per Dokter</div>
+  <div style="font-size:11pt;">Periode : {bln} {y}</div>
+</div>
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th class="table-content" rowspan="2">{{No}}</th>
+    <th class="table-content" rowspan="2">{{Deskripsi}}</th>
+    <th class="table-content" colspan="{colspan}" align="center" style="text-align:center !important">{{Tanggal}}</th>
+    <th class="table-content" rowspan="2" style="text-align:center !important">Total</th>
+  </tr>
+  <tr>
+    <!-- BEGIN DYNAMIC BLOCK: head_d -->
+    <th class="table-content" style="text-align:center !important">{d}</th>
+    <!-- END DYNAMIC BLOCK: head_d -->
 
-   </tr>
-    </thead>
-    <tbody>
-    <!-- BEGIN DYNAMIC BLOCK: row -->
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td class="table-content">{vno}</td>
+    <td class="table-content">{vpelayanan}</td>
+    <!-- BEGIN DYNAMIC BLOCK: row_d -->
+    <td class="table-content" style="text-align:center !important">{vd}</td>
+    <!-- END DYNAMIC BLOCK: row_d -->
+    <td style="text-align:center !important"><b class="table-content">{vd_subtotal}</b></td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
     <tr>
-      <td>{vno}</td>
-      <td>{vpelayanan}</td>
-      <!-- BEGIN DYNAMIC BLOCK: row_d -->
-      <td style="text-align:center !important">{vd}</td>
-      <!-- END DYNAMIC BLOCK: row_d -->
-      <td style="text-align:center !important"><b>{vd_subtotal}</b></td>
+      <td class="table-content" colspan="2">{{Jumlah Kunjungan}}</td>
+      <!-- BEGIN DYNAMIC BLOCK: foot_d -->
+      <td style="text-align:center !important"><b class="table-content">{fd}</b></td>
+      <!-- END DYNAMIC BLOCK: foot_d -->
+      <td style="text-align:center !important"><b class="table-content">{fd_total}</b></td>
     </tr>
-    <!-- END DYNAMIC BLOCK: row -->
-    </tbody>
-    <tfoot>
-      <tr>
-        <td colspan="2">{{Jumlah Kunjungan}}</td>
-        <!-- BEGIN DYNAMIC BLOCK: foot_d -->
-        <td style="text-align:center !important"><b>{fd}</b></td>
-        <!-- END DYNAMIC BLOCK: foot_d -->
-        <td style="text-align:center !important"><b>{fd_total}</b></td>
-      </tr>
-    </tfoot>
-  </table>
+  </tfoot>
+</table>
 
