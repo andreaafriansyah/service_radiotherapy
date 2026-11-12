@@ -12490,7 +12490,7 @@ loadclass('modules.person.patient');
 		// versi Inhealth -> tarif grup JAMINAN (tanpa diskon), untuk BPHID 1 (rawat jalan saja)/3/4/5
 		// versi normal   -> tarif apa adanya, sesuai bill_patient_row
 		$is_biaya_inhealt_override_row = false;
-		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
+		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5,48)))
 		{
 			$tarif_inhealt = null;
 			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
@@ -12503,7 +12503,7 @@ loadclass('modules.person.patient');
 			{
 				$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
 			}
-			elseif ($rs->fields['bphid'] == 3)
+			elseif ($rs->fields['bphid'] == 3 || $rs->fields['bphid'] == 48)
 			{
 				// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 				$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_row));
