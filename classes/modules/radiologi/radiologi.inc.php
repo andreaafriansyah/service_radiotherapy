@@ -2183,7 +2183,7 @@ class radiologi extends modules
                 elseif ($is_inp == 't')
                     $sql .= " AND c.is_inpatient = 't'";
                 elseif ($is_inp == 'f')
-                    $sql .= " AND c.is_inpatient = 'f' AND c.current_dept_nr != 18";
+                    $sql .= " AND c.is_inpatient = 'f' AND c.current_dept_nr NOT IN (18, 27)";
 								elseif ($is_inp == 'm')
 										$sql .= "  AND c.current_dept_nr = 27";
             }
@@ -7441,7 +7441,7 @@ class radiologi extends modules
 	      elseif ($is_inp == 't')
 		$addSQL .= " AND b.is_inpatient = 't'";
 	      elseif ($is_inp == 'f')
-		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
+		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr NOT IN (18, 27)";
 				elseif ($is_inp == 'm')
 		$addSQL .= " AND b.current_dept_nr = 27";
 	    }
