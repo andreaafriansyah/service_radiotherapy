@@ -578,6 +578,10 @@ class report_per_day extends modules
               GROUP BY get_doctor_name(a.doctor_id),a.doctor_id
               ORDER BY get_doctor_name(a.doctor_id)");
 
+      if($rss->EOF) {
+        $tpl->assign('row', '<tr><td class="table-content" colspan="{colspan}">Tidak ada data.</td></tr>');
+      }
+
 			while(!$rss->EOF){
 				$ritem[] = $rss->fields;
 
@@ -639,6 +643,8 @@ class report_per_day extends modules
       'sid' => MYSID,
       'cbm' => $dp->get_combo_option_month_long($m),
       'cby' => $dp->get_combo_option_year($y,date('Y')-3,date('Y')),
+      'bln' => $dp->monthnamelong[(int)$m],
+      'header_excel' => ($is_excel == '1') ? $this->temp_kop_excel($base) : '',
     ));
 
 
