@@ -1609,7 +1609,7 @@ class report_per_day extends modules
 								
 						ORDER BY input_date,no_reg ASC";
 						
-		if ($is_print == 't') 
+		if ($is_print == 't' || $is_excel == 't') 
 		{
 			$rs = $base->dbQuery($sql);
 			
