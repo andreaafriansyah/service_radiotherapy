@@ -3658,6 +3658,7 @@ echo '</pre>';
 			case 1:
 				return array('tarif_statis_group', array($base_id, $periode_id));
 			case 3:
+			case 48:
 				return array('poly_tdk_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row), $this->ttid_tarif_jaminan_inhealt($row, $konteks)));
 			case 4:
 				return array('laboratory_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row)));
@@ -3975,7 +3976,8 @@ echo '</pre>';
 		switch (intval($row['bphid']))
 		{
 			case 1:		return $this->tarif_jaminan_administrasi($row, $peta, $konteks);
-			case 3:		return $this->tarif_jaminan_tindakan($row, $peta, $konteks);
+			case 3:
+			case 48:		return $this->tarif_jaminan_tindakan($row, $peta, $konteks);
 			case 4:		return $this->tarif_jaminan_laboratorium($row, $peta, $konteks);
 			case 5:		return $this->tarif_jaminan_radiologi($row, $peta, $konteks);
 			case 7:
@@ -5115,7 +5117,7 @@ else
                                 // (yang dihitung dari $rs->fields['amount']/['potongan']) ikut menyesuaikan juga
                                 $is_biaya_inhealt_override = false;
                                 $tarif_inhealt = null;
-                                if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11)))
+                                if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11,48)))
                                 {
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
                                         // ketentuan per bphid ada di hitung_tarif_jaminan_inhealt(), peta tarif dimuat sebelum loop
