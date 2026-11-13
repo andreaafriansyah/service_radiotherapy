@@ -5563,21 +5563,21 @@ $pi = $base->dbGetOne($sqb);
 
 	        	if ($poli != $rs->fields['name_formal']) {
 	        		if ($print == 2)
-			            $tr_poli = "<tr><td colspan='".$colspan_new."' style='background-color:#B7B7B7' height='30px'><strong>".$rs->fields['name_formal']."</strong></td></tr>";
+			            $tr_poli = "<tr><td colspan='".$colspan_new."' style='background-color:#B7B7B7' height='30px'><strong class='table-content'>".$rs->fields['name_formal']."</strong></td></tr>";
 			        else
-			            $tr_poli = "<tr><td colspan='20' style='background-color:#B7B7B7' height='30px'><strong>".$rs->fields['name_formal']."</strong></td></tr>";
+			            $tr_poli = "<tr><td colspan='20' style='background-color:#B7B7B7' height='30px'><strong class='table-content'>".$rs->fields['name_formal']."</strong></td></tr>";
 
 			        if ($noo > 0) {
 		            	if ($print == 2)
 			                $tr_sub_poli = "<tr>
 			            						<td colspan='".$colspan_new."' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-			            							<strong>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
+			            							<strong class='table-content'>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
 			            						</td>
 			            					</tr>";
 			            else
 			                $tr_sub_poli = "<tr>
 										<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-			            							<strong>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
+			            							<strong class='table-content'>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
 			            						</td>
 			            					</tr>";
 		            } else {
@@ -5593,9 +5593,9 @@ $pi = $base->dbGetOne($sqb);
 
 	        	if ($dokter != $rs->fields['name_formal'].$rs->fields['namadokter']) {
 	        		if ($print == 2)
-		                $tr_dokter = "<tr><td colspan='".$colspan_new."' class='label'><b>".$rs->fields['namadokter']."</b></td></tr>";
+		                $tr_dokter = "<tr><td colspan='".$colspan_new."' class='label'><b class='table-content'>".$rs->fields['namadokter']."</b></td></tr>";
 		            else
-		                $tr_dokter = "<tr><td colspan='20' class='label'><b>".$rs->fields['namadokter']."</b></td></tr>";
+		                $tr_dokter = "<tr><td colspan='20' class='label'><b class='table-content'>".$rs->fields['namadokter']."</b></td></tr>";
 
 		            if ($noo2 > 0) {
 		            	
@@ -5603,10 +5603,10 @@ $pi = $base->dbGetOne($sqb);
 		            	if($this->get_var('bpjs')=='t')
 		            	{
 		            		$tr_sub_bpjs = "<tr>
-		            						<td colspan='5' align=right><b>SUBTOTAL</b></td>
-		            						<td align=right><b>".$this->format_money($base,$total_inacbg)."</b></td>
-		            						<td align=right><b>".$this->format_money($base,$total_acuan)."</b></td>
-		            						<td align=right><b>".$this->format_money($base,$total_fee_dokter)."</b></td>
+		            						<td colspan='5' align=right><b class='table-content'>SUBTOTAL</b></td>
+		            						<td align=right><b class='table-content'>".$this->format_money($base,$total_inacbg)."</b></td>
+		            						<td align=right><b class='table-content'>".$this->format_money($base,$total_acuan)."</b></td>
+		            						<td align=right><b class='table-content'>".$this->format_money($base,$total_fee_dokter)."</b></td>
 		            						</tr>";
 		            	}
 
@@ -5614,13 +5614,13 @@ $pi = $base->dbGetOne($sqb);
 		            	if ($print == 2)
 			                $tr_sub_dokter = $tr_sub_bpjs."<tr>
 				            						<td colspan='".$colspan_new."' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-				            							<strong>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
+				            							<strong class='table-content'>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
 				            						</td>
 			            						</tr>";
 			            else
 			                $tr_sub_dokter = "<tr>
 				            						<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-				            							<strong>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
+				            							<strong class='table-content'>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
 				            						</td>
 			            						</tr>";
 		            } else {
@@ -5657,18 +5657,18 @@ $pi = $base->dbGetOne($sqb);
    					//echo $cek_ini_ifirm_bpjs;
 	        		//if($rs->fields['ifirm_id']) IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) ELSE 0 END)
    					//echo "<br><br><br><br><br><br><br><br><br>".$bpjs_value['inacbg'];
-	        		$isi_bpjs = '<td align=right>'.$this->format_money($base,$bpjs_value['inacbg']);
-	        		$isi_bpjs .= '<td align=right>'.$this->format_money($base,($bpjs_value['inacbg'] > 0 ? 201800 : 0));
-	        		$isi_bpjs .= '<td align=right>'.$this->format_money($base,$bpjs_value['real_fee_dokter']);
+	        		$isi_bpjs = '<td align=right class="table-content">'.$this->format_money($base,$bpjs_value['inacbg']);
+	        		$isi_bpjs .= '<td align=right class="table-content">'.$this->format_money($base,($bpjs_value['inacbg'] > 0 ? 201800 : 0));
+	        		$isi_bpjs .= '<td align=right class="table-content">'.$this->format_money($base,$bpjs_value['real_fee_dokter']);
 
 	        		$totbpjs += $bpjs_value['inacbg'];
 	        		$totacuan+=($bpjs_value['inacbg'] > 0 ? 201800 : 0);
 	        		$totfee  += $bpjs_value['real_fee_dokter'];
 
 
-	        		$sub_bpjs = "<td align=right>".$this->format_money($base,$totbpjs)."</td>";
-	        		$sub_bpjs .= "<td align=right>".$this->format_money($base,$totacuan)."</td>";
-	        		$sub_bpjs .= "<td align=right>".$this->format_money($base,$totfee)."</td>";
+	        		$sub_bpjs = "<td align=right class='table-content'>".$this->format_money($base,$totbpjs)."</td>";
+	        		$sub_bpjs .= "<td align=right class='table-content'>".$this->format_money($base,$totacuan)."</td>";
+	        		$sub_bpjs .= "<td align=right class='table-content'>".$this->format_money($base,$totfee)."</td>";
 	        		//echo "<br><br><br><br><br><br><br><br>".$totbpjs;
 	        	}
 
@@ -5706,28 +5706,28 @@ $pi = $base->dbGetOne($sqb);
 			}
 
 	        	$tr_isi = '<tr>
-					      		<td align="center">'.$no.'</td>
-					      		<td align="center">'.$dp->dbtstamp2stringina($rs->fields['reg_date']).'</td>
-							    <td align="center">'.$rs->fields['kode_reg'].'-'.$rs->fields['no_reg'].'</td>
-							    <td align="center">'.$this->get_medical_record_id($rs->fields['pid']).'</td>
-							    <td>'.$rs->fields['nama_pasien'].'</td>'.$isi_bpjs;
+					      		<td class="table-content" align="center">'.$no.'</td>
+					      		<td class="table-content" align="center">'.$dp->dbtstamp2stringina($rs->fields['reg_date']).'</td>
+							    <td class="table-content" align="center">'.$rs->fields['kode_reg'].'-'.$rs->fields['no_reg'].'</td>
+							    <td class="table-content" align="center">'.$this->get_medical_record_id($rs->fields['pid']).'</td>
+							    <td class="table-content">'.$rs->fields['nama_pasien'].'</td>'.$isi_bpjs;
 
 	        	if ($print != 2)
-	                $tr_isi .= '<td align="center">'.$rs->fields['jk'].'</td>
-							    <td align="center">'.$umur.'</td>
-							    <td>'.$rs->fields['alamat_pasien'].'</td>
-							    <td align="center">'.$rs->fields['penjamin'].'</td>
-							    <td align="center">'.$rs->fields['type_name'].'</td>
-							    <td align="center">'.$rs->fields['referrer_dr'].'</td>
-							    <td>'.$rs->fields['petugas'].'</td>
-							    <td align="center">'.$rs->fields['email'].'</td>
-							    <td align="center">'.$rs->fields['phone_nr'].'</td>
-							    <td align="center">'.$rs->fields['religion'].'</td>
-							    <td align="center">'.$rs->fields['suku'].'</td>
-							    <td align="center">'.$rs->fields['pendidikan'].'</td>
-							    <td align="center">'.$rs->fields['status_pasien'].'</td>
-							    <td align="center">'.$reg_text.'</td>		
-							    <td align="center">'.$pulang.' '.$cancel_regis.'</td>';
+	                $tr_isi .= '<td class="table-content" align="center">'.$rs->fields['jk'].'</td>
+							    <td class="table-content" align="center">'.$umur.'</td>
+							    <td class="table-content">'.$rs->fields['alamat_pasien'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['penjamin'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['type_name'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['referrer_dr'].'</td>
+							    <td class="table-content">'.$rs->fields['petugas'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['email'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['phone_nr'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['religion'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['suku'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['pendidikan'].'</td>
+							    <td class="table-content" align="center">'.$rs->fields['status_pasien'].'</td>
+							    <td class="table-content" align="center">'.$reg_text.'</td>		
+							    <td class="table-content" align="center">'.$pulang.' '.$cancel_regis.'</td>';
 
 				$tr_isi .= '</tr>';
 
@@ -5758,10 +5758,10 @@ $pi = $base->dbGetOne($sqb);
 		    if($this->get_var('bpjs')=='t')
 		            	{
 		            		$tr_sub_bpjs = "<tr>
-		            						<td colspan='5' align=right><b>SUBTOTAL</b></td>
-		            						<td align=right><b>".$this->format_money($base,$total_inacbg)."</b></td>
-		            						<td align=right><b>".$this->format_money($base,$total_acuan)."</b></td>
-		            						<td align=right><b>".$this->format_money($base,$total_fee_dokter)."</b></td>
+		            						<td colspan='5' align=right><b class='table-content'>SUBTOTAL</b></td>
+		            						<td align=right><b class='table-content'>".$this->format_money($base,$total_inacbg)."</b></td>
+		            						<td align=right><b class='table-content'>".$this->format_money($base,$total_acuan)."</b></td>
+		            						<td align=right><b class='table-content'>".$this->format_money($base,$total_fee_dokter)."</b></td>
 		            						</tr>";
 		            	}
 
@@ -5773,26 +5773,26 @@ $pi = $base->dbGetOne($sqb);
 		    if ($print == 2)
                 $tr_sub_poli = "<tr>
             						<td colspan='".$colspan_new."' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-            							<strong>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
+            							<strong class='table-content'>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
             						</td>
             					</tr>";
             else
                 $tr_sub_poli = "<tr>
             						<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-            							<strong>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
+            							<strong class='table-content'>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
             						</td>
             					</tr>";
 
 		    if ($print == 2)
                 $tr_sub_dokter = $tr_sub_bpjs."<tr>
 	            						<td colspan='".$colspan_new."' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-	            							<strong>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
+	            							<strong class='table-content'>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
 	            						</td>
             						</tr>";
             else
                 $tr_sub_dokter = "<tr>
 	            						<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
-	            							<strong>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
+	            							<strong class='table-content'>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
 	            						</td>
             						</tr>";
 
@@ -5858,9 +5858,9 @@ $pi = $base->dbGetOne($sqb);
 
 		if($this->get_var('bpjs') == 't')
 		{
-			$head_bpjs = "<th width='7%'>InaCBGs</th>
-						  <th width='7%'>Acuan(201.800)</th>
-						  <th width='7%'>Jasa Dokter BPJS (9%)</th>";
+			$head_bpjs = "<th class='table-content' width='7%'>InaCBGs</th>
+						  <th class='table-content' width='7%'>Acuan(201.800)</th>
+						  <th class='table-content' width='7%'>Jasa Dokter BPJS (9%)</th>";
 		}
 
 		# E : HEADER FOR JASMED BPJS ONLY
@@ -5869,28 +5869,28 @@ $pi = $base->dbGetOne($sqb);
 
 
 		$tr_head = '<tr>
-			      		<th width="5%">No</th>
-			      		<th width="10%">Tanggal Daftar</th>
-					    <th width="5%">No. Reg</th>
-					    <th width="5%">No. RM</th>
-					    <th width="10%">Nama Pasien</th>'.$head_bpjs;
+			      		<th class="table-content" width="5%">No</th>
+			      		<th class="table-content" width="10%">Tanggal Daftar</th>
+					    <th class="table-content" width="5%">No. Reg</th>
+					    <th class="table-content" width="5%">No. RM</th>
+					    <th class="table-content" width="10%">Nama Pasien</th>'.$head_bpjs;
 
 		if ($print != 2)
-			$tr_head .= '<th width="5%">JK</th>
-					    <th width="5%">Umur / Tahun</th>
-					    <th width="10%">Alamat</th>
-					    <th width="10%">Penjamin</th>
-					    <th width="5%">Cara Bayar</th>
-					    <th width="10%">Pengirim</th>
-					    <th width="10%">Petugas</th>
-					    <th width="5%">Email</th>
-					    <th width="5%">No. HP</th>
-					    <th width="5%">Agama</th>
-					    <th width="5%">Suku</th>
-					    <th width="5%">Pendidikan</th>
-					    <th width="5%">Status Pasien</th>
-					    <th width="10%">Status Keluar</th>
-					    <th width="5%">Fungsi</th>';
+			$tr_head .= '<th class="table-content" width="5%">JK</th>
+					    <th class="table-content" width="5%">Umur / Tahun</th>
+					    <th class="table-content" width="10%">Alamat</th>
+					    <th class="table-content" width="10%">Penjamin</th>
+					    <th class="table-content" width="5%">Cara Bayar</th>
+					    <th class="table-content" width="10%">Pengirim</th>
+					    <th class="table-content" width="10%">Petugas</th>
+					    <th class="table-content" width="5%">Email</th>
+					    <th class="table-content" width="5%">No. HP</th>
+					    <th class="table-content" width="5%">Agama</th>
+					    <th class="table-content" width="5%">Suku</th>
+					    <th class="table-content" width="5%">Pendidikan</th>
+					    <th class="table-content" width="5%">Status Pasien</th>
+					    <th class="table-content" width="10%">Status Keluar</th>
+					    <th class="table-content" width="5%">Fungsi</th>';
 
 		$tr_head .= '</tr>';
 
@@ -5915,6 +5915,8 @@ $pi = $base->dbGetOne($sqb);
             'SHOW_BPJS'		=> ($this->get_var('mod')=='laporan_poliklinik_keuangan') ? '' : 'none',
             'VMOD'			=> $this->get_var('mod'),
             'MYSID'  		=> MYSID,
+						'header_excel' => ($is_excel == 't') ? $this->temp_kop_excel($base) : '',
+						'header_print' => ($print == 1 || $print == 2) ? $this->temp_kop_surat($base) : '',
 		));
 
     	$this->tpl = $tpl;
