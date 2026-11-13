@@ -2,6 +2,11 @@
 
 <style type="text/css">
     table tr th { vertical-align: middle; text-transform: uppercase; }
+    
+    .table-content {
+        font-size: 8pt !important;
+        font-family: 'Tw Cen MT', sans-serif !important;
+    }
 
     @media print {
         @page {
@@ -22,56 +27,47 @@
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
 <div id="previews">
-    <div id="lhd">
-        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
-        <div class="ttl">
-            <span class="nme">{RSNAME}</span>
-            <span>{RSADDR}</span>
-            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
-            <span>{RSCITY} - {RSPROV}</span>
-        </div>
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        {header_print}
+        <div style="font-size: 13pt;">{TITLE}</div>
+        <div style="font-size: 11pt;">{PERIODE} : {VTGL1} s.d. {VTGL2}</div>
+        <div style="font-size: 11pt;">{DEPT} : {VDEPT}</div>
+        <div style="font-size: 11pt;">{DOC} : {VDOCH}</div>
+        <div style="font-size: 11pt;">{FIRM} : {VFIRM}</div>
     </div>
-
-    <h2 class="bdr">
-        {TITLE}
-        <span>{PERIODE} : {VTGL1} S/D {VTGL2}</span>
-        <span>{DEPT} : {VDEPT}</span>
-        <span>{DOC} : {VDOCH}</span>
-        <span>{FIRM} : {VFIRM}</span>
-    </h2>
-
     <table width="100%" class="bdr1 pad">
         <thead>
             <tr>
-                <th width="5%">No</th>
-                <th width="10%">{DOC}</th>
-                <th width="5%">{PAS_UMUM}</th>
-                <th width="5%">{PAS_BPJS}</th>
-                <th width="5%">{PAS_ASU}</th>
-                <th width="5%">{JUM_PAS}</th>
-                <th width="5%">{JUM_JAD_DOC}</th>
+                <th class="table-content" width="5%">No</th>
+                <th class="table-content" width="10%">{DOC}</th>
+                <th class="table-content" width="5%">{PAS_UMUM}</th>
+                <th class="table-content" width="5%">{PAS_BPJS}</th>
+                <th class="table-content" width="5%">{PAS_ASU}</th>
+                <th class="table-content" width="5%">{JUM_PAS}</th>
+                <th class="table-content" width="5%">{JUM_JAD_DOC}</th>
             </tr>
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             {TRDEPT}
             <tr>
-                <td align="center">{VNO}</td>
-                <td>{VDOC}</td>
-                <td align="center">{VPAS_UMUM}</td>
-                <td align="center">{VPAS_BPJS}</td>
-                <td align="center">{VPAS_ASU}</td>
-                <td align="center">{VJUM_PAS}</td>
-                <td align="center">{VJUM_JAD_DOC}</td>
+                <td class="table-content" align="center">{VNO}</td>
+                <td class="table-content">{VDOC}</td>
+                <td class="table-content" align="center">{VPAS_UMUM}</td>
+                <td class="table-content" align="center">{VPAS_BPJS}</td>
+                <td class="table-content" align="center">{VPAS_ASU}</td>
+                <td class="table-content" align="center">{VJUM_PAS}</td>
+                <td class="table-content" align="center">{VJUM_JAD_DOC}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
             <tr>
-                <td align="right" colspan="2"><b>{TOTAL}</b></td>
-                <td align="center"><b>{VTOT_PAS_UMUM}</b></td>
-                <td align="center"><b>{VTOT_PAS_BPJS}</b></td>
-                <td align="center"><b>{VTOT_PAS_ASU}</b></td>
-                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
-                <td align="center"><b>{VTOT_JUM_JAD_DOC}</b></td>
+                <td align="right" colspan="2"><b class="table-content">{TOTAL}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_UMUM}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_BPJS}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_ASU}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_PAS}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_JAD_DOC}</b></td>
             </tr>
         </tbody>
     </table>

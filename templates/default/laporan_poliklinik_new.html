@@ -99,7 +99,7 @@
 
 
 	<form name="frm" id="frm" action="index.php" method="get" class="forms">
-		<input type="hidden" name="mod" value="{VMOD}" />
+		<input type="hidden" name="mod" id="mod" value="{VMOD}" />
 		<header>Filter</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="fth">
@@ -161,7 +161,7 @@
 					<input class="btn btn-default" type="button" name="button" value="Print Rekap New" onclick="printRecapNew();" />
 			</div>
 
-		    <input class="btn btn-default" type="submit" value="Excel" onclick="$('#is_excel').val('t');" />
+		    <input class="btn btn-default" type="submit" value="Excel" onclick="$('#is_excel').val('t');$('#mod').val('laporan_poliklinik_keuangan_nh')" />
    		  <input class="btn btn-primary" type="submit" name="submit" value="Tampil" onclick="$('#is_excel').val('f');" />
 	    </footer>
 	</form>

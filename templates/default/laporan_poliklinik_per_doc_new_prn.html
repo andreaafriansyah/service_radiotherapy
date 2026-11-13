@@ -3,6 +3,11 @@
 <style type="text/css">
     table tr th { vertical-align: middle; text-transform: uppercase; }
 
+    .table-content {
+        font-size: 8pt !important;
+        font-family: 'Tw Cen MT', sans-serif !important;
+    }
+
     @media print {
         @page {
             margin-top: -1.5cm;
@@ -22,82 +27,73 @@
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
 <div id="previews">
-    <div id="lhd">
-        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
-        <div class="ttl">
-            <span class="nme">{RSNAME}</span>
-            <span>{RSADDR}</span>
-            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
-            <span>{RSCITY} - {RSPROV}</span>
-        </div>
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        {header_print}
+        <div style="font-size: 13pt;">{TITLE}</div>
+        <div style="font-size: 11pt;">{PERIODE} : {VTGL1} s.d. {VTGL2}</div>
+        <div style="font-size: 11pt;">{DEPT} : {VDEPT}</div>
+        <div style="font-size: 11pt;">{DOC} : {VDOCH}</div>
+        <div style="font-size: 11pt;">{FIRM} : {VFIRM}</div>
     </div>
-
-    <h2 class="bdr">
-        {TITLE}
-        <span>{PERIODE} : {VTGL1} S/D {VTGL2}</span>
-        <span>{DEPT} : {VDEPT}</span>
-        <span>{DOC} : {VDOCH}</span>
-        <span>{FIRM} : {VFIRM}</span>
-    </h2>
-
     <table width="100%" class="bdr1 pad">
         <thead>
             <tr>
-                <th width="1%" rowspan="2">No</th>
-                <th width="10%" rowspan="2">SPESIALIS</th>
-                <th colspan="2">Pasien</th>
-                <th rowspan="2">Total</th>
-                <th colspan="5">Cara Bayar</th>
-                <th rowspan="2">Total</th>
-                <th colspan="2">Jenis Kelamin</th>
-                <th rowspan="2">Total</th>
+                <th class="table-content" width="1%" rowspan="2">No</th>
+                <th class="table-content" width="10%" rowspan="2">SPESIALIS</th>
+                <th class="table-content" colspan="2">Pasien</th>
+                <th class="table-content" rowspan="2">Total</th>
+                <th class="table-content" colspan="5">Cara Bayar</th>
+                <th class="table-content" rowspan="2">Total</th>
+                <th class="table-content" colspan="2">Jenis Kelamin</th>
+                <th class="table-content" rowspan="2">Total</th>
             </tr>
             <tr>
-                <th>Pasien Baru</th>
-                <th>Pasien Lama</th>
-                <th>Tunai</th>
-                <th>BPJS</th>
-                <th>Asuransi</th>
-                <th>Perusahaan</th>
-                <th>Rekanan</th>
-                <th>Laki-laki</th>
-                <th>Perempuan</th>
+                <th class="table-content">Pasien Baru</th>
+                <th class="table-content">Pasien Lama</th>
+                <th class="table-content">Tunai</th>
+                <th class="table-content">BPJS</th>
+                <th class="table-content">Asuransi</th>
+                <th class="table-content">Perusahaan</th>
+                <th class="table-content">Rekanan</th>
+                <th class="table-content">Laki-laki</th>
+                <th class="table-content">Perempuan</th>
             </tr>
         </thead>
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             {TRDEPT}
             <tr>
-                <td align="center">{VNO}</td>
-                <td>{VDOC}</td>
-                <td align="center">{VPAS_BARU}</td>
-                <td align="center">{VPAS_LAMA}</td>
-                <td align="center">{VJUM_PAS}</td>
-                <td align="center">{VPAS_UMUM}</td>
-                <td align="center">{VPAS_BPJS}</td>
-                <td align="center">{VPAS_ASU}</td>
-                <td align="center">{VPAS_PER}</td>
-                <td align="center">{VPAS_REK}</td>
-                <td align="center">{VJUM_PAS}</td>
-                <td align="center">{VPAS_LAKI}</td>
-                <td align="center">{VPAS_PEREMPUAN}</td>
-                <td align="center">{VJUM_PAS}</td>
+                <td class="table-content" align="center">{VNO}</td>
+                <td class="table-content">{VDOC}</td>
+                <td class="table-content" align="center">{VPAS_BARU}</td>
+                <td class="table-content" align="center">{VPAS_LAMA}</td>
+                <td class="table-content" align="center">{VJUM_PAS}</td>
+                <td class="table-content" align="center">{VPAS_UMUM}</td>
+                <td class="table-content" align="center">{VPAS_BPJS}</td>
+                <td class="table-content" align="center">{VPAS_ASU}</td>
+                <td class="table-content" align="center">{VPAS_PER}</td>
+                <td class="table-content" align="center">{VPAS_REK}</td>
+                <td class="table-content" align="center">{VJUM_PAS}</td>
+                <td class="table-content" align="center">{VPAS_LAKI}</td>
+                <td class="table-content" align="center">{VPAS_PEREMPUAN}</td>
+                <td class="table-content" align="center">{VJUM_PAS}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
             <tr>
-                <td align="right" colspan="2"><b>{TOTAL}</b></td>
-                <td align="center"><b>{VTOT_JUM_BARU}</b></td>
-                <td align="center"><b>{VTOT_JUM_LAMA}</b></td>
-                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
-                <td align="center"><b>{VTOT_PAS_UMUM}</b></td>
-                <td align="center"><b>{VTOT_PAS_BPJS}</b></td>
-                <td align="center"><b>{VTOT_PAS_ASU}</b></td>
-                <td align="center"><b>{VTOT_PAS_PER}</b></td>
-                <td align="center"><b>{VTOT_PAS_REK}</b></td>
-                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
-                <td align="center"><b>{VTOT_JUM_LAKI}</b></td>
-                <td align="center"><b>{VTOT_JUM_PEREMPUAN}</b></td>
-                <td align="center"><b>{VTOT_JUM_PAS}</b></td>
+                <td align="right" colspan="2"><b class="table-content">{TOTAL}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_BARU}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_LAMA}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_PAS}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_UMUM}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_BPJS}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_ASU}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_PER}</b></td>
+                <td align="center"><b class="table-content">{VTOT_PAS_REK}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_PAS}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_LAKI}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_PEREMPUAN}</b></td>
+                <td align="center"><b class="table-content">{VTOT_JUM_PAS}</b></td>
             </tr>
         </tbody>
     </table>
