@@ -1,4 +1,10 @@
 <!-- START laporan_visite_dokter_prn.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+	#tableVisit {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
+</style>
 <script type="text/javascript">
 function toExcel(){
         window.location.replace("?mod=report_noheader&cmd=visite_dokter&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&is_excel=1");
@@ -7,46 +13,52 @@ function toPrint(){
         popFullScreen("print.php?mod=report_noheader&cmd=visite_dokter&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&is_print=1");
 }
 </script>
-<h1>Laporan Visite Dokter</h1>
+
 <div class="print">
+	<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+		{header_excel}
+		<div style="font-size:13pt;">{TITLE}</div>
+		<div style="font-size:11pt;">{PERIODE}: {TG1} s/d {TG2}</div>
+	</div>
+
                 <table width="100%" id="tableVisit">
                         <thead>
                                 <tr>
-                                        <th width="10%">Tanggal</th>
-                                        <th width="5%">Jam</th>
-                                        <th width="7%">No Rekam Medis</th>
-                                        <th width="10%">Nama Pasien</th>
-                                        <th width="8%">No Registrasi</th>
-                                        <th width="15%">Penjamin</th>
-                                        <th width="15%">Dokter Pemeriksa</th>
-                                        <th width="15%">Dokter Visite</th>
-                                        <th width="10%">Kelas</th>
-                                        <th width="10%">Tarif RS</th>
-                                        <th width="10%">Claim Inacbgs</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Tanggal</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="5%">Jam</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="7%">No Rekam Medis</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Nama Pasien</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="8%">No Registrasi</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="15%">Penjamin</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="15%">Dokter Pemeriksa</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="15%">Dokter Visite</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Kelas</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Tarif RS</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Claim Inacbgs</th>
                                         <!--th width="10%">User Input</th>
                                         <th width="15%">Keterangan</th-->
-                                        <th width="10%">Tanggl Masuk</th>
-                                        <th width="10%">Tanggl Keluar</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Tanggl Masuk</th>
+                                        <th style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" width="10%">Tanggl Keluar</th>
                                 </tr>
                         </thead>
                         <tbody>
                                 <!-- BEGIN DYNAMIC BLOCK: row -->
                                   <tr >
-                                    <td align="center">{DATE}</td>
-                                    <td align="center">{TIME}</td>
-                                    <td align="center">{VRM}</td>
-                                    <td align="center">{VPAS}</td>
-                                    <td align="center">{VNOREG}</td>
-                                    <td>{VPENJAMIN}</td>
-                                    <td>{VDOKTER_PEMERIKSA}</td>
-                                    <td>{VDOKTER}</td>
-                                    <td align="center">{VCLASS}</td>
-                                    <td align="right">{VTARIFRS}</td>
-                                    <td align="right">{VCLAIM}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center">{DATE}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center">{TIME}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center">{VRM}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center">{VPAS}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center">{VNOREG}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{VPENJAMIN}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{VDOKTER_PEMERIKSA}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;">{VDOKTER}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="center">{VCLASS}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{VTARIFRS}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{VCLAIM}</td>
                                     <!--td align="center">{VINPUT}</td>
                                     <td align="center">{VFUNC}</td-->
-                                    <td align="right">{VTGL_MSK}</td>
-                                    <td align="right">{VTGL_KLR}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{VTGL_MSK}</td>
+                                    <td style="font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;" align="right">{VTGL_KLR}</td>
                                   </tr>
                                   <!-- END DYNAMIC BLOCK: row -->
                         </tbody>

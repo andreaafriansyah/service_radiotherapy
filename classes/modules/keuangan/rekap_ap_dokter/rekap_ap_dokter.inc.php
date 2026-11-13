@@ -2242,7 +2242,12 @@ class rekap_ap_dokter extends keuangan
             'no_rm'         => $no_rm,
             'no_regis'      => $no_regis,
             'CHKUNUSE'		=> ($is_unuse_operasi) ? 'checked' : '',
-            'CHKDOKREP'		=> ($is_doc_rep) ? 'checked' : '',
+	    'CHKDOKREP'		=> ($is_doc_rep) ? 'checked' : '',
+	    'TG1' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+	    'TG2' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+	    'PERIODE' => $base->getLang('Periode'),
+	    'TITLE' => $base->getLang('Laporan Visite Dokter'),
+	    'header_excel' => ($is_excel) ? $this->temp_kop_excel($base) : '',
         ));
 
         $this->tpl = $tpl;
