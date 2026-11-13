@@ -900,7 +900,7 @@ class payment extends modules
 
 	function sub_input_payment ($base)/*{{{*/
   {
-     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+     //if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     //$this->my_print_r($this->Q);
     //$this->my_print_r($this->P);
 	  //$base->db->debug = true;
@@ -1118,14 +1118,10 @@ class payment extends modules
 		 									  (SELECT a.gaaid, b.no_invoice, b.hiid
 												FROM gl_ap_ar a, header_invoice b
 												WHERE a.id_group = b.hiid AND a.mytype = 2) bb ON a.other_data2 = bb.hiid
-												LEFT JOIN(
-														select hdr.no_invoice as no_tukar_faktur,gaa.gaaid
-														from header_invoice hdr, gl_ap_ar gaa
-														where hdr.hiid=gaa.id_group and gaa.mytype=2
-																and hdr.coid=$coid
-												) b ON (c.subid=b.gaaid)
 											where c.gttid IN (6,28)
 												AND (CASE WHEN c.gttid=6 THEN c.gttid_type=6 ELSE c.gttid_type=1 END)
+												AND ((c.gttid=6 AND c.gltid IN (SELECT x.reff_id FROM gl_transdetail x WHERE x.gttid=28 AND x.gltid=$cbiid AND x.gttid_type=1))
+													OR (c.gttid=28 AND c.reff_id IN (SELECT x.reff_id FROM gl_transdetail x WHERE x.gttid=28 AND x.gltid=$cbiid AND x.gttid_type=1)))
 											GROUP BY (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.gcid,c.coaid
 										) aa
 										WHERE c.reff_id=aa.gaaid
@@ -1656,8 +1652,9 @@ class payment extends modules
     **/
     if ($cbiid <> 0)
     { 
-	  $gcode=$base->dbGetOne("SELECT gcode FROM gl_trans WHERE gltid={$cbiid}");
-	  $apcode=$base->dbGetOne("SELECT reff_code FROM gl_trans WHERE gltid={$cbiid}");
+	  $rs_gl = $base->dbQuery("SELECT gcode, reff_code FROM gl_trans WHERE gltid={$cbiid}");
+	  $gcode = $rs_gl->fields['gcode'];
+	  $apcode = $rs_gl->fields['reff_code'];
       $gl = 'GL# <a href="?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid='.$cbiid.'&drid='.$cbiid.'&duedate='.$duedate_gitu.'&'.MYSID.'" onClick="NewWindow(this.href,\'popup_jurnal\',900,600,\'yes\');return false;"><image src="images/icns/browse.gif" border="0" title="Detail");"> '.$gcode.'</a> A/P Payment#'.$apcode;//$cbiid
       $tpl->assign('VGL', $gl);
     } 
