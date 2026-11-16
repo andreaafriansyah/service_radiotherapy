@@ -13542,7 +13542,9 @@ $pilih		= "";
     )");
     if ($cache_ada == 't')
     {
-      $tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_ar_summary");
+      // BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+      $tglcache = $base->dbGetOne("SELECT MAX(refreshed_at) FROM custom_ap_summary");
+      // BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
       if ($tglcache != '')
       {
         $addcachesql = "SELECT 'Cache ($tglcache)', 'true' UNION ALL ";
@@ -13833,7 +13835,10 @@ $pilih		= "";
 										(-1 * SUM(CASE WHEN a.gttid IN (28,64) THEN a.myamount ELSE 0 END)) AS bayar_partial,
 										-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] END
 										-- Calculate age against target date
-										(DATE('$sd') - MAX(a.duedate)) AS up          
+										(DATE('$sd') - MAX(a.duedate)) AS up,
+										-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+										string_agg(DISTINCT a.gltid::text, ',') AS gltids
+										-- BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 						FROM custom_ap_summary a
 						LEFT JOIN mst_supplier sup ON a.coid = sup.coid
 						-- FT-239559-TC98833-update_Laporan_aging_AP_->_sesuai_excel[AI] START
@@ -13872,6 +13877,50 @@ $pilih		= "";
     }
 
     $rs   = $base->dbQuery($sql);
+
+    // BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+    // No AP, GRN, PO, supplier invoice & no invoice tidak disimpan di cache,
+    // diambil sekali untuk gltid yang tampil saja, lalu dipetakan per gltid.
+    $ref_cache_per_gltid = array();
+    if ($jenis_report == 'fast')
+    {
+      $gltid_cache_list = array();
+      while (!$rs->EOF)
+      {
+        foreach (explode(',', $rs->fields['gltids']) as $gltid_cache)
+        {
+          if ($gltid_cache != '') $gltid_cache_list[$gltid_cache] = intval($gltid_cache);
+        }
+        $rs->moveNext();
+      }
+      $rs->movefirst();
+
+      if (count($gltid_cache_list) > 0)
+      {
+        $sql_ref_cache = "SELECT d.gltid,
+                  MAX(d.reff_code) AS apcodes,
+                  MAX(CASE WHEN d.gttid = 6 THEN d.log_data END) AS nogrn,
+                  string_agg(DISTINCT CASE WHEN d.gttid = 6 AND d.gttid_type IN (1,21) THEN d.other_reff_code END, ',') AS pocode,
+                  MAX(t.other_code) AS no_supplier_invoice,
+                  MAX(hi.no_invoice) AS no_invoice,
+                  MAX(format_apcode(ga.ref_id, DATE(ga.mydate), ga.gaaid)) AS apcode_manual
+                FROM gl_transdetail d
+                JOIN gl_trans t ON t.gltid = d.gltid
+                LEFT JOIN header_invoice hi ON hi.hiid = t.other_data2
+                LEFT JOIN gl_ap_ar ga ON ga.id_group = hi.hiid AND ga.mytype = 2
+                WHERE d.gltid IN (".implode(',', $gltid_cache_list).")
+                  AND d.gttid IN (6,62)
+                GROUP BY d.gltid";
+        $rs_ref_cache = $base->dbQuery($sql_ref_cache);
+        while (!$rs_ref_cache->EOF)
+        {
+          $ref_cache_per_gltid[$rs_ref_cache->fields['gltid']] = $rs_ref_cache->fields;
+          $rs_ref_cache->moveNext();
+        }
+      }
+    }
+    $ref_cache_fields = array('apcodes', 'apcode_manual', 'no_invoice', 'nogrn', 'no_supplier_invoice', 'pocode');
+    // BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 
     $no = 0;
     $total = array(0,0,0,0);
@@ -13928,6 +13977,27 @@ $pilih		= "";
         {
           $mycurr_rate = $rs->fields['myamount'] / $rs->fields['myamount_curr'];
         }
+
+        // BG-250231-nomor_PO_tidak_muncul_#cache[AI] START
+        if ($jenis_report == 'fast')
+        {
+          $ref_cache_values = array();
+          foreach (explode(',', $rs->fields['gltids']) as $gltid_cache)
+          {
+            if (!isset($ref_cache_per_gltid[$gltid_cache])) continue;
+            foreach ($ref_cache_fields as $ref_field)
+            {
+              $ref_value = $ref_cache_per_gltid[$gltid_cache][$ref_field];
+              if ($ref_value != '') $ref_cache_values[$ref_field][$ref_value] = $ref_value;
+            }
+          }
+          foreach ($ref_cache_fields as $ref_field)
+          {
+            $ref_separator = ($ref_field == 'pocode') ? ',' : ', ';
+            $rs->fields[$ref_field] = isset($ref_cache_values[$ref_field]) ? implode($ref_separator, $ref_cache_values[$ref_field]) : '';
+          }
+        }
+        // BG-250231-nomor_PO_tidak_muncul_#cache[AI] END
 
         //$rs->fields['pocode'] = str_replace('{', '', $rs->fields['pocode']);
         //$rs->fields['pocode'] = str_replace('}', '', $rs->fields['pocode']);
@@ -15718,7 +15788,7 @@ function sub_aging_ap_old($base)/*{{{*/
     }
 
   $is_all = $this->get_var('is_all');
-
+	// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 
   if($is_all == 't')
@@ -15781,7 +15851,7 @@ function sub_aging_ap_old($base)/*{{{*/
                     abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
 		    abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
                     abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
-                    (sum(case when a.gttid_type in (8) AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
+                    (sum(case when a.gttid_type in (8) AND a.debet > 0 AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
                     (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
                     abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as retur 
                   from gl_transdetail a
@@ -25051,6 +25121,7 @@ Order by s.nama_supp
       $tipe_penj = $this->get_var('tipe_penj');
 
       $tpl->defineDynamicBlock('frm');
+      $tpl->defineDynamicBlock('xlsshow');
       $tpl->defineDynamicBlock('row');
 
       if ($excel == 'yes') {
@@ -25064,8 +25135,13 @@ Order by s.nama_supp
 
         $tpl->assign('STYLE.CSS', $css);
         $tpl->assign('frm', '');
+        $tpl->assign('header_excel', $this->temp_kop_excel($base));
+        $tpl->assign('VCLASS', 'class="table-content"');
 
         $this->no_format_money = true;
+      }else{
+        $tpl->assign('xlsshow', '');
+        $tpl->assign('VCLASS', '');
       }
 
       $addSQL = "";

@@ -23463,6 +23463,10 @@ function ubah(tipe)
       'VCOAID'          => $combcoaid,
       'SELECT_CACHE'    => $select_cache,
       'TGL_TERIMA'        => $base->getLang('Tgl. Terima'),
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+      'NO_RESI'           => $base->getLang('No. Resi'),
+      'NAMA_PENERIMA'     => $base->getLang('Nama Penerima'),
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
     ));
     
     //if($ifirm_id!='')
@@ -23551,23 +23555,15 @@ function ubah(tipe)
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
 			LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
                         LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
-			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.") AND a.gltid NOT IN (16655493, 16655458, 16654962, 10459305)
-				AND CASE 
-        			   	WHEN b.coaid IN (6283, 6284) THEN 
-            			   CASE 
-			              	WHEN a.gttid NOT IN (1, 51) THEN true 
-              			   ELSE false 
-            			END
-       		 	    ELSE true
-      END	
-	   AND (CASE
-	        WHEN b.coaid IN (5632) THEN
-            CASE
-              WHEN b.regpid NOT IN (741787, 743910, 277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536, 316685, 391464, 405416, 414184, 427452, 443365, 511442, 540932, 543279, 572215, 587738, 610054, 752127,702043,710312,711428,722919,726952,729263) THEN true
-              ELSE false
-            END
-        ELSE true
-      END)	
+			-- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] START
+			LEFT JOIN custom_ar_outstanding_exclude ex ON (ex.is_active = true
+				AND (ex.gltid IS NULL OR ex.gltid = a.gltid)
+				AND (ex.coaid IS NULL OR ex.coaid = b.coaid)
+				AND (ex.gttid IS NULL OR ex.gttid = a.gttid)
+				AND (ex.regpid IS NULL OR ex.regpid = COALESCE(b.regpid, -1)))
+			WHERE a.is_posted='t'
+				AND b.coaid IN (".$coaid.") AND ex.id IS NULL
+			-- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] END
                             $addSqlAr
                     ) aa
                         LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid IN (15,16)
@@ -23628,11 +23624,22 @@ function ubah(tipe)
                       SUM(s.diskon_ar)            AS diskon_ar,
                       MAX(s.status_ar_manual)     AS status_ar_manual
                   FROM custom_ar_summary s
+                  -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] START
+                  -- take out laporan dari custom_ar_outstanding_exclude; gttid di cache tidak terisi, jadi dicek ke gl_trans
+                  LEFT JOIN custom_ar_outstanding_exclude ex ON (ex.is_active = true
+                    AND (ex.gltid IS NULL OR ex.gltid = s.gltid)
+                    AND (ex.coaid IS NULL OR ex.coaid = s.coaid)
+                    AND (ex.regpid IS NULL OR ex.regpid = COALESCE(s.myregpid, -1))
+                    AND (ex.gttid IS NULL OR EXISTS (SELECT 1 FROM gl_trans g WHERE g.gltid = s.gltid AND g.gttid = ex.gttid)))
+                  -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] END
                   -- AR accounts only (same filter as original: coaid IN ar accounts)
                   WHERE
                     -- As Of Date filter: only GL rows that existed on/before that date
                     s.trans_date <= '$mydatesql2'::timestamp
                     $addSql_sum7
+                    -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] START
+                    AND ex.id IS NULL
+                    -- PF-253198-penyesuaian_laporan_outstanding_penjamin[AI] END
                   GROUP BY s.coaid, s.bpid, s.myifirm_id
                   HAVING SUM(s.saldo) <> 0          -- exclude zero-balance, same as original
               ),
@@ -23746,9 +23753,18 @@ function ubah(tipe)
                   CASE
                       WHEN DATE_PART('days', '$mydatesql2'::timestamp - a.age_base) > 360
                       THEN a.saldo ELSE 0
-                  END                             AS up4
+                  END                             AS up4,
+                  -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+                  rp.kode_reg,
+                  rp.no_reg,
+                  rp.no_sep
+                  -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
 
               FROM ar_aged a
+              -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+              -- no reg & no sep tidak disimpan di cache, myregpid = gl_transdetail.regpid (sama dengan Real Time)
+              LEFT JOIN regpatient    rp   ON rp.regpid    = a.myregpid
+              -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
               LEFT JOIN bpay          bp   ON bp.bpid      = a.bpid
               LEFT JOIN inv                ON inv.bpid      = a.bpid
                                           AND inv.coid      = a.myifirm_id
@@ -23765,12 +23781,28 @@ function ubah(tipe)
       if($tipe_laporan==2) //REKAP
       {
           if ($use_cache == 'true') {
-                  $sql = "SELECT coalesce(ar.myifirm_id,-1) as myifirm_id, sum(ar.saldo) as saldo 
-                      , SUM(ar.up0) as up0
-                      , SUM(ar.up1) as up1
-                      , SUM(ar.up2) as up2
-                      , SUM(ar.up3) as up3
-                      , SUM(ar.up4) as up4
+                  // BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+                  // umur piutang disamakan dengan Real Time: dasar jatuh tempo invoice (fallback tgl bill),
+                  // kelompok <31 / 31-60 / 61-90 / 91-120 / >=121 hari
+                  $aging_base_cache = "('$mydatesql2'::timestamp - COALESCE(ar.duedate, ar.mybill_date))";
+                  // BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
+                  $sql = "SELECT coalesce(ar.myifirm_id,-1) as myifirm_id, sum(ar.saldo) as saldo
+                      -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] START
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) < 31
+                                   OR COALESCE(ar.duedate, ar.mybill_date) IS NULL
+                                 THEN ar.saldo ELSE 0 END) as up0
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 31
+                                  AND DATE_PART('days', $aging_base_cache) < 61
+                                 THEN ar.saldo ELSE 0 END) as up1
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 61
+                                  AND DATE_PART('days', $aging_base_cache) < 91
+                                 THEN ar.saldo ELSE 0 END) as up2
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 91
+                                  AND DATE_PART('days', $aging_base_cache) < 121
+                                 THEN ar.saldo ELSE 0 END) as up3
+                      , SUM(CASE WHEN DATE_PART('days', $aging_base_cache) >= 121
+                                 THEN ar.saldo ELSE 0 END) as up4
+                      -- BG-250373-aging_ar_noreg_dan_no_sep_tidak_muncul_#cache[AI] END
                       , COALESCE(firm.ifirm_code,'-') AS ifirm_code, COALESCE(firm.ifirm_name,'-') AS ifirm_name
                   FROM (
                       $sqlUtama
@@ -23851,7 +23883,10 @@ function ubah(tipe)
                     CASE WHEN ar.status_ar_manual=1 THEN ar.invoice_num ELSE inv.invoice_num END AS no_invoice, 
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
                     COALESCE(inv.duedate, ar.manual_duedate) AS duedate,
-                   	DATE(inv.tgl_ar) AS tanggal_terima
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                    DATE(tt.tgl_ar) AS tanggal_terima,
+                    tt.notes AS no_resi, tt.nama_ar AS nama_penerima
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                 FROM (
                     $sqlUtama
                 ) ar
@@ -23872,6 +23907,13 @@ function ubah(tipe)
                           left join gl_ap_ar gr on (gr.gaaid=go.gaaid)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+                    -- tanda terima diambil langsung dari gl_ap_ar lewat nomor invoice,
+                    -- supaya AR manual/migrasi (mytype 105, tanpa baris gl_ar_ap_jo) ikut tampil.
+                    -- invoice_num unik untuk mytype 101+105, jadi join ini selalu 1 baris.
+                    LEFT JOIN gl_ap_ar tt ON (tt.mytype IN (101,105)
+                        AND tt.invoice_num = (CASE WHEN ar.status_ar_manual = 1 THEN ar.invoice_num ELSE inv.invoice_num END))
+                    -- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
                 WHERE 1=1 AND (CASE WHEN ar.myifirm_id IN(-999,79) THEN saldo IS NOT NULL ELSE (saldo > 0.5) END)--AND saldo > 0
                     $addSql
@@ -23906,7 +23948,9 @@ function ubah(tipe)
       
       if($rs->EOF)
       {
-        $tpl->assign('row','<tr><td colspan="16" align="center">-</td></tr>');
+        // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+        $tpl->assign('row','<tr><td colspan="18" align="center">-</td></tr>');
+        // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
       }
       
       $rm_code = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='medical_code_id'");
@@ -23997,7 +24041,9 @@ function ubah(tipe)
           } else {
             $ifirm_name = $base->getLang("Manual Jurnal / Manual AR / Petty Cash / Transaksi Lain Non Pasien");
           }
-          $perusahaan = ($excel != 't') ? "<tr><td colspan='19'><b> $ifirm_name </b></td></tr>" : "";
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+          $perusahaan = ($excel != 't') ? "<tr><td colspan='21'><b> $ifirm_name </b></td></tr>" : "";
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
         } else {
           $perusahaan = "";
         }
@@ -24055,6 +24101,10 @@ function ubah(tipe)
           'VTIPE_PASIEN'      => ($rs->fields['is_inpatient']=='t') ? 'Rawat Inap' : 'Rawat Jalan',
 					'VNO_SEP'           => ($rs->fields['no_sep']),
           'VTGL_TERIMA'       => ($rs->fields['tanggal_terima'] != '') ? $dp->iddate2isodate($rs->fields['tanggal_terima']) : '',
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+          'VNO_RESI'          => htmlspecialchars($rs->fields['no_resi']),
+          'VNAMA_PENERIMA'    => htmlspecialchars($rs->fields['nama_penerima']),
+          // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
@@ -24073,7 +24123,7 @@ function ubah(tipe)
           if($last_ifirmid != $rs->fields['myifirm_id'] ){
             $tpl->assignDynamic('row',array(
                 'TR_TOT_PER_IFIRM' => '<tr class="yellow">
-                                          <td colspan="11"></td>
+                                          <td colspan="13"></td>
                                           <td style="text-align: right; font-weight: bold;">Total :</td>
                                           <td style="text-align:right; font-weight: bold;">'.$this->format_money($base,$tot_per_ifirm).'</td>
                                           <td colspan="9"></td>
@@ -24105,7 +24155,9 @@ function ubah(tipe)
         'SALDO_AKHIR'   => $base->getLang('SALDO AKHIR'),
         'VSALDO_AKHIR'  => 0,
       ));
-      $tpl->assign('row','<tr><td colspan="17" align="center">CARI DATA</td></tr>');
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START
+      $tpl->assign('row','<tr><td colspan="19" align="center">CARI DATA</td></tr>');
+      // FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
     }
     
     $tpl->assign(array(
@@ -25661,6 +25713,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $sqlaccount     = "x.coaid IN(4401,4398,4342)";        
     }
 
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $cari & $sqldok hanya di-assign di blok kondisional di bawah, padahal selalu dipakai
+    // (CARI di template, $sqldok di string SQL) sehingga memicu notice undefined variable.
+    $cari   = '';
+    $sqldok = '';
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
+
     if($doc_id !=''){
         $cari       = $base->dbgetOne("SELECT name_real from person WHERE pid=".$doc_id."");
         $sqldok     = "AND y.reff_id =".$doc_id."";
@@ -25907,6 +25966,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $new_join = "";
     $order_out = "ORDER BY x.no_reg DESC";
     $new_select = "";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] START
+    // $new_select2 & $add_group2 dipakai tanpa syarat di string SQL di bawah, tapi sebelumnya hanya
+    // di-assign saat mode rekap aktif sehingga memicu notice undefined variable di mode biasa.
+    $new_select2 = "";
+    $add_group2 = "";
+    // FT-246572-TC104135-Ticket_Keuangan_-_penyesuaian_pada_laporan_pajak_dan_penyesuaian_transaksi_jika_ada_regis_merge_lebih_dari_2_kali[AI] END
     if ($this->get_var('detail_rekap') == 't') {
       $new_select = "a.bprid, e.kode_brg, a.description,";
 			$new_select2 = "xx.kode_brg, xx.description,";

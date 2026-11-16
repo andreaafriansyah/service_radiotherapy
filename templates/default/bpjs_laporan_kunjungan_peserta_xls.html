@@ -5,7 +5,9 @@
 
   <table width="100%" class="typ1 strp">
     <tr>
-      <td colspan="8">Periode Input Tindakan: {tgl1} s/d {tgl2}</td>
+      <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+      <td colspan="13">Periode Input Tindakan: {tgl1} s/d {tgl2}</td>
+      <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
     </tr>
   </table>
   <br>
@@ -20,6 +22,13 @@
         <th>{{Tgl Masuk}}</th>
         <th>{{Tgl Keluar}}</th>
         <th>{{Tgl Lahir}}</th>        
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+        <th>{{Status Rencana Kontrol}}</th>
+        <th>{{No Rencana Kontrol}}</th>
+        <th>{{Departemen Tujuan}}</th>
+        <th>{{Tgl Rencana Kontrol}}</th>
+        <th>{{Kode Booking}}</th>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
       </tr>
     </thead>
     <tbody>
@@ -33,6 +42,13 @@
         <td>{reg_date}</td>
         <td>{discharge_date}</td>
         <td>{date_birth}</td>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+        <td>{status_rk}</td>
+        <td>{no_surat}</td>
+        <td>{nama_poli}</td>
+        <td>{tgl_kontrol}</td>
+        <td>{kode_booking_jkn}</td>
+        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
       </tr>
       <!-- END DYNAMIC BLOCK: row -->
     </tbody>    

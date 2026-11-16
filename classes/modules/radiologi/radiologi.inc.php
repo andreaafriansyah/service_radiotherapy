@@ -2183,7 +2183,7 @@ class radiologi extends modules
                 elseif ($is_inp == 't')
                     $sql .= " AND c.is_inpatient = 't'";
                 elseif ($is_inp == 'f')
-                    $sql .= " AND c.is_inpatient = 'f' AND c.current_dept_nr != 18";
+                    $sql .= " AND c.is_inpatient = 'f' AND c.current_dept_nr NOT IN (18, 27)";
 								elseif ($is_inp == 'm')
 										$sql .= "  AND c.current_dept_nr = 27";
             }
@@ -3170,13 +3170,14 @@ class radiologi extends modules
 					WHEN ax.edid IS NOT NULL THEN 0
 					ELSE -1
 				END) AS esign_status
-				, COALESCE(a.is_send_wa,0) AS is_send_wa
+				, COALESCE(wa.sudah_kirim,0) AS is_send_wa
 				FROM radiologi_order_mst a
 				INNER JOIN regpatient rg ON a.regpid = rg.regpid
 				INNER JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
 				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				LEFT JOIN (SELECT regpid, 1 AS sudah_kirim FROM radiologi_order_mst WHERE is_send_wa = 1 GROUP BY regpid) wa ON wa.regpid = a.regpid
 				WHERE a.romid = {$romid_lock}
-				GROUP BY rg.no_reg, ax.edid, a.is_send_wa");
+				GROUP BY rg.no_reg, ax.edid, wa.sudah_kirim");
 			while (!$rs_lock->EOF)
 			{
 				if ($this->_is_hasil_edit_locked($base, $rs_lock->fields['no_reg'], $romid_lock, $rs_lock->fields['esign_status'], $rs_lock->fields['is_send_wa']))
@@ -7440,7 +7441,7 @@ class radiologi extends modules
 	      elseif ($is_inp == 't')
 		$addSQL .= " AND b.is_inpatient = 't'";
 	      elseif ($is_inp == 'f')
-		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
+		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr NOT IN (18, 27)";
 				elseif ($is_inp == 'm')
 		$addSQL .= " AND b.current_dept_nr = 27";
 	    }
@@ -7487,7 +7488,7 @@ class radiologi extends modules
             WHEN bool_or(ay.signer_status = 1) THEN 1
             WHEN ax.edid IS NOT NULL THEN 0
             ELSE -1
-          END) AS esign_status, COALESCE(a.is_send_wa,0)
+          END) AS esign_status, COALESCE(wa.sudah_kirim,0) AS is_send_wa_reg
 				FROM radiologi_order_mst a
 				LEFT JOIN person per ON (a.tester_id = per.pid)
 				LEFT JOIN (SELECT a.romid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,a.rsid
@@ -7507,8 +7508,9 @@ class radiologi extends modules
         LEFT JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
         LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
         LEFT JOIN person az ON ay.pid = az.pid
+	LEFT JOIN (SELECT regpid, 1 AS sudah_kirim FROM radiologi_order_mst WHERE is_send_wa = 1 GROUP BY regpid) wa ON wa.regpid = a.regpid
 				WHERE a.is_valid='t' AND a.tgl_selesai IS NOT NULL AND a.status = 't' {$addSQL}
-        GROUP BY a.romid, per.pid, bb.status_bill, bb.is_closed, b.regpid, c.pid, d.pid, fg.fgid, rs.rsid, ins.ifirm_id, ax.edid, ins.ifirm_id, fg.fgid";
+        GROUP BY a.romid, per.pid, bb.status_bill, bb.is_closed, b.regpid, c.pid, d.pid, fg.fgid, rs.rsid, ins.ifirm_id, ax.edid, ins.ifirm_id, fg.fgid, wa.sudah_kirim";
 
       if($regpid == '0') $regpid = '';
       if($romid == '0') $romid = '';
@@ -7638,7 +7640,7 @@ class radiologi extends modules
 		$user_kirim_pasien= $rs->fields['user_kirim_pasien']  ;
 		// PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
 		$onclick_edit = '';
-		if ($this->_is_hasil_edit_locked($base, $rs->fields['no_reg'], $rs->fields['romid'], $rs->fields['esign_status'], $rs->fields['is_send_wa']))
+		if ($this->_is_hasil_edit_locked($base, $rs->fields['no_reg'], $rs->fields['romid'], $rs->fields['esign_status'], $rs->fields['is_send_wa_reg']))
 		{
 			$onclick_edit = 'onclick="alert(\'Hasil radiologi tidak dapat diedit karena hasil pemeriksaan telah dikirimkan kepada pasien.\');return false;"';
 		}
@@ -9569,10 +9571,10 @@ class radiologi extends modules
   }/*}}}*/
   
   // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] START
-  public function _is_hasil_edit_locked($base, $no_reg, $romid, $esign_status)/*{{{*/
+  public function _is_hasil_edit_locked($base, $no_reg, $romid, $esign_status, $sudah_kirim_reg = 0)/*{{{*/
   {
     if ($esign_status != 2 || $no_reg == '') return false;
-    if (intval($is_send_wa) != 1) return false;
+    if (intval($sudah_kirim_reg) != 1) return false;
     return file_exists($base->kcfg['basedir'].'hasil_penunjang/RAD_'.$no_reg.'_'.intval($romid).'.pdf');
   }/*}}}*/
   // PF-247051-penyesuaian_blocking_edit_ekspertise_jika_hasil_sudah_dikirim_ke_portal_pasien[AI] END
@@ -12033,6 +12035,7 @@ class radiologi extends modules
 			'No. RM'		=> $base->getLang('No. RM'),
 			'Nama Pasien'		=> $base->getLang('Nama Pasien'),
 			'No. Registrasi'		=> $base->getLang('No. Registrasi'),
+			'No. Order'			=> $base->getLang('No. Order'),
 			'Departemen'		=> $base->getLang('Departemen'),
 			'Pemeriksaan'		=> $base->getLang('Pemeriksaan'),
 			'Waktu Konfirmasi'		=> $base->getLang('Konfirmasi Billing'), # myTask : response time
@@ -12233,7 +12236,8 @@ class radiologi extends modules
 				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?$rs->fields['selisih_esign_order'] : '-',
 				'VWAKTU_SELESAI_PACS' =>  $rs->fields['waktu_selesai_pacs']? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
 				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_selesai'] ?: '-',
-				'VNAMA_DOKTER' => $rs->fields['nama_dokter']
+				'VNAMA_DOKTER' => $rs->fields['nama_dokter'],
+				'VNO_ORDER'	=> $this->get_admit_key($rs->fields['romid']),
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;

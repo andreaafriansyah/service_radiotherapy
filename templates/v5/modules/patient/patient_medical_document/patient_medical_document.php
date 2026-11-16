@@ -1003,12 +1003,29 @@
                 if (!$rs->EOF) {
                     $original_data = $rs->fields;
                     $new_adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
-        
+
                     $original_data['adlid'] = $new_adlid;
                     $original_data['is_final'] = 'f';
-                    $original_data['modify_id'] = $this->S['userdata']->pid;
-                    $original_data['tanggal'] = "NOW()";
-                    unset($original_data['modify_time']);
+
+                    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+                    $rs_cfg_batal_final = $base->dbQuery("SELECT confname, data FROM configs_rs WHERE confname IN ('enable_batal_final_document', 'pid_batal_final_document')");
+                    $enable_batal_final_document = 'f';
+                    $pid_batal_final_document = '';
+                    while (!$rs_cfg_batal_final->EOF)
+                    {
+                        if ($rs_cfg_batal_final->fields['confname'] == 'enable_batal_final_document') $enable_batal_final_document = $rs_cfg_batal_final->fields['data'];
+                        if ($rs_cfg_batal_final->fields['confname'] == 'pid_batal_final_document') $pid_batal_final_document = $rs_cfg_batal_final->fields['data'];
+                        $rs_cfg_batal_final->moveNext();
+                    }
+                    $pid_batal_final_document_array = array_map('intval', array_map('trim', explode(',', $pid_batal_final_document)));
+                    $keep_original_date_on_copy = ($enable_batal_final_document == 't' && in_array($this->S['userdata']->pid, $pid_batal_final_document_array));
+
+                    if (!$keep_original_date_on_copy) {
+                        $original_data['modify_id'] = $this->S['userdata']->pid;
+                        $original_data['tanggal'] = "NOW()";
+                        unset($original_data['modify_time']);
+                    }
+                    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
         
                     $base->db->BeginTrans();
         
@@ -1328,7 +1345,7 @@
                         a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
                         a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place, a.ifirm_id,
 			COALESCE(g.ifirm_name,'Pribadi') as penjamin, b.nat_id_nr, TO_CHAR(a.discharge_date, 'DD-MM-YYYY') as discharge_date, a.doctor_id as dpjp,
-			b.ihs_pasien
+			b.ihs_pasien, c.did
                     FROM person b
                     LEFT JOIN regpatient a ON b.pid = a.pid
                     LEFT JOIN department c ON a.current_dept_nr = c.did
@@ -1793,7 +1810,7 @@
                 'KONS_KONS3'        => ($dk_kons3 !='')? $dk_kons3 : '',
                 #checkbox
                 # E: Data konsul internal
-
+		'KTL_SS' 	=> ($rs_header->fields['did'] == 5 OR $rs_header->fields['did'] == 18) ? '736372004' : '736271009',
                 'R_RAWAT'       => $rs_header->fields['class_name'],
                 'NAMA_DOKTER'   => $drDPJP->fields['nm_dpjp'], 
 		'PATIENT_NAME'      => $base->dbGetOne("SELECT name_real FROM person WHERE pid = $pid"),
@@ -2186,6 +2203,21 @@ WHERE
             $final = $this->get_var('final') == 'yes' ? 't' : 'f';
             $butuh_verif = $this->get_var('butuh_verif','f');
             //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+            $rs_cfg_batal_final = $base->dbQuery("SELECT confname, data FROM configs_rs WHERE confname IN ('enable_batal_final_document', 'pid_batal_final_document')");
+            $enable_batal_final_document = 'f';
+            $pid_batal_final_document = '';
+            while (!$rs_cfg_batal_final->EOF)
+            {
+                if ($rs_cfg_batal_final->fields['confname'] == 'enable_batal_final_document') $enable_batal_final_document = $rs_cfg_batal_final->fields['data'];
+                if ($rs_cfg_batal_final->fields['confname'] == 'pid_batal_final_document') $pid_batal_final_document = $rs_cfg_batal_final->fields['data'];
+                $rs_cfg_batal_final->moveNext();
+            }
+            $pid_batal_final_document_array = array_map('intval', array_map('trim', explode(',', $pid_batal_final_document)));
+            $skip_modify_id_on_save = ($enable_batal_final_document == 't' && in_array($this->S['userdata']->pid, $pid_batal_final_document_array));
+            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+
             if ($adlid != 0)
                 $sql = "SELECT * FROM askep_data_list WHERE adlid = ".$adlid;
             else
@@ -2315,8 +2347,15 @@ WHERE
 
                 if ($ok)
                 {
-                    $rec['modify_id']   = $this->S['userdata']->pid;
-                    $rec['modify_time'] = 'NOW()';
+                    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+                    if ($skip_modify_id_on_save) {
+                        unset($rec['modify_id']);
+                        unset($rec['tanggal']);
+                    } else {
+                        $rec['modify_id'] = $this->S['userdata']->pid;
+                        $rec['modify_time'] = 'NOW()';
+                    }
+                    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
 
                     $sql = $base->db->GetUpdateSQL($rs, $rec);
                     $ok = $base->dbQuery($sql);
@@ -2752,6 +2791,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             }
 
         $tpl->assign(array(
+		'IFORM'       => $rs->fields['iform'],
 		'SHOW_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? '' : 'display:none;',
                 'HIDE_ICD10_ADMEDIKA' => $show_icd10_admedika == 't' ? 'display:none;' : '',
                 'PRINT'             => 't',
@@ -3286,7 +3326,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 
         function sub_viewAskepForm (&$base) /*{{{*/
 	{
-	    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/view_askep_form_builder.html');
             loadClass('dateparse');
             $dp = New DateParse;
@@ -3295,8 +3335,20 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regnum = $this->get_var('regnum');
             $regpid = intval($this->get_var('regpid'));
 
+            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+            $enable_batal_final_document = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'enable_batal_final_document'");
+
+            if ($enable_batal_final_document == 't') {
+                // auto-final H+2 dinonaktifkan, is_final murni mengikuti kolom aslinya
+                $is_final_case = "b.is_final";
+            } else {
+                $is_final_case = "(CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours'
+                            THEN TRUE ELSE FALSE END)"; // untuk 2x24 jam setelah discharged, dianggap final
+            }
+            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+
             $sql = "SELECT a.form_data, a.print_data, a.iform, b.*
-                        -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
+                        -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours'
                         --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
                         , $is_final_case AS is_final
                         , age(now(), b.tanggal) as umur, c.doctor_id as dpjp
@@ -4261,6 +4313,9 @@ function sub_historyAskepForm (&$base) /*{{{*/
                                 concat(code, ' - ', ket_keluhan) AS nama,
                                 ket_keluhan display
                                 FROM mst_keluhan
+                                -- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START
+                                WHERE COALESCE(is_aktif, TRUE) IS TRUE
+                                -- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END
                                 ORDER BY code
                             ";
                     break;
@@ -4556,6 +4611,108 @@ function sub_historyAskepForm (&$base) /*{{{*/
             header('Content-Type: application/json');
             die(json_encode($dataJson));
     } /*}}}*/
+
+        // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+        function sub_apiCancelFinalDocument (&$base) /*{{{*/
+        {
+            $adlid = $this->get_var('adlid', '', 'int');
+            $userid = $_SESSION['userdata']->pid;
+            $dataJson = array();
+
+            $rs_cfg = $base->dbQuery("SELECT confname, data FROM configs_rs WHERE confname IN ('enable_batal_final_document', 'pid_batal_final_document')");
+            $enable_batal_final_document = 'f';
+            $pid_batal_final_document = '';
+            while (!$rs_cfg->EOF)
+            {
+                if ($rs_cfg->fields['confname'] == 'enable_batal_final_document') $enable_batal_final_document = $rs_cfg->fields['data'];
+                if ($rs_cfg->fields['confname'] == 'pid_batal_final_document') $pid_batal_final_document = $rs_cfg->fields['data'];
+                $rs_cfg->moveNext();
+            }
+            $pid_batal_final_document_array = array_map('intval', array_map('trim', explode(',', $pid_batal_final_document)));
+            $is_allowed = ($enable_batal_final_document == 't' && in_array($userid, $pid_batal_final_document_array));
+
+            if (!$is_allowed)
+            {
+                $dataJson['title']   = 'Peringatan';
+                $dataJson['success'] = false;
+                $dataJson['msg']     = 'Anda tidak memiliki akses untuk membatalkan final dokumen ini.';
+
+                header('Content-Type: application/json');
+                die(json_encode($dataJson));
+            }
+
+            $sql = "SELECT * FROM askep_data_list WHERE adlid = ".$adlid;
+            $rs  = $base->dbQuery($sql);
+
+            if ($rs->EOF)
+            {
+                $dataJson['title']   = 'Peringatan';
+                $dataJson['success'] = false;
+                $dataJson['msg']     = 'Dokumen tidak ditemukan.';
+
+                header('Content-Type: application/json');
+                die(json_encode($dataJson));
+            }
+
+            if ($rs->fields['is_final'] != 't')
+            {
+                $dataJson['title']   = 'Peringatan';
+                $dataJson['success'] = false;
+                $dataJson['msg']     = 'Dokumen ini belum berstatus final.';
+
+                header('Content-Type: application/json');
+                die(json_encode($dataJson));
+            }
+
+            $rs_esign = $base->dbQuery("SELECT * FROM esign_document WHERE source = 'form_builder' AND reff_id = ".$adlid);
+            if (!$rs_esign->EOF)
+            {
+                $dataJson['title']   = 'Peringatan';
+                $dataJson['success'] = false;
+                $dataJson['msg']     = 'Dokumen ini sudah memiliki E-Sign, batal final tidak bisa dilakukan.';
+
+                header('Content-Type: application/json');
+                die(json_encode($dataJson));
+            }
+
+            $base->kcfg['soft_error'] = true;
+            $base->db->BeginTrans();
+
+            $rec = array('is_final' => 'f');
+            $sqlu = $base->db->GetUpdateSQL($rs, $rec);
+            $ok = $base->dbQuery($sqlu);
+
+            if ($base->db->debug)
+            {
+                $base->db->RollbackTrans();
+
+                $dataJson['title']   = 'Peringatan';
+                $dataJson['success'] = false;
+                $dataJson['msg']     = 'Batal Final Sedang Didebug';
+            }
+            elseif (!$ok)
+            {
+                $base->db->RollbackTrans();
+
+                $dataJson['title']   = 'Peringatan';
+                $dataJson['success'] = false;
+                $dataJson['msg']     = 'Batal Final Dokumen Gagal.';
+            }
+            else
+            {
+                $base->db->CommitTrans();
+
+                $dataJson['title']   = 'Informasi';
+                $dataJson['success'] = true;
+                $dataJson['msg']     = 'Dokumen Berhasil Dibatalkan Final';
+            }
+
+            $base->kcfg['soft_error'] = false;
+
+            header('Content-Type: application/json');
+            die(json_encode($dataJson));
+        } /*}}}*/
+        // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
 
      function sub_dokumen_askep (&$base) /*{{{*/
         {

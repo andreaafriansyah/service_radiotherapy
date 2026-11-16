@@ -219,6 +219,14 @@ class report_jangmed extends report
 		$nama = $this->get_var('nama');
 		$no_sep = $this->get_var('no_sep');
 
+		$header_excel = $this->temp_kop_excel($base);
+                $header_print = $this->temp_kop_surat($base);
+                $tpl->assign(array(
+                        'header_excel' => ($is_excel) ? $header_excel : '',
+                        'header_print' => ($is_print) ?  $header_print : '',
+			'PERIODE' => 'Periode: '.$tgl1.' s/d '.$tgl2,
+                ));
+
 		if (empty($is_bpjs)) {
 			die('ERROR: parameter is_bpjs is empty!');
 		}
@@ -376,7 +384,7 @@ class report_jangmed extends report
 		while (!$rs->EOF) {
 			$tpl->assignDynamic('row', array(
 				'no' => $no++,
-				'reg_date' => $rs->fields['reg_date'],
+				'reg_date' => date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
 				'no_reg' => $rs->fields['no_reg'],
 				'tipe_kunjungan' => $rs->fields['is_inpatient'] == 't' ? 'RAWAT INAP' : 'RAWAT JALAN',
 				'kunjungan' => $rs->fields['kunjungan'],

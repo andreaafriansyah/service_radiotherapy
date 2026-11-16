@@ -1,0 +1,36 @@
+<!-- start penjamin_verifikasi_list_excel.html -->
+<div class="general-container">
+  <div style="font-size: 13pt; font-weight: bold;">{TITLE_PENJAMIN_VERIFIKASI_LIST}</div>
+  <div style="font-size: 11pt;">Periode : {tgl1} s.d. {tgl2}</div>
+  <table width="100%">
+    <thead>
+      <tr>
+        <th width="2%">{NO}</th>
+        <th width="20%">{LABEL_NAMA}</th>
+        <th width="12%">{LABEL_TIPE_PENJAMIN}</th>
+        <th width="18%">{LABEL_ALAMAT}</th>
+        <th width="10%">{LABEL_PHONE}</th>
+        <th width="8%">{LABEL_TANGGAL_INPUT}</th>
+        <th>{LABEL_USER_MAPPING}</th>
+        <th width="8%">{LABEL_STATUS_VERIFIKASI}</th>
+        <th width="24%">{LABEL_MAPPED_NAMES}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">{VNO}</td>
+        <td>{VNAMA}</td>
+        <td>{VTIPE}</td>
+        <td>{VALAMAT}</td>
+        <td>{VPHONE}</td>
+        <td align="center">{VCREATE_TIME}</td>
+        <td>{VUSER_MAPPING}</td>
+        <td align="center">{VSTATUS}</td>
+        <td>{VMAPPED_NAMES}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+  <!-- end penjamin_verifikasi_list_excel.html -->

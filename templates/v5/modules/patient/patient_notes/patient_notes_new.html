@@ -692,6 +692,10 @@ function setupTidakAdaAlergi(el){
 											<!-- B: icare_jkn -->
                       <input type="button" name="icare_jkn" id="icare_jkn" value="{{Tampilkan data icare JKN}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_ICARE};" data-kode_dokter="{VKODE_DOKTER}">
                       <input type="button" name="rencana_kontrol" id="rencana_kontrol" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_BPJS};" data-sep="{SEP}">
+                      <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
+                      <input type="hidden" name="rk_confirm" id="rk_confirm" value="{VRK_CONFIRM}">
+                      <input type="hidden" name="rk_sep" id="rk_sep" value="{SEP}">
+                      <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
 
                       <!-- E: icare_jkn -->
 
@@ -1081,6 +1085,9 @@ function setupTidakAdaAlergi(el){
 
 </div>
 
+<!-- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<!-- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END -->
 <style type="text/css">
   .col-lg-offset-1 { margin-left: 0 !important; }
   #head-soap {
@@ -1093,6 +1100,63 @@ function setupTidakAdaAlergi(el){
     padding: 10px 20px;
     background: #FFF;
   }
+  /* PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START */
+  /* select2 Petugas Medis: ukuran disamakan dengan input smart-form (tinggi 32px, font 13px, border #BDBDBD) */
+  #head-soap .select2-container { width: 100% !important; }
+  #head-soap .select2-container--default .select2-selection--single {
+    height: 32px;
+    border: 1px solid #BDBDBD;
+    border-radius: 0;
+    background: #FFF;
+    outline: none;
+  }
+  #head-soap .select2-container--default .select2-selection--single .select2-selection__rendered {
+    height: 30px;
+    padding: 0 26px 0 10px;
+    font: 13px/30px 'Open Sans', Helvetica, Arial, sans-serif;
+    color: #404040;
+  }
+  #head-soap .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 30px;
+    right: 4px;
+  }
+  #head-soap .select2-container--default.select2-container--focus .select2-selection--single,
+  #head-soap .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: #5D98CC;
+  }
+  /* daftar pilihan (dropdown) Petugas Medis */
+  .soap-medis-dropdown.select2-dropdown {
+    border: 1px solid #5D98CC;
+    border-radius: 0;
+    font: 13px/16px 'Open Sans', Helvetica, Arial, sans-serif;
+    color: #404040;
+  }
+  .soap-medis-dropdown .select2-search--dropdown { padding: 6px; }
+  .soap-medis-dropdown .select2-search--dropdown .select2-search__field {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #BDBDBD;
+    border-radius: 0;
+    font-size: 13px;
+    outline: none;
+  }
+  .soap-medis-dropdown .select2-results > .select2-results__options {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .soap-medis-dropdown .select2-results__option {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .soap-medis-dropdown .select2-results__option[aria-selected=true] {
+    background: #EAF2FA;
+    font-weight: 600;
+  }
+  .soap-medis-dropdown .select2-results__option--highlighted[aria-selected] {
+    background: #3276B1;
+    color: #FFF;
+  }
+  /* PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END */
 </style>
 <template id="tplModalLoading">
   <center>
@@ -1120,9 +1184,12 @@ function setupTidakAdaAlergi(el){
           </div>
 					<div class="col col-3">
 						<label class="font-xs txt-color-blueLight"><strong>Petugas Medis</strong></label>
-						<label class="select">
-							{CBMEDIS}	
-						</label>
+						<!-- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START -->
+						<!-- tanpa wrapper label.select: di smart-form select asli ikut tampil dobel dengan widget select2 -->
+						<div style="width:100%;">
+							{CBMEDIS}
+						</div>
+						<!-- PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END -->
 					</div>
           <div class="col col-3">
             <label class="font-xs txt-color-blueLight"><strong></strong></label>
@@ -2594,6 +2661,14 @@ function setupTidakAdaAlergi(el){
     <i class="fa fa-external-link"></i>
   </a>
 </template>
+
+<!-- FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START -->
+<template id="tplBtnBatalFinal">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnBatalFinalDoc" rel="tooltip" data-placement="bottom" data-original-title="Batal Final" title="Batal Final">
+    <i class="fa fa-undo"></i>
+  </a>
+</template>
+<!-- FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END -->
 
 <template id="tplBtnSendResume">
   <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="BtnSendResume" rel="tooltip" data-placement="bottom" data-original-title="Send Document" title="Send Document">

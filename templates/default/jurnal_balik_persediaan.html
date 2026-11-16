@@ -84,6 +84,16 @@ form fieldset div span{
   		const date = new Date(2000, monthIndex, 1);
 		return date.toLocaleString('id-ID', { month: 'long' });
 	};
+
+	// PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] START
+	// COA tujuan otomatis terisi sesuai mapping COA asal
+	var mapCoaAsalTujuan = {MAP_COA_JSON};
+	function isiCoaTujuan(){
+		var coaidAsal = $('#coaid_asal').val();
+		var coaidTujuan = mapCoaAsalTujuan[coaidAsal] ? mapCoaAsalTujuan[coaidAsal] : '';
+		$('#coaid').val(coaidTujuan).trigger('change');
+	}
+	// PF-252453-penyesuaian_jurnal_manual_rekap_stock[AI] END
 </script>
 <style type="text/css">
         form fieldset div span{

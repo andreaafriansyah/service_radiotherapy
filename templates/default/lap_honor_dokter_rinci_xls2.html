@@ -4,70 +4,71 @@
 	border-bottom:1px solid #000;
 	border-right:1px solid #000;
 }
+.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
 </style>
 <!-- B: Print View -->
 <div id="previews">
-
-	<h1 class="ctr">{JUDUL}</h1>
-  <h2 class="ctr">
-    Periode : {VBLN} {VYEAR}<br>
-    {DOKTER} : {VDOKTER}
-    </h2>
+  <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+    {header_excel}
+    <div style="font-size:13pt;">{JUDUL}</div>
+    <div style="font-size:11pt;">Periode: {VTGL1} s.d. {VTGL2}</div>
+    <div style="font-size:11pt;">{DOKTER}: {VDOKTER}</div>
+  </div>
 	<table width="100%" style="border:1px solid #000;">
 	<thead>
   <tr>
-    <th>No.</th>
-    <th>{Tgl}</th>
-    <th>{No Registrasi}</th>
-    <th>{Nama Pasien}</th>
-    <th>Penjamin</th>
-    <th>Kelas</th>
-    <th>{Pelayanan/Tindakan}</th>
-    <th>Tarif</th>
-    <th>Fee Dibayar</th>
+    <th class="table-content">No.</th>
+    <th class="table-content">{Tgl}</th>
+    <th class="table-content">{No Registrasi}</th>
+    <th class="table-content">{Nama Pasien}</th>
+    <th class="table-content">Penjamin</th>
+    <th class="table-content">Kelas</th>
+    <th class="table-content">{Pelayanan/Tindakan}</th>
+    <th class="table-content">Tarif</th>
+    <th class="table-content">Fee Dibayar</th>
     <!--th>{No. Bayar}</th-->
   </tr>
   </thead>
 	<tbody>
 	<tr>
-    <td colspan="9" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+    <td colspan="9" class="bdr"><pre class="table-content">{HONOR DOKTER - PELUNASAN}</pre></td>
  </tr>
 <!-- BEGIN DYNAMIC BLOCK: row2 -->
 {SUBTOTAL_UNIT2}
 {SUBTOTAL_INSTANSI2}
 {INSTANSI2}
   <tr>
-    <td>{vno2}</td>
-    <td align="center">{vtgl2}</td>
-    <td align="center">{vnoreg2}</td>
-    <td>{vnama2}</td>
-    <td>{vpenjamin2}</td>
-    <td>{vkelas2}</td>
-    <td>{vtindakan2}</td>
-    <td align="right">{vjkp2}</td>
-    <td align="right">{vdr2}</td>
+    <td class="table-content">{vno2}</td>
+    <td class="table-content" align="center">{vtgl2}</td>
+    <td class="table-content" align="center">{vnoreg2}</td>
+    <td class="table-content">{vnama2}</td>
+    <td class="table-content">{vpenjamin2}</td>
+    <td class="table-content">{vkelas2}</td>
+    <td class="table-content">{vtindakan2}</td>
+    <td class="table-content" align="right">{vjkp2}</td>
+    <td class="table-content" align="right">{vdr2}</td>
     <!--td>{vnobayar2}</td-->
     </tr>
 <!-- END DYNAMIC BLOCK: row2 -->
 {SUBTOTAL_UNIT_LAST2}
 {SUBTOTAL_INSTANSI_LAST2}
 <tr>
-    <td colspan="9" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+    <td colspan="9" class="bdr"><pre class="table-content">{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
  </tr>
 <!-- BEGIN DYNAMIC BLOCK: row -->
 {SUBTOTAL_UNIT}
 {SUBTOTAL_INSTANSI}
 {INSTANSI}
   <tr>
-    <td>{vno}</td>
-    <td align="center">{vtgl}</td>
-    <td align="center">{vnoreg}</td>
-    <td>{vnama}</td>
-    <td>{vpenjamin}</td>
-    <td>{vkelas}</td>
-    <td>{vtindakan}</td>
-    <td align="right">{vjkp}</td>
-    <td align="right">{vdr}</td>
+    <td class="table-content">{vno}</td>
+    <td class="table-content" align="center">{vtgl}</td>
+    <td class="table-content" align="center">{vnoreg}</td>
+    <td class="table-content">{vnama}</td>
+    <td class="table-content">{vpenjamin}</td>
+    <td class="table-content">{vkelas}</td>
+    <td class="table-content">{vtindakan}</td>
+    <td class="table-content" align="right">{vjkp}</td>
+    <td class="table-content" align="right">{vdr}</td>
     <!--td>{vnobayar}</td-->
     </tr>
 <!-- END DYNAMIC BLOCK: row -->

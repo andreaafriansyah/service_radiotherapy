@@ -51,6 +51,9 @@ class SatuSehat extends Modules
           'Konfigurasi' => '?mod=satusehat_subindex&cmd=config&' . MYSID,
           'Departemen Satusehat' => '?mod=satusehat_poly&cmd=poly_dept_list&' . MYSID,
           'Cek IHS Nakes & Pasien' => '?mod=satusehat_subindex&cmd=content_ihs&' . MYSID,
+          // FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START
+          'Master Data Keluhan Utama Snomed CT' => '?mod=satusehat_keluhan_snomed&cmd=index&' . MYSID,
+          // FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END
           'Terminologi' => '?mod=satusehat_subindex&cmd=terminologi&' . MYSID,
           'Query Pengiriman' => '?mod=satusehat_subindex&cmd=query_pengiriman&' . MYSID,
         ]
@@ -830,10 +833,11 @@ class SatuSehat extends Modules
     ");
 
     $kode_dosis = $base->dbQuery("SELECT
-      msh.mshl7id     as value,
-      msh.display_hl7 as label
-    FROM mst_satuan_hl7 msh
-    WHERE NULLIF(msh.not_selectable, false) IS NULL");
+        msu.msuid AS value,
+        msu.code  AS label,
+        msu.description AS description
+      FROM mst_satuan_ucum msu
+      WHERE msu.description like 'per%liter%'"); 
 
     $kode_program = $base->dbQuery("SELECT
       hl7g.mshid        as value,

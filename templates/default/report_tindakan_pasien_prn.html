@@ -2,6 +2,7 @@
 <style type="text/css">
 	table.bdr1.pad th {border:1px solid #000 !important; padding:4px;}
 	table.bdr1.pad td {border:1px solid #000 !important; padding:3px;}
+	.table-content {font-size: 8pt !important; font-family: 'Tw Cen MT', sans-serif !important;}
 </style>
 
 <script type="text/javascript">
@@ -35,24 +36,29 @@
 <!-- END DYNAMIC BLOCK: print -->
 
 <div id="previews">
-	<H2>{TITLE}</H2>
+	<div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+		{header_print}
+		{header_excel}
+		<div style="font-size:13pt;">{TITLE}</div>
+		<div style="font-size:11pt;">Periode : {TGL1} s.d. {TGL2}</div>
+	</div>
 	<table class="bdr1 pad" width="100%" border="1">
 		<thead>
 			<tr>
-				<th width="20">No</th>
-				<th width="80">Tgl Input</th>
-				<th width="70">Tgl Bill</th>
-				<th width="70">No Reg</th>
-				<th width="70">No RM</th>
-				<th align="left">Nama Pasien</th>
-				<th align="left">Department</th>
-				<th>Penjamin</th>
-				<th>Nama Tindakan</th>
-				<th>Jenis Komponen</th>
-				<th width="70">Jml Item</th>
-				<th width="100">Harga</th>
-        <th width="100">Diskon</th>
-        <th width="100">Harga Stlh Diskon</th>
+				<th class="table-content" width="20">No</th>
+				<th class="table-content" width="80">Tgl Input</th>
+				<th class="table-content" width="70">Tgl Bill</th>
+				<th class="table-content" width="70">No Reg</th>
+				<th class="table-content" width="70">No RM</th>
+				<th class="table-content" align="left">Nama Pasien</th>
+				<th class="table-content" align="left">Department</th>
+				<th class="table-content">Penjamin</th>
+				<th class="table-content">Nama Tindakan</th>
+				<th class="table-content">Jenis Komponen</th>
+				<th class="table-content" width="70">Jml Item</th>
+				<th class="table-content" width="100">Harga</th>
+        <th class="table-content" width="100">Diskon</th>
+        <th class="table-content" width="100">Harga Stlh Diskon</th>
 				<!--th width="100">Harga</th>
 				<th width="100">Status Bill</th-->
 			</tr>
@@ -60,20 +66,20 @@
 		<tbody>
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr>
-				<td>{NO}</td>
-				<td align="center">{VTGLINPUT}</td>
-  			<td align="center">{VTGLBILL}</td>
-				<td align="center">{Vnoreg}</td>
-				<td align="center">{VRM}</td>
-				<td>{VPASIEN}</td>
-				<td>{VDEPT}</td>
-				<td>{VPENJAMIN}</td>
-				<td>{VTDKNAME}</td>
-				<td>{VHDRNAME}</td>
-				<td align="center">{VJML}</td>
-				<td align="right">{VHARGA_AWAL}</td>
-        <td align="right">{VDISKON}</td>
-        <td align="right">{VHARGA}</td>
+				<td class="table-content">{NO}</td>
+				<td class="table-content" align="center">{VTGLINPUT}</td>
+  			<td class="table-content" align="center">{VTGLBILL}</td>
+				<td class="table-content" align="center">{Vnoreg}</td>
+				<td class="table-content" align="center">{VRM}</td>
+				<td class="table-content">{VPASIEN}</td>
+				<td class="table-content">{VDEPT}</td>
+				<td class="table-content">{VPENJAMIN}</td>
+				<td class="table-content">{VTDKNAME}</td>
+				<td class="table-content">{VHDRNAME}</td>
+				<td class="table-content" align="center">{VJML}</td>
+				<td class="table-content" align="right">{VHARGA_AWAL}</td>
+        <td class="table-content" align="right">{VDISKON}</td>
+        <td class="table-content" align="right">{VHARGA}</td>
 				<!--td align="right">{VHARGA}</td>
 				<td align="center">{VSTATUS}</td-->
 			</tr>

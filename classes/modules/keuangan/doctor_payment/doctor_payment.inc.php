@@ -816,6 +816,8 @@ var $errormsg = "";
 
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
     $ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
+    $ifirm_tipe_bpjs = $base->dbGetOne("select string_agg(ifirm_id::TEXT,',') from insurance_firm where fgid in (select fgid from firm_group where fgname = 'BPJS') and ftid = 3");
+    $ifirm_jaspel_bpjs = $ifirm_jaspel_bpjs.",".$ifirm_tipe_bpjs;
     $arr_ifirm_jaspel_bpjs = explode(',', $ifirm_jaspel_bpjs);
 
     // jaspel BPJS
@@ -7428,9 +7430,13 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
       $cost_dr = $this->get_var('cost_dr', 0);
 		  $cost_dr_new = $this->get_var('cost_dr_new',0);
       $doctor_id = $this->get_var('doctor_id', -1);
-			$doctor_id_val = $this->get_var('doctor_id_val', -1);
       $userid = $_SESSION['userdata']->pid;
-			$regpid = $base->dbGetOne("SELECT regpid FROM bill_patient_row WHERE bprid = $bprid");
+			// PF-249108-penyesuaian_edit_dokter_di_ap_dokter[AI] START
+			// dokter asal diambil dari database (bukan dari parameter popup) supaya popup verif & non-verif sama-sama tercek
+			$rs_item = $base->dbQuery("SELECT regpid, doctor_id FROM bill_patient_row WHERE bprid = ".intval($bprid));
+			$regpid = $rs_item->fields['regpid'];
+			$doctor_id_asal = intval($rs_item->fields['doctor_id']);
+			// PF-249108-penyesuaian_edit_dokter_di_ap_dokter[AI] END
 			$mydccid = $base->dbGetOne("SELECT dccid  FROM bill_patient_row WHERE bprid = $bprid");
 			$mypplid = $base->dbGetOne("SELECT pplid  FROM bill_patient_row WHERE bprid = $bprid");
 			if(!$mypplid) $mypplid = null;
@@ -7438,7 +7444,10 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 			$did = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
 			$nama_pasien = $base->dbGetOne("SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) FROM regpatient a JOIN person b ON (a.pid = b.pid) WHERE a.regpid = $regpid ");
 			$nama_pasien = str_replace("'","`",$nama_pasien);
-    	$cek_ap = $base->dbGetOne("SELECT bpid, amount, amount_paid FROM ap_medical_service WHERE bpid = $bpid AND pid = ".$doctor_id_val);
+			// PF-249108-penyesuaian_edit_dokter_di_ap_dokter[AI] START
+			// edit dokter ditolak jika bill ini sudah dibuatkan AP untuk dokter asal ATAU dokter tujuan
+			$cek_ap = $base->dbGetOne("SELECT bpid FROM ap_medical_service WHERE bpid = ".intval($bpid)." AND pid IN (".$doctor_id_asal.", ".intval($doctor_id).") LIMIT 1");
+			// PF-249108-penyesuaian_edit_dokter_di_ap_dokter[AI] END
 			$paket = $this->get_var('paket');
 			$catatan_ar = $this->get_var('catatan_ar');
       if ($cek_ap != '')

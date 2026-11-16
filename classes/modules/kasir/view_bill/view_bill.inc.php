@@ -2305,9 +2305,13 @@ class view_bill extends kasir
 					}
 					elseif($discount > 0) // kalau diskon amount
 					{
-						// jika amount lebih besar dari jasa dokter
-						if($discount > $rs->fields['cost_dr_orig'])
-							$discount = $rs->fields['cost_dr_orig'];
+						// BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+						// jika amount lebih besar dari jasa dokter (pakai nilai absolut, item retur bernilai minus)
+						if($discount > abs($rs->fields['cost_dr_orig']))
+							$discount = abs($rs->fields['cost_dr_orig']);
+						if($rs->fields['cost_dr_orig'] < 0)
+							$discount = -$discount;
+						// BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
 					}					
 							
 					$cost_dr = $rs->fields['cost_dr_orig'] - $discount;
@@ -2321,9 +2325,13 @@ class view_bill extends kasir
 					}
 					else if($discount > 0) // kalau diskon amount
 					{
-						// jika amount lebih besar dari jasa RS
-						if($discount > $rs->fields['sales_rs_orig'])
-							$discount = $rs->fields['sales_rs_orig'];
+						// BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+						// jika amount lebih besar dari jasa RS (pakai nilai absolut, item retur bernilai minus)
+						if($discount > abs($rs->fields['sales_rs_orig']))
+							$discount = abs($rs->fields['sales_rs_orig']);
+						if($rs->fields['sales_rs_orig'] < 0)
+							$discount = -$discount;
+						// BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
 					}					
 							
 					$cost_dr = $rs->fields['cost_dr_orig'];
@@ -2337,10 +2345,14 @@ class view_bill extends kasir
 					}
 					else if($discount > 0) // kalau diskon amount
 					{
-						// jika amount lebih besar dari TARIF
-						if($discount > ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
-							$discount = $rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'];
-							
+						// BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+						// jika amount lebih besar dari TARIF (pakai nilai absolut, item retur bernilai minus)
+						if($discount > abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
+							$discount = abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']);
+						if(($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']) < 0)
+							$discount = -$discount;
+						// BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
+
 						$discount_p = ($discount / ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'])) * 100;
 					}					
 							
@@ -3736,6 +3748,13 @@ class view_bill extends kasir
       }else{
         $new_fgid = 1;
       }
+
+      // FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] START
+      // penjamin asli pasien dititipkan ke trigger faiud_or_order (berlaku hanya di transaksi ini),
+      // supaya ketentuan persentase tarif operasi tetap mengacu ke penjamin asli, bukan tarif acuan
+      $base->dbQuery("SELECT set_config('teramedik.ketentuan_ifirm_id', '".(int)$old_ifirm."', true),
+                             set_config('teramedik.ketentuan_fgid', '".(int)$old_fgid."', true)");
+      // FT-244466-TC104107-Ticket_Keuangan_-_Penyesuaian_persentase_operasi_untuk_inhealth_dan_BPJSTK[AI] END
 
 			if($new_ifirm == 0){
 				$update = $base->dbQuery("UPDATE regpatient SET ifirm_id = null WHERE regpid = ".$regpid." ");

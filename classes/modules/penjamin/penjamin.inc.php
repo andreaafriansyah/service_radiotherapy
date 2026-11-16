@@ -472,7 +472,21 @@ class penjamin extends Modules
 	//-- List data hasil integrasi Salesforce (mst_insurance / mst_coorporate_insurance) --//
 	function sub_penjamin_verifikasi_list($base)/*{{{*/
 	{
-		$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
+		# if($this->S['userdata']->pid == 1) $base->db->debug = 1;
+
+		$excel = $this->get_var('is_excel', '', 'txt');
+		if($excel == 't')
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=monitoring_salesforce.xls');
+			$tpl = $base->_get_tpl('penjamin_verifikasi_list_excel.html');
+			$this->no_format_money = true;
+		}
+		else
+		{
+			$tpl = $base->_get_tpl('penjamin_verifikasi_list.html');
+		}
+		
 		$this->_static_vars_penjamin($tpl,$base);
 
 		$mod                = $this->get_var('mod');
@@ -511,11 +525,12 @@ class penjamin extends Modules
 		$sql = "SELECT a.nama, a.alamat AS address, a.telp AS phone_number, a.create_time
 			,(CASE WHEN d.mcid IS NULL THEN false ELSE true END) AS sudah_mapping
 			,d.coorporate_name AS mapped_names
-			,b.deptname AS tipe
+			,b.deptname AS tipe, p_mapping.name_real as user_mapping
 		FROM perujuk_luar a
 		JOIN referrer_dept b ON b.rdid = a.tipe_perujuk
 		LEFT JOIN perujuk_luar_perusahaan_relasi c ON c.plid = a.plid
 		LEFT JOIN mst_coorporate_insurance d ON d.mcid = c.mcid
+		LEFT JOIN person as p_mapping ON p_mapping.pid = c.create_id
 		{$where}";
 		$rs = $base->dbquery($sql);
 
@@ -540,6 +555,7 @@ class penjamin extends Modules
 				'VPHONE'       => $rs->fields['phone_number'],
 				'VMAPPED_NAMES'=> $rs->fields['mapped_names'],
 				'VCREATE_TIME' => $rs->fields['create_time'],
+				'VUSER_MAPPING'=> $rs->fields['user_mapping'],
 				'VSTATUS'      => $vstatus,
 			));
 			$tpl->parseConcatDynamic('row');
@@ -551,6 +567,7 @@ class penjamin extends Modules
 			'TITLE_PENJAMIN_VERIFIKASI_LIST' => $base->getLang('Monitoring Perusahaan Dan Corporate Insurance (Salesforce)'),
 			'LABEL_TANGGAL_INPUT'            => $base->getLang('Tanggal Input'),
 			'LABEL_STATUS_VERIFIKASI'        => $base->getLang('Status Mapping'),
+			'LABEL_USER_MAPPING'		 => $base->getLang('User Mapping'),
 			'LABEL_TIPE_PENJAMIN'            => $base->getLang('Tipe'),
 			'LABEL_NAMA'                     => $base->getLang('Nama'),
 			'LABEL_ALAMAT'                   => $base->getLang('Alamat'),

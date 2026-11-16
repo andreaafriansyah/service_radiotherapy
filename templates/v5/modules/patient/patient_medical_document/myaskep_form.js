@@ -336,7 +336,17 @@ var AskepForm =
         // console.log('[%d] array targets -> %s', depth, name, $targets.length);
 
         if ($targets.length > 1) {
-          $.each(val, (_, item) => apply_recursive(name, item, null, depth + 1));
+          // BG-250122-TC109323-value_berubah_menjadi_sama_ketika_sudah_simpan_draft[AI] START
+          if ($targets.is(':checkbox, :radio') || val.some(v => v !== null && typeof v === 'object')) {
+            $.each(val, (_, item) => apply_recursive(name, item, null, depth + 1));
+          } else {
+            // input name[] banyak baris: isi per index agar tiap baris tidak tertimpa item terakhir
+            $targets.each(function (idx) {
+              const itemValue = val[idx];
+              if (AskepForm.isDefined(itemValue) && itemValue !== '') $(this).val(itemValue).trigger("change");
+            });
+          }
+          // BG-250122-TC109323-value_berubah_menjadi_sama_ketika_sudah_simpan_draft[AI] END
         } else if ($targets.length == 1) {
           if ($targets.hasClass("select2")) {
             $targets.val(val).trigger("change");
@@ -372,8 +382,16 @@ var AskepForm =
         }
       }
       else if (AskepForm.isDefined(val)) {
-        if (typeof val === 'string' && !val) return;
-        
+        // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] START
+        if (typeof val === 'string' && !val) {
+          // Resume Medis: kolom kosong di draft harus tetap kosong, jangan terisi auto-isi SOAP/Order/TTV
+          if (typeof getPemeriksaanPenunjang === 'function') {
+            $(`[name="${name}"]`).filter('textarea, input:not([type]), input[type="text"]').val('');
+          }
+          return;
+        }
+        // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] END
+
         $(`[name="${name}"]`).each(function(_, elm) {
           const $elm = $(elm);
 
@@ -1224,7 +1242,18 @@ var AskepForm =
       console.error(e);
     }
   },
-  
+
+  // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] START
+  loadSelectSOAP: function () {
+    const regpid = $('[name="regpid"]').val();
+    let idx = $(this).attr('data-handler');
+    let show_data = $(this).attr('data-show') || '';
+    $("#myModal").modal({
+      remote: _PATH + `/modules/patient/patient_medical_document/?cmd=document_select_soap&regpid=${regpid}&idx=${idx}&show_data=${show_data}`,
+    });
+  },
+  // PF-249158-Melakukan_perbaikan_terhadap_penampilan_data_resume_medis[AI] END
+
   isDefined(v) {
     return typeof v !== 'undefined' && ({}).toString.call(v) !== '[object Null]';
   }

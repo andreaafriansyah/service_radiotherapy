@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] START -->
+<layout>
+    <top>
+        <part type="graphical" name="user" sub="auth" />
+    </top>
+    <mid>
+        <part type="graphical" name="satusehat.keluhan_snomed" sub="controller" />
+    </mid>
+    <low>
+        <part type="graphical" name="blank" sub="blank" />
+    </low>
+</layout>
+<!-- FT-249309-Melakukan_penambahan_master_data_keluhan_utama_snomed_CT[AI] END -->

@@ -5,6 +5,12 @@
         padding: 0;
     }
 </style>
+<style type="text/css">
+    .table-content {
+        font-size: 8pt !important;
+        font-family: 'Tw Cen MT', sans-serif !important;
+    }
+</style>
 
 <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
 <div id="functions">
@@ -16,55 +22,45 @@
 <!-- END DYNAMIC BLOCK: XLSHIDE -->
 
 <div id="previews">
-    <div id="lhd">
-        <div class="lgo"><img src="{RSLOGO}" class="omni"></div>
-        <div class="ttl">
-            <span class="nme">{RSNAME}</span>
-            <span>{RSADDR}</span>
-            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
-            <span>{RSCITY} - {RSPROV}</span>
-        </div>
-    </div>
-
-    <h2 class="ctr bdr">{TITLE}</h2>
-
-    <div id="hhr" class="hlf">
-        <ul>
-            <li><span>Nama</span>: {VNAMA_DOKTER}</li>
-            <li><span>NPWP </span>: {VNPWP}</li>
-            <li><span>Alamat</span>: {VADDR}</li>
-        </ul>
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        {header_print}
+        <div style="font-size:13pt;">{TITLE}</div>
+        <div style="font-size:11pt;">Periode: {VTAHUNS}</div>
+        <div style="font-size:11pt;">Nama: {VNAMA_DOKTER}</div>
+        <div style="font-size:11pt;">NPWP: {VNPWP}</div>
+        <div style="font-size:11pt;">Alamat: {VADDR}</div>
     </div>
 
     <table width="100%" class="bdr1 pad">
         <thead>
             <tr>
-                <th rowspan="2">BULAN</th>
-                <th {VDISP} rowspan="2">PENGHASILAN TETAP</th>
-                <th {VDISP} rowspan="2">JASA DOKTER</th>
-                <th {VDISP} rowspan="2">JASA DOKTER KENA PAJAK</th>
-                <th {VDISP} colspan="2">ADD LESS BEFORE TAX</th>
-								<th {VDISP} rowspan="2">Gross Addless</th>
-                <th rowspan="2">TOTAL JASA DOKTER</th>
-                <th rowspan="2">TOTAL JASA DOKTER {KETPPH}</th>
-                <th rowspan="2">DPP SETELAH DIPOTONG 50%</th>
-                <th colspan="{VJUMTARIF}">Tarif Pasal 17 ayat (1) huruf a UU PPh (%)</th>
-                <th rowspan="2">PAJAK DOKTER {KETPPH}</th>
-                <th rowspan="2">PAJAK DOKTER DIBAYAR</th>
-                <th {VDISP} colspan="2">ADD LESS AFTER TAX</th>
-                <th {VDISP} rowspan="2">AP DOKTER SETELAH PAJAK</th>
+                <th class="table-content" rowspan="2">BULAN</th>
+                <th class="table-content" {VDISP} rowspan="2">PENGHASILAN TETAP</th>
+                <th class="table-content" {VDISP} rowspan="2">JASA DOKTER</th>
+                <th class="table-content" {VDISP} rowspan="2">JASA DOKTER KENA PAJAK</th>
+                <th class="table-content" {VDISP} colspan="2">ADD LESS BEFORE TAX</th>
+								<th class="table-content" {VDISP} rowspan="2">Gross Addless</th>
+                <th class="table-content" rowspan="2">TOTAL JASA DOKTER</th>
+                <th class="table-content" rowspan="2">TOTAL JASA DOKTER {KETPPH}</th>
+                <th class="table-content" rowspan="2">DPP SETELAH DIPOTONG 50%</th>
+                <th class="table-content" colspan="{VJUMTARIF}">Tarif Pasal 17 ayat (1) huruf a UU PPh (%)</th>
+                <th class="table-content" rowspan="2">PAJAK DOKTER {KETPPH}</th>
+                <th class="table-content" rowspan="2">PAJAK DOKTER DIBAYAR</th>
+                <th class="table-content" {VDISP} colspan="2">ADD LESS AFTER TAX</th>
+                <th class="table-content" {VDISP} rowspan="2">AP DOKTER SETELAH PAJAK</th>
                 
             </tr>
             <tr>
-                <Th {VDISP}>D</Th>
-                <Th {VDISP}>C</Th>
-                <Th>5</Th>
-                <Th>15</Th>
-                <Th>25</Th>
-                <Th>30</Th>
+                <Th class="table-content" {VDISP}>D</Th>
+                <Th class="table-content" {VDISP}>C</Th>
+                <Th class="table-content">5</Th>
+                <Th class="table-content">15</Th>
+                <Th class="table-content">25</Th>
+                <Th class="table-content">30</Th>
         {VHTARIF35}
-                <Th {VDISP}>D</Th>
-                <Th {VDISP}>C</Th>
+                <Th class="table-content" {VDISP}>D</Th>
+                <Th class="table-content" {VDISP}>C</Th>
             </tr>
         </thead>
         <tbody>
@@ -95,7 +91,7 @@
     <div id="ftr" class="tp4">
         <div class="wpr rt">
             <div class="npm">
-                <p align="center">
+                <p align="center" class="table-content">
                     {RSCITY}, {NOW}<br>
                     Pemotong Pajak,<br>
                     Nama {RSNAME_SHORT}<br>

@@ -1,0 +1,147 @@
+<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+<!-- START: upload_tanda_terima.html -->
+
+<style type="text/css">
+    .jconfirm-content {
+        padding-top: 10px;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    table td img {
+        margin-right: 6px;
+    }
+
+    fieldset label.lbl_radio {
+        cursor: pointer;
+        font-size: 12px !important;
+        font-weight: normal;
+        display: inline-block;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+
+    table tr.red {
+        background: #F77575 !important;
+    }
+</style>
+
+<script type="text/javascript">
+    function upload_cek() {
+        if (document.getElementById('file').value == "") {
+            alert("Pilih file tanda terima yang akan diupload terlebih dahulu");
+            return false;
+        }
+
+        document.getElementById('frm').submit();
+    }
+
+    function download_template() {
+        var link = '?mod=report_company_bill_noheader&cmd=upload_tanda_terima&download=t';
+
+        link += '&tgl1=' + $('#tgl1').val();
+        link += '&tgl2=' + $('#tgl2').val();
+        link += '&{SID}';
+
+        window.location.replace(link);
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" enctype="multipart/form-data"
+        action="?mod=report_company_bill&cmd=save_upload_tanda_terima&{SID}" class="forms">
+        <header>{TITLE}</header>
+
+        <div class="form-bg padding-12">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{{Periode Invoice}}</label>
+                    <input class="float" style="width: 30%;" type="text" id="tgl1" name="tgl1" value="{VTGL1}"
+                        maxlength="10" size="10" readonly="" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px;">{{s/d}}</span>
+                    <input class="float" style="width: 30%;" type="text" id="tgl2" name="tgl2" value="{VTGL2}"
+                        maxlength="10" size="10" readonly="" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{File Tanda Terima}}</label>
+                    <input type="file" id="file" name="file" />(*.XLS)
+                </div>
+            </fieldset>
+        </div>
+
+        <div style="clear: both;"></div>
+
+        <div class="messages info">
+            <span>{{NOTE}} :</span>
+            Tekan <b>Download Template</b> untuk mengambil daftar invoice sesuai periode di atas, isi kolom
+            <b>Tgl Terima</b>, <b>No Resi</b> dan <b>Nama Penerima</b>, lalu upload kembali file tersebut.
+            Satu file boleh memuat beberapa penjamin sekaligus.
+            <ul>
+                <li>Kolom <b>No Invoice</b> dan <b>Penjamin</b> wajib diisi dan jangan diubah &mdash; keduanya
+                    dipakai sebagai acuan pencocokan. Jika salah satu tidak cocok, baris tersebut gagal diupload.</li>
+                <li><b>Tgl Terima</b> hanya boleh antara <b>{VBATAS_MIN}</b> s/d <b>{VBATAS_MAX}</b>,
+                    dan tidak boleh lebih awal dari tanggal tutup billing invoice-nya.</li>
+                <li>Baris yang Tgl Terima, No Resi, dan Nama Penerima-nya kosong semua akan dilewati.</li>
+            </ul>
+        </div>
+
+        <div style="clear: both;"></div>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="kembali" value="{{Kembali}}"
+                    onclick="window.location.href='?mod=report_company_bill&cmd=ar_company_bill_list&{SID}';" />
+            </div>
+            <input class="btn btn-default" type="button" name="download" value="{{Download Template}}"
+                onclick="download_template();" />
+            <input class="btn btn-primary" type="button" name="upload" value="{{Upload}}" onclick="upload_cek();" />
+        </footer>
+    </form>
+
+    <div class="listing" style="display: {DISP_HASIL};">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="4%">{{No}}</th>
+                    <th width="16%">{{No. Invoice}}</th>
+                    <th width="18%">{{Penjamin}}</th>
+                    <th width="10%">{{Tgl. Terima}}</th>
+                    <th width="14%">{{No. Resi}}</th>
+                    <th width="16%">{{Nama Penerima}}</th>
+                    <th width="22%">{{Status}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="right">{VNO}</td>
+                    <td>{VINVOICE_NUM}</td>
+                    <td>{VPENJAMIN}</td>
+                    <td align="center">{VTGL_TERIMA}</td>
+                    <td>{VNO_RESI}</td>
+                    <td>{VNAMA_PENERIMA}</td>
+                    <td>{VSTATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7" class="label">{VRINGKASAN}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: upload_tanda_terima.html -->
+<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->

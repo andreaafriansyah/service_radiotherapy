@@ -272,10 +272,19 @@ $(function(){
   var end_date = '{end_date}';
   var regpid = {regpid};
   var pid = {pid};
+  // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+  var petugas_medis = '{petugas_medis}';
+  /* cadangan: jika placeholder template tidak terisi, ambil langsung dari URL halaman print */
+  if ( !/^-?\d+$/.test(petugas_medis) ) {
+    var mm = location.href.match(/[?&]petugas_medis=(-?\d+)/);
+    petugas_medis = mm ? mm[1] : '';
+  }
+  // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
 
   var data = {
     "start_date": start_date,
     "end_date": end_date,
+    "petugas_medis": petugas_medis, // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
     "regpid": regpid,
     "pid": pid,
   };

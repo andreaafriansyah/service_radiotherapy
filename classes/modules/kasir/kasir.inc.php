@@ -2265,7 +2265,24 @@ class kasir extends modules
         ));
     }
 
-    // }}}
+    	// FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] START
+        protected $fgid_jaminan = null;
+
+        /** fgid grup tarif JAMINAN. nomornya beda tiap RS (Cibinong 4, Harapan Bunda 2), jadi jangan
+         *  di-hardcode: dibaca dari master firm_group, bisa dioverride lewat configs_rs.fgid_jaminan */
+        public function get_fgid_jaminan($base)/*{{{*/
+        {
+                if ($this->fgid_jaminan !== null) return $this->fgid_jaminan;
+
+                $fgid = intval($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'fgid_jaminan'"));
+                if ($fgid == 0)
+                        $fgid = intval($base->dbGetOne("SELECT fgid FROM firm_group WHERE UPPER(TRIM(fgname)) = 'JAMINAN' ORDER BY fgid LIMIT 1"));
+
+                $this->fgid_jaminan = $fgid > 0 ? $fgid : 2;
+                return $this->fgid_jaminan;
+        }/*}}}*/
+        // FT-247704-TC103806-CR_2481_-_Billing_Inhealth[AI] END
+
 
 	// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 	/** cek apakah penjamin pertama (regpatient) atau penjamin COB (regpatient_insurance) bergrup tarif Inhealth (fgid=3) */
@@ -3583,6 +3600,39 @@ if ($this->S['userdata']->pid == 1) {
 				
 		$sqllock = "SELECT * FROM bill_patient WHERE bpid = ".$bpid." FOR UPDATE";
 		$base->dbquery($sqllock);
+		
+		// PF-249380-penyesuaian_jurnal_koreksi_hutang_dokter[AI] START
+		// koreksi hutang dokter (gttid 89) dari verifikasi dikembalikan ke 0 lewat jurnal pembalik bertanggal hari ini,
+		// supaya tidak menggantung saat billing disimpan ulang & dikoreksi kembali
+		$userid = $_SESSION['userdata']->pid;
+		$sql_net_koreksi_dr = "SELECT t.reff_id AS bprid, d.coaid, SUM(d.debet - d.credit) AS net, MAX(d.dccid) AS dccid
+								FROM gl_trans t
+								JOIN gl_transdetail d ON (d.gltid = t.gltid)
+								JOIN bill_patient_row x ON (x.bprid = t.reff_id)
+								WHERE t.gttid = 89 AND x.bpid = '$bpid'
+								GROUP BY t.reff_id, d.coaid
+								HAVING SUM(d.debet - d.credit) <> 0";
+
+		$sql_koreksi_dr = array();
+		$sql_koreksi_dr[] = "INSERT INTO gl_trans (gttid, reff_id, trans_date, description, regpid, create_id, modify_id, is_revjournal)
+							SELECT 89, b.bprid, NOW(), 'Pembalik Koreksi Hutang Dokter (Batal Billing) ' || b.description, b.regpid, $userid, $userid, 't'
+							FROM bill_patient_row b
+							JOIN (SELECT n.bprid FROM ($sql_net_koreksi_dr) n GROUP BY n.bprid) k ON (k.bprid = b.bprid)";
+		$sql_koreksi_dr[] = "INSERT INTO gl_transdetail (gltid, coaid, debet, credit, detailnote, regpid, bprid, trans_date, create_id, modify_id, dccid, gttid)
+							SELECT h.gltid, n.coaid,
+								(CASE WHEN n.net < 0 THEN -n.net ELSE 0 END),
+								(CASE WHEN n.net > 0 THEN n.net ELSE 0 END),
+								h.description, h.regpid, n.bprid, NOW(), $userid, $userid, n.dccid, 89
+							FROM ($sql_net_koreksi_dr) n
+							JOIN gl_trans h ON (h.reff_id = n.bprid AND h.gttid = 89 AND h.is_revjournal = 't')
+							WHERE NOT EXISTS (SELECT 1 FROM gl_transdetail y WHERE y.gltid = h.gltid)";
+		$sql_koreksi_dr[] = "UPDATE bill_patient_row
+							SET selisih_dr = 0, selisih_dr_plus = 0, catatan_ar = ''
+							WHERE bpid = '$bpid' AND (COALESCE(selisih_dr,0) <> 0 OR COALESCE(selisih_dr_plus,0) <> 0)";
+
+		// dijalankan paling awal, selagi baris billing masih terikat ke bpid ini
+		$sqlu = array_merge($sql_koreksi_dr, $sqlu);
+		// PF-249380-penyesuaian_jurnal_koreksi_hutang_dokter[AI] END
 		
 		$base->kcfg['soft_error'] = true;
 		
@@ -12440,7 +12490,7 @@ loadclass('modules.person.patient');
 		// versi Inhealth -> tarif grup JAMINAN (tanpa diskon), untuk BPHID 1 (rawat jalan saja)/3/4/5
 		// versi normal   -> tarif apa adanya, sesuai bill_patient_row
 		$is_biaya_inhealt_override_row = false;
-		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5)))
+		if ($is_inhealt == 't' && $is_penjamin_inhealt && in_array($rs->fields['bphid'], array(1,3,4,5,48)))
 		{
 			$tarif_inhealt = null;
 			// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
@@ -12453,7 +12503,7 @@ loadclass('modules.person.patient');
 			{
 				$tarif_inhealt = $base->dbGetOne("SELECT tarif FROM tarif_statis_group WHERE fgid=4 AND tsid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id']));
 			}
-			elseif ($rs->fields['bphid'] == 3)
+			elseif ($rs->fields['bphid'] == 3 || $rs->fields['bphid'] == 48)
 			{
 				// FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] START
 				$tarif_inhealt = $base->dbGetOne("SELECT tarif_tdk FROM poly_tdk_tarif WHERE fgid=4 AND ptiid=".intval($rs->fields['base_id'])." AND periode_id=".intval($rs->fields['periode_id'])." AND hcid=".intval($hcidnya)." AND ttid=".intval($ttid_dokter_row));
@@ -23648,7 +23698,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             $rs = $base->dbQuery($sql);
 
             if ($rs->EOF)
-                $tpl->assign('row', '<tr><td colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
+                $tpl->assign('row', '<tr><td class="table-content" colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
 
             $no = 1;
             while (!$rs->EOF) {
@@ -23674,7 +23724,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 $rs->moveNext();
             }
         } else
-            $tpl->assign('row', '<tr><td colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
+            $tpl->assign('row', '<tr><td class="table-content" colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
 
         $sqld = "SELECT name_formal, did FROM department WHERE dept_type = '0' ORDER BY name_formal";
         $rsd = $base->dbQuery($sqld);
@@ -23714,6 +23764,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'VJML'          => $jml_row,
             'VDISP'         => $tipe_laporan == 2 ? '' : 'none',
             'SID'           => MYSID,
+						'header_print'	=> ($is_print == 'yes') ? $this->temp_kop_surat($base) : '',
+						'header_excel'	=> ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
         )); 
 
 	if($this->use_db_mirror == 't') {
@@ -27074,9 +27126,13 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
                         }
                         elseif($discount > 0) // kalau diskon amount
                         {
-                            // jika amount lebih besar dari jasa dokter
-                            if($discount > $rs->fields['cost_dr_orig'])
-                                $discount = $rs->fields['cost_dr_orig'];
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                            // jika amount lebih besar dari jasa dokter (pakai nilai absolut, item retur bernilai minus)
+                            if($discount > abs($rs->fields['cost_dr_orig']))
+                                $discount = abs($rs->fields['cost_dr_orig']);
+                            if($rs->fields['cost_dr_orig'] < 0)
+                                $discount = -$discount;
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                         }               
                     }               
                     else if($bill_type=='s')  // RS
@@ -27087,9 +27143,13 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
                         }
                         else if($discount > 0) // kalau diskon amount
                         {
-                            // jika amount lebih besar dari jasa RS
-                            if($discount > $rs->fields['sales_rs_orig'])
-                                $discount = $rs->fields['sales_rs_orig'];
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                            // jika amount lebih besar dari jasa RS (pakai nilai absolut, item retur bernilai minus)
+                            if($discount > abs($rs->fields['sales_rs_orig']))
+                                $discount = abs($rs->fields['sales_rs_orig']);
+                            if($rs->fields['sales_rs_orig'] < 0)
+                                $discount = -$discount;
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                         }                   
                     }           
                     else if($bill_type=='d')  // ALL
@@ -27100,9 +27160,13 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
                         }
                         else if($discount > 0) // kalau diskon amount
                         {
-                            // jika amount lebih besar dari TARIF
-                            if($discount > ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
-                                $discount = $rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'];
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] START
+                            // jika amount lebih besar dari TARIF (pakai nilai absolut, item retur bernilai minus)
+                            if($discount > abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']))
+                                $discount = abs($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']);
+                            if(($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig']) < 0)
+                                $discount = -$discount;
+                            // BG-249377-bugs_diskon_promo_bukan_persentase[AI] END
                                 
                             $discount_p = ($discount / ($rs->fields['sales_rs_orig']+$rs->fields['cost_dr_orig'])) * 100;
                         }
@@ -28586,9 +28650,29 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 		}
 		# E : FT-173672-TC64011-RSUBJ
 
-		$orjid_non_bedah = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'orjid_non_bedah'");
+		// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+		$rs_conf = $base->dbquery("SELECT
+					  MAX(CASE WHEN confname = 'orjid_non_bedah' THEN data END) AS orjid_non_bedah
+					, MAX(CASE WHEN confname = 'id_makanan' THEN data END) AS id_makanan
+					, MAX(CASE WHEN confname = 'allianz_provid' THEN data END) AS allianz_provid
+				FROM configs_rs
+				WHERE confname IN ('orjid_non_bedah','id_makanan','allianz_provid')");
 
-		$id_makanan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'id_makanan'");
+		$orjid_non_bedah = $rs_conf->fields['orjid_non_bedah'];
+		$id_makanan      = $rs_conf->fields['id_makanan'];
+
+		// PROVID diisi dari config 'allianz_provid' (script insert-nya: update_sql/PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz.sql)
+		$allianz_provid = $rs_conf->fields['allianz_provid'];
+
+		// PROVIDER_NAME hardcode nama RS, wajib disesuaikan per site saat rollout :
+		//   OSENCI-000  RS SENTRA MEDIKA CIBINONG
+		//   OSENMM-000  RS SENTRA MEDIKA MINAHASA UTARA
+		//   OSENME-000  RS SENTRA MEDIKA CISALAK
+		//   OSENME-000  RS SENTRA MEDIKA CIKARANG
+		//   OSENME-000  RS SENTRA MEDIKA HARAPAN BUNDA
+		//   OSENME-000  RS SENTRA MEDIKA GEMPOL
+		$allianz_provider_name = 'RS SENTRA MEDIKA CIBINONG';
+		// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 
 		$sql    = "select
 							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
@@ -28613,8 +28697,16 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							else bpr.base_id::varchar end ) as servicecode
 							, bpr.bphid
 							{$jns_detail_select_desc}
-							, case when r.is_inpatient = 't' then va.hcid else 0 end as servicecode_kelas
-							, case when r.is_inpatient = 't' then va.class_name else 'RAWAT JALAN' end as kelas
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+							-- kelas mengikuti kelas tarif saat item diinput (bpr.hcid), bukan kelas bed terakhir pasien.
+							-- hcid = 0 berarti item diinput saat pasien belum masuk kamar -> pakai dept registrasi asalnya (18 = IGD).
+							-- khusus biaya kamar (bphid 7), kelasnya diambil dari base_id (= hcid kamar yang ditagih), karena
+							-- bpr.hcid menyimpan kelas pasien saat input yang bisa beda dari kelas Room Charge-nya.
+							, (CASE WHEN bpr.bphid = 7 THEN COALESCE(hc.class_name, 'RAWAT JALAN')
+									WHEN COALESCE(bpr.hcid,0) = 0 AND rsrc.current_dept_nr = 18 THEN 'IGD'
+									ELSE COALESCE(hcb.class_name, 'RAWAT JALAN')
+								END) as kelas
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 							, case when ot.orjid NOT IN ($orjid_non_bedah) then 'RUANG BEDAH (SURGERY)' 
 								else 'RUANG NON BEDAH (NON SURGERY)' end as ruang_bedah
 							{$jns_detail_select_tarif}
@@ -28622,7 +28714,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, case when lower(bpr.description) like lower('%[CITO]%') then 'CITO' else '' end as tarif_description
 							, bpr.numcount as quantity
 							{$jns_detail_select_tot_bill}
-							, to_char(bpr.input_date,'MM/dd/yyyy HH24:MI:SS') as given_date -- FT-144072-TC51139
+							, to_char(bpr.input_date,'MM/dd/yyyy') as given_date -- FT-144072-TC51139
 							, case when bpr.bphid = 42 then 'HEMODIALISA'
 							when bpr.bphid =9999 then 'KEMOTERAPI'  --perlu konfirmasi terkait kemoterapi
 							when r.current_dept_nr = 26 then 'ODC'
@@ -28676,7 +28768,6 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, to_char(r.discharge_date, 'MM/dd/yyyy') as service_to -- FT-144072-TC51139
 							, (r.discharge_date - r.reg_date) as los
 							, (r.discharge_date::date - r.reg_date::date)::int  AS los_day
-							, (CASE WHEN cla.class_name != '' THEN cla.class_name ELSE '-' END) as class_allianz
 							, CASE 
 								WHEN bpr.bphid = 10 AND bpr.title LIKE '%kepala%' THEN
 									COALESCE(
@@ -28703,7 +28794,10 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 						from
 							bill_patient_row bpr
 							inner join regpatient r on r.regpid = bpr.regpid
-							left join vhotel_allbed va on va.hbid = r.current_bed_nr
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+							left join hotel_class hcb on hcb.hcid = COALESCE(bpr.hcid,0)
+							left join regpatient rsrc on rsrc.regpid = COALESCE(bpr.from_regpid, bpr.regpid)
+							-- PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 							left join transaksi_d td on  td.kode_trans_d = bpr.bill_id and bpr.bphid in (16,30,29,40)
 							left join mst_barang mb on mb.kode_brg = td.kode_brg
 							left join person pd on pd.pid = bpr.doctor_id
@@ -28714,7 +28808,6 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join radiologi_setup rs on rs.rsid = bpr.base_id and (bpr.bphid in (5) or bpr.bphid in (5))
 							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and bpr.bphid in (3, 42)
 							left join person pp on pp.pid = bpr.base_id and bpr.bphid = 8
-							left join class_allianz cla ON va.claid = cla.claid
 							left join or_tindakan ot ON bpr.base_id = ot.otdkid
 							left join or_order_dokter ood ON bpr.bill_id = ood.oodid
 							LEFT JOIN or_order oor ON oor.ooid = ood.ooid 
@@ -28799,9 +28892,12 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 			$tpl->assignDynamic('row', array(
 				'VSERVICECODE'          => $servicecode, //$rs->fields['servicecode'],
 				'VSERVICECODE_DESC'     => $rs->fields['servicecode_description'],
-				'VSERVICECODE_KELAS'    => $rs->fields['servicecode_kelas'],
+				// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] START
+				'VPROVID'               => $allianz_provid,
+				'VPROVIDER_NAME'        => $allianz_provider_name,
+				'VSERVICECODE_KELAS'    => $rs->fields['kelas'],
 				'VKELAS'                => $rs->fields['kelas'],
-				'VKELAS_ALLIANZ'		=> $rs->fields['class_allianz'],
+				// PF-250202-TC107139-Ticket_Tarif_-_Ebilling_Allianz[AI] END
 				'VRUANG'                => $rs->fields['ruang_bedah'],
 				'VHELPER'               => $rs->fields['helper'],
 				'VTARIFF'               => $rs->fields['tarif'],

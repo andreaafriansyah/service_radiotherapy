@@ -791,14 +791,40 @@ var PatientNotes = {
     // E: rencana_kontrol_non_jkn
 
     /* tampilkan semua data SOAP / all data soap */
-    $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+    /* format Date ke dd-mm-yyyy (format input tanggal modal semua SOAP) */
+    var formatDateDMY = function (dateObj) {
+      var dd = ('0' + dateObj.getDate()).slice(-2);
+      var mm = ('0' + (dateObj.getMonth() + 1)).slice(-2);
+      return dd + '-' + mm + '-' + dateObj.getFullYear();
+    };
+
+    /* ambil SOAP sesuai rentang tanggal (server-side) lalu tampilkan di modal */
+    // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+    /* sembunyikan SOAP yang bukan milik petugas medis terpilih (kosong = semua petugas medis) */
+    var filterSoapByMedis = function () {
+      var valMedis = $('#myModal #petugas_medis').val() || '';
+
+      $('#allDataNotes-Dokter li, #allDataNotes-Perawat li').each(function () {
+        $(this).toggleClass('hidden', valMedis !== '' && String($(this).attr('data-dokter')) !== String(valMedis));
+      });
+    };
+    // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
+
+    // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+    /* medisVal: pilihan petugas medis terakhir (dipertahankan saat modal dibuat ulang); undefined = pakai default user login */
+    var loadAllDataSoap = function (startDate, endDate, medisVal) {
+    // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
 
       var tpl  = tplAllDataSoap.innerHTML.trim();
       var data = undefined;
 
+      t.openModalLoading(tplModalLoading);
+
       $.ajax({
           url: _PATH + '/modules/patient/patient_notes',
-          data: {cmd: 'apiGetAllDataSoap', pid:PID, JWT:_JWT},
+          data: {cmd: 'apiGetAllDataSoap', pid:PID, start_date:startDate, end_date:endDate, JWT:_JWT},
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
           dataType: 'JSON',
           success: function(d) {
             if ( d.success ) {
@@ -858,6 +884,11 @@ var PatientNotes = {
               $('#myModal #start-date').attr('id', 'start-date-soap');
               $('#myModal #end-date').attr('id', 'end-date-soap');
 
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+              $('#start-date-soap').val(d.start_date);
+              $('#end-date-soap').val(d.end_date);
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
+
               if ($.fn.datepicker) {
                 $('.datepicker').each(function() {
             
@@ -876,24 +907,95 @@ var PatientNotes = {
                 });
               }
 
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+              // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+              /* kembalikan pilihan petugas medis sebelumnya (modal dirender ulang saat Cari, default-nya user login) */
+              var $medis = $('#myModal #petugas_medis');
+              if ( medisVal !== undefined ) {
+                $medis.val(medisVal);
+              }
+
+              /* opsi "Semua" harus ada teksnya supaya bisa dipilih kembali (opsi kosong bawaan getMenu2 tanpa label) */
+              var $optSemua = $medis.find('option[value=""]');
+              if ( $optSemua.length ) {
+                $optSemua.text('Semua Petugas Medis');
+              } else {
+                $medis.prepend('<option value="">Semua Petugas Medis</option>');
+              }
+
+              /* autocomplete petugas medis (select2, format Teramedik) */
+              if ( $.fn.select2 ) {
+                $medis.select2({
+                  width          : '100%',
+                  dropdownParent : $('#myModal')
+                });
+
+                /* class khusus agar CSS daftar pilihan tidak memengaruhi select2 lain */
+                $medis.data('select2').$dropdown.addClass('soap-medis-dropdown');
+
+                /* select2 berada di dalam <label class="input"> pembungkus form: klik padanya
+                   diteruskan browser ke input pertama (Tanggal Mulai) sehingga datepicker ikut terbuka */
+                $medis.next('.select2-container').on('click', function (e) {
+                  e.preventDefault();
+                });
+              }
+
+              filterSoapByMedis();
+              // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
+
+              if ( d.empty ) {
+                $.bigBox({
+                  title : "Tidak Ada Data SOAP",
+                  content : "Tidak ada data SOAP pada periode " + d.start_date + " s/d " + d.end_date + ". Ubah tanggal lalu klik Cari.",
+                  color : "#C79121",
+                  icon : "fa fa-warning shake animated"
+                });
+              }
+              // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
+
             } else {
               $.bigBox({
                 title : "Tidak Ada Data SOAP",
-                content : "Tidak ada data SOAP yang tersimpan pada sistem.",
+                content : d.msg ? d.msg : "Tidak ada data SOAP yang tersimpan pada sistem.", // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI]
                 color : "#E43C3A",
                 icon : "fa fa-warning shake animated"
               });
               return false;
             }
+          },
+          // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+          complete: function () {
+            setTimeout(function () {
+              t.closeModalLoading(tplModalLoading);
+            }, 500);
           }
+          // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
       });
 
+    };
+
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+    /* klik "Tampilkan Semua SOAP": default 30 hari terakhir */
+    $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
+      var endDate   = new Date();
+      var startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - 3);
+
+      loadAllDataSoap(formatDateDMY(startDate), formatDateDMY(endDate)); // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
     });
+
+    // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+    /* ganti petugas medis: langsung filter data yang sudah tampil */
+    $(document).off('change', '#myModal #petugas_medis').on('change', '#myModal #petugas_medis', function(){
+      filterSoapByMedis();
+    });
+    // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
 
     $(document).off('click', '#print-soap').on('click', '#print-soap', function(e){
       e.preventDefault();
-      var start_date = $('#sdate').val();
-      var end_date = $('#edate').val();
+      var start_date = $('#start-date-soap').val();
+      var end_date = $('#end-date-soap').val();
       var regpid = REGPID;
       var pid = PID;
 
@@ -906,67 +1008,28 @@ var PatientNotes = {
       var x = screen.width/2 - 1400/2; 
       var y = screen.height/2 - 800/2;
 
-      window.open('index5.php#m/patient/?cmd=apiGetTplPrint&filename=print_soap&pid='+pid+'&regpid='+regpid+'&start_date='+start_date+'&end_date='+end_date, 'print-soap', 'width=1400, height=800,left='+x+',top='+y);
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] START
+      var petugas_medis = $('#myModal #petugas_medis').val() || '';
+      // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI] END
+
+      window.open('index5.php#m/patient/?cmd=apiGetTplPrint&filename=print_soap&pid='+pid+'&regpid='+regpid+'&start_date='+start_date+'&end_date='+end_date+'&petugas_medis='+encodeURIComponent(petugas_medis), 'print-soap', 'width=1400, height=800,left='+x+',top='+y);
     });
 
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] START
+    /* tombol Cari: ambil ulang data SOAP dari server sesuai rentang tanggal yang dipilih */
     $(document).off('click', '#cari-soap-modal').on('click', '#cari-soap-modal', function(e){
       e.preventDefault();
-      // var elems = $('#allDataNotes li');
-      var elems = $('#allDataNotes-Dokter li, #allDataNotes-Perawat li');
 
-      t.openModalLoading(tplModalLoading);
+      var start_date = $('#start-date-soap').val();
+      var end_date   = $('#end-date-soap').val();
 
-      for (var index = 0; index < elems.length; index++) {
-        var elem = elems[index];
-        elem.classList.remove('hidden');
-        var tanggal = elem.getAttribute('data-tanggal');
-				var doctor = elem.getAttribute('data-dokter');
-        var start_date = $('#start-date-soap').val();
-        var end_date = $('#end-date-soap').val();
-				var val_dokter = $('#petugas_medis:visible option:selected').val();
-				
-        var check = t.checkPeriodeDate(start_date, end_date);
+      if ( !t.checkPeriodeDate(start_date, end_date) ) {
+        return false;
+      }
 
-        if(!check) {
-          setTimeout(() => {
-            t.closeModalLoading(tplModalLoading);
-          }, 1000);
-          return check;
-        }
-
-        var exp_start_date = start_date.split('-');
-        var exp_end_date = end_date.split('-');
-        var exp_tanggal = tanggal.split('-');
-
-        tanggal = new Date(exp_tanggal[2], exp_tanggal[1], exp_tanggal[0]);
-        tanggal = tanggal.getTime();
-
-        start_date = new Date(exp_start_date[2], exp_start_date[1], exp_start_date[0]);
-        start_date = start_date.getTime();
-        end_date = new Date(exp_end_date[2], exp_end_date[1], exp_end_date[0]);
-        end_date = end_date.getTime();
-				
-				if(val_dokter == ''){
-	        if(tanggal >= start_date && tanggal <= end_date) {
-	          elem.classList.remove('hidden');
-	        } else {
-	          elem.classList.add('hidden');
-	        }
-	      }else{
-					if(tanggal >= start_date && tanggal <= end_date && doctor == val_dokter) {
-            elem.classList.remove('hidden');
-          } else {
-            elem.classList.add('hidden');
-          }
-				}
-			}
-
-      setTimeout(() => {
-        t.closeModalLoading(tplModalLoading);
-      }, 1000);
-
-      $("body").addClass("modal-open");
+      loadAllDataSoap(start_date, end_date, $('#myModal #petugas_medis').val() || ''); // PF-250500-filter_pencarian_dokter_di_tampilan_semua_SOAP_belum_bisa_melihat_dokter_yang_lain_jika_menggunakan_user_dokter[AI]
     });
+    // BG-250375-tidak_bisa_klik_tampilkan_semua_SOAP[AI] END
 
     /* SAVE SOAP */
     $(document).off('click', '#saveSOAP').on('click', '#saveSOAP', function(){
@@ -1224,7 +1287,34 @@ var PatientNotes = {
       // console.log(d);
       // return false;
       // die();
-      popConfirm('Data SOAP sudah benar? lanjutkan proses simpan?', function(c){
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+      /* konfirmasi simpan SOAP + pilihan buat rencana kontrol (pasien BPJS rawat jalan,
+         dept SEP = dept registrasi, hanya pada simpan SOAP pertama di registrasi ini) */
+      var buka_rk_setelah_simpan = false;
+
+      var popConfirmSOAP = function(cb){
+        if ( $('#rk_confirm').val() == 't' && tipe == 'dokter' ) {
+          $.SmartMessageBox({
+            title   : 'Simpan data SOAP? Pilih tindak lanjut untuk pasien ini.',
+            content : '',
+            buttons : '[Simpan & Buat Rencana Kontrol][Simpan Tanpa Rencana Kontrol][Batal]'
+          }, function(tombol){
+            if ( tombol == 'Simpan & Buat Rencana Kontrol' ) {
+              buka_rk_setelah_simpan = true;
+              cb('Yes');
+            } else if ( tombol == 'Simpan Tanpa Rencana Kontrol' ) {
+              cb('Yes');
+            } else {
+              cb('No');
+            }
+          });
+        } else {
+          popConfirm('Data SOAP sudah benar? lanjutkan proses simpan?', cb);
+        }
+      };
+
+      popConfirmSOAP(function(c){
+      // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
         if ( c == 'Yes' ) {
 
           $('input').attr('disabled','disabled');
@@ -1259,6 +1349,23 @@ var PatientNotes = {
                 icon : "fa fa-check",
                 timeout: 3000
               });
+
+              // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START
+              /* pop up rencana kontrol dibuka setelah SOAP tersimpan.
+                 jika pop up gagal dibuka, penyimpanan SOAP tidak dibatalkan */
+              if ( buka_rk_setelah_simpan ) {
+                try {
+                  NewWindow("index.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&jns_kontrol_cari=2&sep_cari="+$('#rk_sep').val()+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+                } catch (err) {
+                  $.bigBox({
+                    title : 'Pop up rencana kontrol gagal dibuka',
+                    content : 'Data SOAP tetap tersimpan. Silakan buat rencana kontrol lewat tombol Rencana Kontrol.',
+                    color : "#C79121",
+                    icon : "fa fa-warning shake animated"
+                  });
+                }
+              }
+              // FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END
 
               const reloadPage = function(){
                   var _url = window.location.href;
@@ -4718,6 +4825,27 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       NewWindow("index.php?mod=authentifikasi&mode=admin&autgid=20&id="+id+"&description=editstatusdokumen_regpid"+regpid+"_pid"+pid+"_alid"+alid+"_adlid"+adlid, "ganti_status", 600, 500, "no");
     });
 
+    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+    $(document).off('click', '#btnBatalFinalDoc').on('click', '#btnBatalFinalDoc', function(){
+      var pid = $(this).attr('data-pid'),
+        regpid = $(this).attr('data-regpid'),
+        regnum = $(this).attr('data-regnum'),
+        alid = $(this).attr('data-alid'),
+        adlid = $(this).attr('data-adlid');
+
+      $.SmartMessageBox({
+        title     : "Batal Final Dokumen?",
+        content   : "Dokumen ini akan dikembalikan menjadi draft dan dapat diedit kembali. Lanjutkan?",
+        buttons   : "[Tidak][Ya]"
+      }, function (ButtonPress)
+      {
+        if (ButtonPress == "Ya") {
+          t.batalFinalDocument(pid, regpid, regnum, alid, adlid);
+        }
+      });
+    });
+    // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+
     $(document).off('click', '#btnDelDoc, #btnDelDocResume').on('click', '#btnDelDoc, #btnDelDocResume', function(){
       var pid = $(this).attr('data-pid'),
         regpid = $(this).attr('data-regpid'),
@@ -6051,6 +6179,13 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             tpl8 = $.parseHTML(tplBtnSendResume.innerHTML.trim());
             tpl8 = $(tpl8).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
 
+            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+            tpl9 = $.parseHTML(tplBtnBatalFinal.innerHTML.trim());
+            tpl9 = $(tpl9).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
+            var esign_status = row[9];
+            var batalFinalBtn = (is_final == 't' && CAN_BATAL_FINAL == 't' && esign_status == -1) ? tpl9[0].outerHTML : '';
+            // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
+
             //console.log(arr[6] + ' => ' + url);
 
             var allowedFirm = [1000];
@@ -6088,7 +6223,7 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
            if (is_upload == 't') 
 						{
 							if (is_final == 't') {
-								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
               } else {
 								tpl += tpl5[0].outerHTML + tpl6[0].outerHTML; 
               }
@@ -6100,9 +6235,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 						else if (is_scan == 'f' && is_form_builder == 'f')
             {
               if (is_final == 't') {
-                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
               } else {
-                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML; 
+                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML;
               }
 
               if (allowDelete) {
@@ -6112,9 +6247,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             else if (is_scan == 't' || is_form_builder == 't')
             {
               if (is_final == 't') {
-                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
               }else {
-                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML; 
+                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML;
               }
 
               if (allowDelete) {
@@ -6124,9 +6259,9 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
             else
             {
               if (is_final == 't') {
-                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML; 
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + batalFinalBtn;
               } else {
-                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML; 
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML;
               }
 
               if (allowDelete) {
@@ -7034,6 +7169,59 @@ nhtml = nhtml.replace(/\bHR\s*[:=]/g, 'PR =');
 		window.location.reload();
   },
 
+
+  // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] START
+  batalFinalDocument: function (pid, regpid, regnum, alid, adlid) {
+    $.ajax({
+      url     : _PATH+'/modules/patient/patient_medical_document',
+      data    : { cmd: 'apiCancelFinalDocument', JWT: _JWT, pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid },
+      type    : 'GET',
+      dataType  : 'JSON',
+
+      error   : function (req, stat, err) {
+              return false;
+            },
+
+      success   : function (data, text) {
+              if ( data.status == 'expired' )
+              {
+                getToken(_JWT, 'PatientNotes', 'batalFinalDocument', { pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid });
+                return false;
+              }
+              else
+              {
+                title = data.title;
+                content = data.msg;
+
+                if (data.success)
+                {
+                  PatientNotes.getData('reload');
+
+                  color = "#739E73";
+                  icon = "fa fa-check";
+                }
+                else
+                {
+                  color = "#C46A69";
+                  icon = "fa fa-warning shake animated";
+                }
+
+                $.bigBox({
+                  title : title,
+                  content : content,
+                  color : color,
+                  icon : icon,
+                  timeout : 3000
+                });
+              }
+            },
+
+      async   : false,
+      cache   : false
+    });
+    window.location.reload();
+  },
+  // FT-230094-Melakukan_penyesuain_terhadap_fitur_untuk_melakukan_perbaikan_data_medis_pasien[AI] END
 
   copyDocument: function (pid, regpid, regnum, alid, adlid, resume = false, isCancel = false) {
     $.ajax({

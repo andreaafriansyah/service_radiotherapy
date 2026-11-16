@@ -1,0 +1,109 @@
+<style type="text/css">
+  .status-ok    { background:#2ecc71; color:#fff; padding:2px 8px; border-radius:3px; font-size:11px; }
+  .status-error { background:#e74c3c; color:#fff; padding:2px 8px; border-radius:3px; font-size:11px; }
+</style>
+
+<div class="general-container">
+  <form class="forms">
+    <header>
+      Audit Trail
+      <span style="font-size:12px; font-weight:normal; margin-left:12px;">
+        Menampilkan {from_num}&ndash;{to_num} dari <strong>{total}</strong> entri
+      </span>
+    </header>
+
+    <!-- Filter -->
+    <form class="forms" method="get" action="">
+      <input type="hidden" name="mod" value="audit_trail" />
+      <input type="hidden" name="cmd" value="list" />
+      <div class="padding-10 form-bg">
+        <fieldset class="fth">
+          <div>
+            <label class="float-fix">Periode</label>
+            <input class="float" style="width: 40%" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" />
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+            <span class="float" style="margin: 5px 3px;">s/d</span>
+            <input class="float" style="width: 40%" type="text" name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" />
+            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+          </div>
+        </fieldset>
+        <fieldset class="fth">
+          <div>
+            <label class="float-fix">Username</label>
+            <input type="text" class="textbox" name="username_filter" value="{username_filter}" style="width:100%;" placeholder="cari nama / username" />
+          </div>
+        </fieldset>
+        <fieldset class="fth">
+          <div>
+            <label class="float-fix">PID</label>
+            <input type="text" class="textbox" name="user_pid" value="{user_pid}" style="width:100%;" placeholder="cari by pid" />
+          </div>
+        </fieldset>
+        <fieldset class="fth">
+          <div>
+            <label class="float-fix">Menu (mod)</label>
+            <input type="text" class="textbox" name="mod_filter" value="{mod_filter}" style="width:100%;" />
+          </div>
+        </fieldset>
+        <fieldset class="fth">
+          <div>
+            <label class="float-fix">Aksi (cmd)</label>
+            <input type="text" class="textbox" name="cmd_filter" value="{cmd_filter}" style="width:100%;" />
+          </div>
+        </fieldset>
+        <fieldset class="fth">
+          <div>
+            <label class="float-fix">Cari (URL / payload)</label>
+            <input type="text" class="textbox" name="search" value="{search}" style="width:100%;" />
+          </div>
+        </fieldset>
+      </div>
+      <footer>
+        <input class="btn btn-primary" type="submit" value="Cari" />
+        <a class="btn btn-default" href="?mod=audit_trail&cmd=list&{SID}">Reset</a>
+      </footer>
+    </form>
+
+    <div class="listing">
+      <table class="typ1 strp" style="width:100%;">
+        <thead>
+          <tr>
+            <th style="width:135px;">Waktu</th>
+            <th style="width:110px;">User</th>
+            <th style="width:80px;">IP</th>
+            <th style="width:60px;">Method</th>
+            <th style="width:130px;">Menu (mod)</th>
+            <th style="width:100px;">Aksi (cmd)</th>
+            <th style="width:70px;">Status</th>
+            <th>Payload</th>
+            <th style="width:70px;">Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BEGIN DYNAMIC BLOCK: row -->
+          <tr>
+            <td style="white-space:nowrap;">{ts}</td>
+            <td>{username}</td>
+            <td>{ip}</td>
+            <td>{method}</td>
+            <td style="font-family:monospace;">{mod}</td>
+            <td style="font-family:monospace;">{cmd}</td>
+            <td align="center"><span class="label {status_class}">{status_label}</span></td>
+            <td style="color:#666; font-size:12px;">{payload_short}</td>
+            <td align="center">
+              <a class="btn btn-default" href="#" onclick="NewWindow('?mod=audit_trail_popup&cmd=view&id={id}&{SID}','audit_detail',700,600,'yes');return false;">Lihat</a>
+            </td>
+          </tr>
+          <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="padding:10px 4px; display:flex; gap:8px; align-items:center; font-size:13px;">
+      {prev_page}
+      <span style="color:#888;">Halaman {page}</span>
+      {next_page}
+    </div>
+  </form>
+</div>

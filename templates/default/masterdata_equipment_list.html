@@ -40,35 +40,45 @@
 
     <table width="100%" class="typ1 strp">
       <thead>
+      <!-- PF-251916-TC109921-Perbaikan_menu_tampilan_peralatan[AI] START -->
       <tr> 
-        <th><strong>{NO}</strong></th>
-				<th><strong>Id Konsol</strong></th>
-        <th><strong>{SNAME}</strong></th>
-        <th><strong>{LNAME}</strong></th>
-        <th><strong>{OPUNIT}</strong></th>
-	<th><strong>{{Riwayat Terakhir Ubah Tarif}}</strong></th>
-        <th><strong>{FUNGSI}</strong></th>
+        <th style="text-align: center; width: 1%; white-space: nowrap;"><strong>{NO}</strong></th>
+        <th style="text-align: center; width: 1%; white-space: nowrap;"><strong>Id Konsol</strong></th>
+        <th style="text-align: center; width: 1%; white-space: nowrap;"><strong>{SNAME}</strong></th>
+        
+        <th style="text-align: center;"><strong>{LNAME}</strong></th>
+        
+        <th style="text-align: center; width: 1%; white-space: nowrap;"><strong>{OPUNIT}</strong></th>
+        <th style="text-align: center; width: 1%; white-space: nowrap;"><strong>{{Riwayat Terakhir Ubah Tarif}}</strong></th>
+        <th style="text-align: center; width: 1%; white-space: nowrap;"><strong>{FUNGSI}</strong></th>
       </tr>
+      <!-- PF-251916-TC109921-Perbaikan_menu_tampilan_peralatan[AI] END -->
       </thead>
-        <tbody>
+      <tbody>
+      <!-- PF-251916-TC109921-Perbaikan_menu_tampilan_peralatan[AI] START -->
       <!-- BEGIN DYNAMIC BLOCK: row -->
       <tr> 
-        <td width="5%" align="center">{VNO}</td>
-				<td width="5%" align="center">{VID_KONSOL}</td>
-        <td width="10%">{VSNAME}</td>
+        <td align="center" style="white-space: nowrap;">{VNO}</td>
+        <td align="center" style="white-space: nowrap;">{VID_KONSOL}</td>
+        <td align="center" style="white-space: nowrap;">{VSNAME}</td>
+        
         <td>{VLNAME}</td>
-        <td width="25%" align="center">{VOPUNIT}&nbsp;</td>
-	<td width="25%" align="center"><b>{VHISTORY_EDIT}</b>&nbsp;</td>
-        <td align="center" width="25%">
+        
+        <td align="center" style="white-space: nowrap;">{VOPUNIT}&nbsp;</td>
+        <td align="center" style="white-space: nowrap;"><b>{VHISTORY_EDIT}</b>&nbsp;</td>
+        <td align="center" style="white-space: nowrap;">
             <input type="button" class="btn btn-small btn-default" name="addb" onclick="NewWindow('{url_lihat}','harga_khusus','1000','600','yes');return false;" value="{LIHAT}" />
             <input type="button" class="btn btn-small btn-default" name="addb" onclick="NewWindow('?mod=masterdata_equipment_edit&cmd=edit_equipment&eqid={VEQID}&is_medical={ISMEDIS}&act=edit&{SID}','edit_equpment',700,600,'yes');return false;" value="{EDIT}" style="display:{from_crm}" />
             <input type="button" class="btn btn-small btn-default" value="{VBANA}" onclick="window.location.replace('?mod=masterdata_equipment&cmd=edit_status_aktif&eqid={VEQID}&is_medical={ISMEDIS}&is_aktif={ISAKTIF}&{SID}');"  />
-    	</td>
+        </td>
       </tr>
       <!-- END DYNAMIC BLOCK: row -->
+      <!-- PF-251916-TC109921-Perbaikan_menu_tampilan_peralatan[AI] END -->
       </tbody>
       <tfoot>
-      	<td colspan="7" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+        <tr>
+          <td colspan="7" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+        </tr>
       </tfoot>
     </table>
 

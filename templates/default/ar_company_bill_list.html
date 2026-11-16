@@ -1074,6 +1074,9 @@ function set_restore_obj(type,p,ret=''){
 		<footer>
 			<div class="left">
 				<input class="btn btn-default" type="submit" name="excel"  value="Simpan Ke Excel" onclick="this.form.is_excel.value='1'; this.form.mod.value='report_company_bill_noheader';">
+				<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+				<input class="btn btn-default" type="button" name="upload_tt" value="Upload Tanda Terima" onclick="window.location.href='?mod=report_company_bill&amp;cmd=upload_tanda_terima&amp;{SID}';">
+				<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
 			</div>
 			<input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" onclick="this.form.is_excel.value='0';">
 		</footer>
@@ -1160,7 +1163,9 @@ function set_restore_obj(type,p,ret=''){
 						<u style="float:left; margin-right: 5px;">{{Info Pengiriman}}</u> <br/> 
 						{{Tgl. Terima}} : {VTGL1} <br/>
 						Nama : {VNAMA} <br/>
-						Notes : {VNOTES}
+						<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+						No. Resi : {VNOTES}
+						<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
           </div>
 
 				</td>

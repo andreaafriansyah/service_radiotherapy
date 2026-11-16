@@ -26,6 +26,7 @@
       link +='&tipe_pasien='+$("#tipe_pasien").val();
       link +='&coaid='+$("#coaid").val();
       link += '&btncari=1&{sid}';
+      link += '&use_cache='+$('#use_cache').val();
           
       if(!$('input[type="radio"][name="inv_sudah"]').is(":checked")){
         alert("Pilih Filter Sudah / Belum !");
@@ -130,7 +131,11 @@
         <th width="10" rowspan="2">No</th>
         <th rowspan="2" style="{DISP_FIRM_NAME}">{{Perusahaan Penjamin}}</th>
         <th rowspan="2">{TGL_BILL}</th>
-        <th rowspan="2">TGL_TERIMA</th>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
+        <th rowspan="2">{TGL_TERIMA}</th>
+        <th rowspan="2">{NO_RESI}</th>
+        <th rowspan="2">{NAMA_PENERIMA}</th>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
         <th rowspan="2">{AGEPIUTANG}</th>
         <th rowspan="2">{NOBILL}</th>
         <th rowspan="2">{RM}</th>
@@ -172,7 +177,11 @@
         <td>{VNO}</td>
         <td style="{DISP_FIRM_NAME}">{VPENJAMIN}</td>
         <td>{VTGL_BILL}</td>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
         <td>{VTGL_TERIMA}</td>
+        <td>{VNO_RESI}</td>
+        <td>{VNAMA_PENERIMA}</td>
+        <!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
         <td align="center" >{VAGE}</td>
         <td>{VNOBILL}</td>
         <td>{VRM}</td>
@@ -201,7 +210,7 @@
       <tfoot>
       <!-- BEGIN DYNAMIC BLOCK: total_aging -->
       <tr>
-        <td colspan="18" class="label" align="right">Total</td>
+        <td colspan="20" class="label" align="right">Total</td>
         <td align="right" nowrap class="label">{jml_up0}</td>
         <td align="right" nowrap class="label">{jml_up1}</td>
         <td align="right" nowrap class="label">{jml_up2}</td>
@@ -210,7 +219,7 @@
       </tr>
       <!-- END DYNAMIC BLOCK: total_aging -->
       <tr >
-        <td colspan="12" class="label"><b>{SALDO_AKHIR}</b></td>
+        <td colspan="14" class="label"><b>{SALDO_AKHIR}</b></td>
         <td class="label" style="{DISP_FIRM_NAME}">&nbsp;</td>
         <td align="right" class="label"><b>{VSALDO_AKHIR}</b></td>
         <td colspan="10" class="label">&nbsp;</td>

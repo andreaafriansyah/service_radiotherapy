@@ -85,10 +85,12 @@ function prosesPasien(id) {
 </script>
 <!-- <h1>{TITLE}</h1> -->
 <div class="general-container">
-    <form name="frm" id="frm" method="POST" action="?mod=mutu_nh&cmd=searchPasien&{SID}" class="forms">
+    <form name="frm" id="frm" method="GET" action="?mod=mutu_nh&cmd=searchPasien&{SID}" class="forms">
         <header>{TITLE}</header>
         <input type="hidden" name="from" id="from" value="{VFROM}" />
         <input type="hidden" name="room" id="room" value="{VROOMS}" />
+	<input type="hidden" name="mod" value="mutu_nh" />
+        <input type="hidden" name="cmd" value="searchPasien" />
         <div class="padding-10 form-bg">
 
         <fieldset class="fth">
