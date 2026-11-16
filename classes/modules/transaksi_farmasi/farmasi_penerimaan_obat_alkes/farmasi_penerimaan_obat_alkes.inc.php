@@ -6167,6 +6167,9 @@ ORDER BY date(c.trans_date) DESC";
             'VKODE_SUPPLIER'     => $kode_supplier,
             'VNAMA_ITEM'         => $nama_item,
             'VIS_INPATIENT'      => $is_inpatient,
+            // FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] START
+            'DISP_INFO_ESIGN_PO' => ($is_log == 't') ? 'none' : '',
+            // FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] END
         ));
       
         if($tp=="supplier")
@@ -6273,6 +6276,19 @@ ORDER BY date(c.trans_date) DESC";
 								AND COALESCE(spb.reject_at, 0) <> (CASE WHEN spb.totalall >= 5000000 THEN 3 ELSE 2 END)";
 						} else {
 							$sqladd .= " AND COALESCE(spb.is_approve, 0) = 3 AND COALESCE(spb.reject_at,0) <> 3";
+							// FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] START
+							// PO obat/alkes hanya tampil jika sudah selesai di-esign (semua signer tanda tangan), reuse logic esign_status dari cmd=list_po
+							// PO yang dibuat pada/sebelum 17 November 2026 tetap bisa dicari walau belum di-esign
+							$sqladd .= " AND (
+								spb.tgl_spbgb < '2026-11-17'
+								OR EXISTS (
+									SELECT 1 FROM esign_document ed
+									WHERE ed.reff_id = spb.po_id AND ed.source = 'purchasing'
+									AND EXISTS (SELECT 1 FROM esign_document_signer eds WHERE eds.edid = ed.edid)
+									AND NOT EXISTS (SELECT 1 FROM esign_document_signer eds2 WHERE eds2.edid = ed.edid AND COALESCE(eds2.signer_status, 0) <> 1)
+								)
+							)";
+							// FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] END
 						}
 						//E: setting kondisi approval PO
   

@@ -10005,10 +10005,10 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 			, SUM((ka.debet * (ja.ppn / 100))) AS ppn_rp_grn
 			, SUM(ka.debet + (ka.debet * (ja.ppn / 100))) AS grand_total_grn
 			-- , CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
-			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, ed.latest_upload_time::TIMESTAMP)), 0), 1) as durasi_po_grn
+			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, ed.esign_time::TIMESTAMP)), 0), 1) as durasi_po_grn
 			-- DATA GRN
 			-- ESIGN
-			, TO_CHAR(ed.latest_upload_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') as esign_time
+			, TO_CHAR(ed.esign_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') as esign_time
 			-- ESIGN
 		$addFROM
 		-- APPROVAL PR
@@ -10031,11 +10031,20 @@ a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23";
 		-- APPROVAL PR
 
 		--Start Esign
-		LEFT JOIN esign_document ed ON jb.po_id = ed.reff_id AND ed.source = 'purchasing'
+		-- FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] START
+		-- esign_time hanya terisi jika PO benar-benar sudah selesai di-esign (semua signer tanda tangan), reuse logic esign_status dari cmd=list_po
+		LEFT JOIN (
+			SELECT edm.reff_id AS po_id, edm.latest_upload_time AS esign_time
+			FROM esign_document edm
+			WHERE edm.source = 'purchasing'
+			AND EXISTS (SELECT 1 FROM esign_document_signer eds WHERE eds.edid = edm.edid)
+			AND NOT EXISTS (SELECT 1 FROM esign_document_signer eds2 WHERE eds2.edid = edm.edid AND COALESCE(eds2.signer_status, 0) <> 1)
+		) ed ON jb.po_id = ed.po_id
+		-- FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] END
 		--END Esign
 		WHERE 1=1 AND b.is_purchase = 't' {$addsql}
 		GROUP BY b.kode_po, a.kode_po_d, c.kode_brg, e.kode_pabrik, pa.apidd, p.apid, qa.apidd, q.apid, ra.apidd, r.apid, sa.apidd, s.apid,
-			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid, ed.latest_upload_time
+			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid, ed.esign_time
 		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, kb.trans_date DESC";
 
     if (!empty($this->P)) $arr = $this->P;
