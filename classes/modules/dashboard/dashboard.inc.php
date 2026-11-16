@@ -61,10 +61,9 @@ class dashboard extends modules
 		$this->tpl =& $tpl;
 	}/*}}}*/	
 
-	function sub_popup ($base)/*{{{*/
-	{
-		echo "<script>window.location.replace('dash.php');</script>";
-	} /*}}}*/
+	// RG-254080-hide_si_management[AI] START
+	// sub_popup() dihapus: hanya redirect ke dash.php (menu SI Management) yang sudah dihapus
+	// RG-254080-hide_si_management[AI] END
 
 	// NEW REY DASHBOARD
 
