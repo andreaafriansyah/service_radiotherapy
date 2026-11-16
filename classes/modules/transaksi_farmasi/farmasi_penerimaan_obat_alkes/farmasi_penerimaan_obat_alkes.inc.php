@@ -6278,9 +6278,9 @@ ORDER BY date(c.trans_date) DESC";
 							$sqladd .= " AND COALESCE(spb.is_approve, 0) = 3 AND COALESCE(spb.reject_at,0) <> 3";
 							// FT-242854-TC103324-CR_2475_-_Lock_GRN_dan_revisi_tarikan_data_leadtime[AI] START
 							// PO obat/alkes hanya tampil jika sudah selesai di-esign (semua signer tanda tangan), reuse logic esign_status dari cmd=list_po
-							// PO yang dibuat pada/sebelum 27 Oktober 2026 tetap bisa dicari walau belum di-esign
+							// PO yang dibuat pada/sebelum 17 November 2026 tetap bisa dicari walau belum di-esign
 							$sqladd .= " AND (
-								spb.tgl_spbgb < '2026-10-28'
+								spb.tgl_spbgb < '2026-11-17'
 								OR EXISTS (
 									SELECT 1 FROM esign_document ed
 									WHERE ed.reff_id = spb.po_id AND ed.source = 'purchasing'
