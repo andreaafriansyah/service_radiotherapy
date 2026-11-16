@@ -9,6 +9,26 @@
 <script language="javascript">
 $(document).ready(function(){
         $("select[name='lokasi_lokasi']").select2();
+        // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+        $("#relasi_aset").select2({
+            placeholder: 'Cari kode / nama asset',
+            allowClear: true,
+            ajax: {
+                url: '?mod=fixed_asset_noheader&cmd=search_relasi_aset&{SID}',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term || '',
+                        gfaid: $('[name="gfaid"]').val(),
+                        kode: $('#kode_fixed_asset_new').val()
+                    };
+                },
+                processResults: function (data) { return { results: data.results || [] }; },
+                cache: false
+            }
+        });
+        // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
     });
 
 function mycheck_input(frm,tipe)
@@ -89,6 +109,22 @@ function mycheck_input(frm,tipe)
         alert('Lokasi Tidak Boleh Kosong');
         return false;
    }
+
+   // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+   if($.trim($('#serial_number').val()) == '')
+   {
+        alert('Serial Number Tidak Boleh Kosong');
+        $('#serial_number').focus();
+        return false;
+   }
+
+   if($.trim($('#nama_alias').val()) == '')
+   {
+        alert('Nama Alias Tidak Boleh Kosong');
+        $('#nama_alias').focus();
+        return false;
+   }
+   // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
 
 
   if (!checkBlank(frm.gfaname)) return false;
@@ -462,7 +498,9 @@ form fieldset div span{
 				<fieldset class="sxt">
              <div >
                 <label>{{Relasi Asset}}</label>
-                  <input name="relasi_aset" type="text" value="{RELASI_ASET}" >
+                <!-- FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START -->
+                <select name="relasi_aset" id="relasi_aset"><option value=""></option>{RELASI_ASET_OPTION}</select>
+                <!-- FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END -->
             </div>
         </fieldset>
         <fieldset class="hlf">
@@ -506,13 +544,17 @@ form fieldset div span{
         </fieldset>
         <fieldset class="fth">
             <div>
-                <label class="float-fix">Serial Number</label>
+                <!-- FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START -->
+                <label class="float-fix">Serial Number <font style="color: red;">*</font></label>
+                <!-- FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END -->
                 <input class="float" type="text" name='serial_number' id='serial_number' value="{vserial_number}">
             </div>
         </fieldset>
         <fieldset class="fth">
             <div>
-                <label class="float-fix">Nama Alias</label>
+                <!-- FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START -->
+                <label class="float-fix">Nama Alias <font style="color: red;">*</font></label>
+                <!-- FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END -->
                 <input class="float" type="text" name='nama_alias' id='nama_alias' value="{vnama_alias}">
             </div>
         </fieldset>

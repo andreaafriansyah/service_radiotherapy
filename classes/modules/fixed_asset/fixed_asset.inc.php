@@ -1286,10 +1286,31 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     }
     $val_tgl_po = ($tgl_po != '') ? "'".$tgl_po."'" : 'NULL';
     // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
-		$relasi_aset = $this->get_var('relasi_aset');
+    // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+    $relasi_aset = trim($this->get_var('relasi_aset', '', 'txt'));
+    // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
     $location = $lokasi_gedung.'-'.$lokasi_lantai.'-'.$lokasi_lokasi;//$this->get_var('location');
 
     $age_month = ($age_month_year * 12) + $age_month_month;
+
+    // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+    if (trim($serial_number) == '' || trim($nama_alias) == '')
+    {
+      $this->tpl = $base->getMessagePage('Serial Number dan Nama Alias wajib diisi.<br>'.$base->kcfg['backh']);
+      return;
+    }
+    // relasi asset hanya boleh kode asset yang sudah terdaftar, dan bukan asset ini sendiri
+    if ($relasi_aset != '')
+    {
+      $gfaid_relasi = $base->dbGetOne("SELECT gfaid FROM gl_fixed_asset
+        WHERE gfacode_seq = '$relasi_aset' AND gfastatus IN (3,4,5) AND gfaid <> ".(int)$gfaid." LIMIT 1");
+      if ($gfaid_relasi == '' || $relasi_aset == trim($gfacode_seq))
+      {
+        $this->tpl = $base->getMessagePage('Relasi Asset '.htmlspecialchars(stripslashes($relasi_aset)).' tidak valid, pilih dari daftar asset yang sudah terdaftar.<br>'.$base->kcfg['backh']);
+        return;
+      }
+    }
+    // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
 
     $base->db->begintrans();
     $pid=$_SESSION['userdata']->pid;
@@ -1383,7 +1404,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
     $display_gfaid = '';
     $code_supp = '';
-    
+    // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+    $relasi_aset_option = '';
+    // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
+
     $age_month = ($age_month_year * 12) + $age_month_month;
     if ($gfaid==0)
     {   
@@ -1451,6 +1475,16 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       $tipe_fixed_asset  = $rs->fields['tipe_fixed_asset'];
       $kode_spbgb = $rs->fields['kode_spbgb'];
 	$relasi_aset = $rs->fields['relasi_aset'];
+      // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+      // option terpilih untuk Select2 Relasi Asset (kode - nama asset)
+      if (trim($relasi_aset) != '')
+      {
+        $nama_relasi_aset = $base->dbGetOne("SELECT gfaname FROM gl_fixed_asset
+          WHERE gfacode_seq = '".pg_escape_string(trim($relasi_aset))."' LIMIT 1");
+        $label_relasi_aset = ($nama_relasi_aset != '') ? trim($relasi_aset).' - '.$nama_relasi_aset : trim($relasi_aset);
+        $relasi_aset_option = '<option value="'.htmlspecialchars(trim($relasi_aset)).'" selected>'.htmlspecialchars($label_relasi_aset).'</option>';
+      }
+      // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
       $gltid = $rs->fields['gltid'];
       $code_supp = $rs->fields['kode_supp'];
       // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] START
@@ -1741,6 +1775,9 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       'VDISP_CAL_TGL_PO'  => $disp_cal_tgl_po,
       // FT-240256-TC100651-CR_2473_-_Penambahan_Tanggal_PO_di_Daftar_Aktiva_Tetap[AI] END
 			'RELASI_ASET' => $relasi_aset,
+      // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+      'RELASI_ASET_OPTION' => $relasi_aset_option,
+      // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
       'D_KODE_SPBGB'=> empty($gltid) ? '' : 'readonly',
 
       'VDISP_EDIT_LOC' => $gfastatus == '4' ? '' : 'none',
@@ -5015,5 +5052,37 @@ $coaid_list = implode(',', $coaid_array);
     }
     die(json_encode($data));
   }
+
+  // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
+  // sumber data Select2 Relasi Asset: kode asset yang sudah terdaftar, selain asset yang sedang diisi
+  public function sub_search_relasi_aset($base)
+  {
+    $q     = trim($this->get_var('q', '', 'txt'));
+    $gfaid = (int)$this->get_var('gfaid', 0, 'int');
+    $kode  = trim($this->get_var('kode', '', 'txt'));
+
+    $where = "WHERE COALESCE(gfacode_seq,'') <> '' AND gfastatus IN (3,4,5) AND gfaid <> $gfaid";
+    if ($kode != '') $where .= " AND gfacode_seq <> '$kode'";
+    if ($q != '') $where .= " AND (gfacode_seq ILIKE '%$q%' OR gfaname ILIKE '%$q%')";
+
+    $rs = $base->dbquery("SELECT gfacode_seq, gfaname FROM gl_fixed_asset $where ORDER BY gfacode_seq LIMIT 50");
+
+    $results = array();
+    while ($rs && !$rs->EOF)
+    {
+      $results[] = array(
+        'id'   => $rs->fields['gfacode_seq'],
+        'text' => $rs->fields['gfacode_seq'].' - '.$rs->fields['gfaname'],
+      );
+      $rs->moveNext();
+    }
+
+    header('Content-Type: application/json');
+    exit(json_encode(array(
+      'results'    => $results,
+      'pagination' => array('more' => false),
+    )));
+  }
+  // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END
 }
 // vim: sw = 2 ts = 2 foldmethod = marker cindent
