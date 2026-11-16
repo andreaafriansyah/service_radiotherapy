@@ -2269,7 +2269,7 @@ class rekap_ap_dokter extends keuangan
 
 	function sub_visite_dokter_new($base)
      {
-      if($this->S['userdata']->pid==1)$base->db->debug = true;
+      	// if($this->S['userdata']->pid==1)$base->db->debug = true;
         if($this->get_var('is_excel') == 1){
             $tpl = $base->_get_tpl('laporan_visite_dokter_new_prn.html');
             header('content-type: application/vnd.ms-excel');
@@ -2482,6 +2482,8 @@ class rekap_ap_dokter extends keuangan
             'no_regis'      => $no_regis,
             'CHKUNUSE'    => ($is_unuse_operasi) ? 'checked' : '',
             'CHKDOKREP'   => ($is_doc_rep) ? 'checked' : '',
+						'header_excel' => ($this->get_var('is_excel') == 1) ? $this->temp_kop_excel($base) : '',
+						'header_print' => ($this->get_var('is_print') == 1) ? $this->temp_kop_surat($base) : '',
         ));
 
         $this->tpl = $tpl;
