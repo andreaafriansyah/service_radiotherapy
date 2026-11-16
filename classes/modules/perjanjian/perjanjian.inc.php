@@ -2793,7 +2793,7 @@ $tgl_order_awal = date("d-m-Y H:i:s", $timestamp);
 
 		# check nik
 		if($pid && $nik){
-			$checkNik = $base->dbQuery("SELECT name_real FROM person WHERE pid > 0 AND pid <> $pid AND nat_id_nr = '$nik'");
+			$checkNik = $base->dbQuery("SELECT name_real FROM person WHERE pid > 0 AND pid <> $pid AND nat_id_nr = '$nik' AND merge_pid iS NULL");
 			if(!$checkNik->EOF){
 				die("<script type='text/javascript'>alert('NIK \'$nik\' sudah digunakan!');history.back(-1);</script>");
 			}
