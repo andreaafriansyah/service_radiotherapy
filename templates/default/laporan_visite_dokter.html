@@ -19,7 +19,7 @@ function toPrint(){
         if(document.getElementById('is_unuse_operasi').checked == true) var uop = 't';
         else var uop = '';
 
-        popFullScreen("?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_print=1");
+        popFullScreen("cetak.php?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_print=1");
 }
 
 $( document ).ready(function() {

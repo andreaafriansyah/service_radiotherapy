@@ -2050,7 +2050,17 @@ class rekap_ap_dokter extends keuangan
         if($this->get_var('is_excel') == 1){
             $tpl = $base->_get_tpl('laporan_visite_dokter_prn.html');
             header('content-type: application/vnd.ms-excel');
-            header('Content-Disposition: attachment; filename=laporan_visite_dokter.xls');
+	    header('Content-Disposition: attachment; filename=laporan_visite_dokter.xls');
+
+	    // CSS. dadan 2006-08-31
+            $filename   = $base->kcfg['basedir']."/images/style.css";
+            $fd         = fopen ($filename, "r");
+            $css        = fread ($fd, filesize ($filename));
+            fclose ($fd);
+            $tpl->assign('STYLE.CSS', $css);
+
+            $tpl->defineDynamicBlock('XLSHIDE');
+            $tpl->assign('XLSHIDE', '');
         }
         elseif($this->get_var('is_print') == 1)
             $tpl = $base->_get_tpl('laporan_visite_dokter_prn.html');
@@ -2066,6 +2076,8 @@ class rekap_ap_dokter extends keuangan
         $ifirm_id = $this->get_var('ifirm_id','');
         $is_unuse_operasi = $this->get_var('is_unuse_operasi','');
         $is_doc_rep = $this->get_var('is_doc_rep','');
+
+	$this->_infors($base, $tpl);
 
         $dp = new dateparse;
         $d = new dateparse;
@@ -2247,7 +2259,9 @@ class rekap_ap_dokter extends keuangan
 	    'TG2' => $d->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
 	    'PERIODE' => $base->getLang('Periode'),
 	    'TITLE' => $base->getLang('Laporan Visite Dokter'),
-	    'header_excel' => ($is_excel) ? $this->temp_kop_excel($base) : '',
+	    'header_excel' => ($this->get_var('is_excel') == 1) ? $this->temp_kop_excel($base) : '',
+            'header_print' => ($this->get_var('is_print') == 1) ? $this->temp_kop_surat($base) : '',
+ 
         ));
 
         $this->tpl = $tpl;
