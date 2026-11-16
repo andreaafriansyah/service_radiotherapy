@@ -34075,7 +34075,7 @@ CASE
         $rs = $base->dbQuery($sql);
 
         if ($rs->EOF)
-            $tpl->assign('row', '<tr><td align="center" colspan="7">Data Tidak Ditemukan</td></tr>');
+            $tpl->assign('row', '<tr><td align="center" colspan="7" class="table-content">Data Tidak Ditemukan</td></tr>');
 
         $dept = '';
         while (!$rs->EOF)
@@ -34099,7 +34099,7 @@ CASE
             }
 
             if ($dept != $rs->fields['dept']) {
-                $tr_head = '<tr><td colspan="7"><b>'.$rs->fields['dept'].'</b></td></tr>';
+                $tr_head = '<tr><td colspan="7"><b class="table-content">'.$rs->fields['dept'].'</b></td></tr>';
                 $noo = 1;
             } else {
                 $tr_head = '';
@@ -34177,6 +34177,8 @@ CASE
             'VTOT_JUM_PEREMPUAN'=> $jum_perempuan,
 
             'VTOT_JUM_JAD_DOC'  => $jum_jad_doc,
+						'header_excel'			=> ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
+						'header_print'			=> ($is_excel != 'yes') ? $this->temp_kop_surat($base) : '',
             'SID'               => MYSID,
         ));
 
@@ -34264,7 +34266,7 @@ CASE
         $rs = $base->dbQuery($sql);
 
         if ($rs->EOF)
-            $tpl->assign('row', '<tr><td align="center" colspan="7">Data Tidak Ditemukan</td></tr>');
+            $tpl->assign('row', '<tr><td align="center" colspan="7" class="table-content">Data Tidak Ditemukan</td></tr>');
 
         $dept = '';
         while (!$rs->EOF)
@@ -34288,7 +34290,7 @@ CASE
             }
 
             if ($dept != $rs->fields['dept']) {
-                $tr_head = '<tr><td colspan="7"><b>'.$rs->fields['dept'].'</b></td></tr>';
+                $tr_head = '<tr><td colspan="7"><b class="table-content">'.$rs->fields['dept'].'</b></td></tr>';
                 $noo = 1;
             } else {
                 $tr_head = '';
@@ -34348,6 +34350,8 @@ CASE
             'VTOT_PAS_ASU'      => $jum_asuransi,
             'VTOT_JUM_PAS'      => $jum_pasien,
             'VTOT_JUM_JAD_DOC'  => $jum_jad_doc,
+						'header_excel'			=> ($is_excel == 'yes') ? $this->temp_kop_excel($base) : '',
+						'header_print'			=> ($is_excel != 'yes') ? $this->temp_kop_surat($base) : '',
             'SID'               => MYSID,
         ));
 
