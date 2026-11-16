@@ -3729,7 +3729,7 @@
 				elseif ($type == 5)
 					$addsql = " WHERE x.id IN (5, 6, 7)";
 				elseif ($type == 4)
-                                        $addsql = " WHERE x.id IN (10, 6, 7)";
+          $addsql = " WHERE x.id IN (10, 6, 7)";
 				elseif ($type == 'icd9'){
 					$addsql = " WHERE x.id IN (9)";
 				}

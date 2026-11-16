@@ -1777,6 +1777,38 @@
 
       // echo $text_animesa;exit;
 
+      // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] START
+      // Tindakan & terapi diisi dari order pasien, sumber sama dengan popup "Pilih Order" (registrasi + rujukannya)
+      $rujukan_regpid = $base->dbGetOne("SELECT COALESCE(referral_registration, 0) FROM regpatient WHERE regpid = $regpid");
+      $order_regpids  = array($regpid, $rujukan_regpid ? $rujukan_regpid : 0);
+
+      // Tindakan: order procedure / OK / VK beserta ICD9 (Pilih Order type 5)
+      $list_tindakan = array();
+      foreach ( $this->_getListOrder($base, 5, $order_regpids, 'array') as $row_tindakan )
+      {
+        if ( $row_tindakan['nama'] != '' && !in_array($row_tindakan['nama'], $list_tindakan) )
+          $list_tindakan[] = $row_tindakan['nama'];
+      }
+      $text_tindakan = implode("\n", $list_tindakan);
+
+      // Terapi: hanya obat (tanpa alkes), format resep durasi/signa, tanpa resep pulang (Pilih Order type 10)
+      $rs_obat = $base->dbQuery("SELECT c.nama_brg || ' / durasi (' || COALESCE(a.duration::int, 1) || ') / signa ' || COALESCE(a.signa, '') AS nama
+                                 FROM transaksi_daily d
+                                 JOIN transaksi_daily_d a ON d.kode_trans = a.kode_trans
+                                 JOIN mst_barang c ON c.kode_brg = a.kode_brg AND c.kel_brg = 'OBAT'
+                                 WHERE d.noreg IN (" . implode(',', $order_regpids) . ")
+                                   AND COALESCE(d.jns_resep, 0) NOT IN (3)
+                                 ORDER BY a.kode_trans_d");
+      $list_terapi = array();
+      while ( $rs_obat && !$rs_obat->EOF )
+      {
+        if ( !in_array($rs_obat->fields['nama'], $list_terapi) )
+          $list_terapi[] = $rs_obat->fields['nama'];
+        $rs_obat->MoveNext();
+      }
+      $text_terapi = implode("\n", $list_terapi);
+      // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] END
+
       // Buat JSON string
       $json_rajal = json_encode([
         "icd" => $parseAssesment[0],
@@ -1788,7 +1820,11 @@
         "final" => "",
         "regnum" => "0",
         "regpid" => $regpid,
-        "terapi" => "",
+        // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] START
+        "terapi" => $text_terapi,
+        "terapi_obat_selama_dirawat" => $text_terapi,
+        "tindakan_selama_di_rs" => $text_tindakan,
+        // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] END
         "anjuran" => "",
         "lainnya" => $lk[0],
         "tanggal" => $tanggal,
@@ -1796,7 +1832,9 @@
         "anamnesa" => $text_animesa,
         "diagnosa" => "",
         "dpjp_ttd" => "",
-        "tindakan" => "",
+        // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] START
+        "tindakan" => $text_tindakan,
+        // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] END
         "kesadaran" => $kesadarannya[0],
         "pukul_ttd" => $jam,
         "paraf_dpjp" => "",
@@ -2391,7 +2429,11 @@
           if($_SERVER['HTTP_HOST'] == '192.168.0.31:56'){
             $alidna = 610;
           }
-          $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+          // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] START
+          // save_askepRajal dipindah ke setelah insert tindakan/resep/OK VK, supaya order dari SOAP ini ikut masuk resume
+          // $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+          $buat_resume_rajal = true;
+          // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] END
 
           // Auto-generate Formulir Rujukan/Konsul Internal Rawat Jalan (hanya jika ada data konsul/rujuk internal di temp_soap_data)
           $this->save_rujukanInternalRajal($base, $regpid, $pid, $dokter, $parseSubjective, $parseObjective, $parseAlergi, $parseSubjectiveOther);
@@ -2592,6 +2634,12 @@
           $base->db->rollBackTrans();
           die(json_encode(array('success'=>false, 'msg'=>'gagal insert OK VK')));
         }
+
+        // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] START
+        # resume medis rajal dibuat setelah semua order SOAP ini tersimpan (masih satu transaksi)
+        if ( !empty($buat_resume_rajal) )
+          $this->save_askepRajal('dokter',$pid,$regpid,$alidna,$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
+        // FT-251883-TC109512-CR_2496_-_Automasi_pengisian_resume_medis_pada_kolom_tindakan_dan_terapi[AI] END
 
       }
 
