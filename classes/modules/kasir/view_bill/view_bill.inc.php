@@ -1124,7 +1124,10 @@ class view_bill extends kasir
       -- BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
       ,a.title
       -- BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
-      FROM bill_patient_row a 
+      -- BG-248634-Ubah_Kelas_Perawatan_tidak_memperhitungkan_item_retur_dan_qty_racikan[AI] START
+      ,a.retur_bprid
+      -- BG-248634-Ubah_Kelas_Perawatan_tidak_memperhitungkan_item_retur_dan_qty_racikan[AI] END
+      FROM bill_patient_row a
       JOIN regpatient b ON a.regpid = b.regpid
       LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id
 	 WHERE a.regpid=$regpid AND bprid IN ($bprids)"; 
@@ -1182,8 +1185,36 @@ class view_bill extends kasir
         case 40: //obat ruangan
           // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] START
           // baris retur: bill_id berisi gltid retur (bukan kode_trans_d), jangan diproses agar tidak salah update transaksi_d
+          // BG-248634-Ubah_Kelas_Perawatan_tidak_memperhitungkan_item_retur_dan_qty_racikan[AI] START
           if (strtolower(trim($rsu->fields['title'])) == 'retur')
+          {
+            // baris retur tidak terhubung ke transaksi_d, jadi nominalnya diupdate langsung di bill_patient_row
+            // dengan tarif kelas baru dari baris penjualan asalnya (retur_bprid), pola kolom mengikuti trigger faiud_transaksi_d
+            $retur_bprid_asal = intval($rsu->fields['retur_bprid']);
+            if ($retur_bprid_asal > 0)
+            {
+              $myhcid_retur = $my_bprid[$rsu->fields['bprid']];
+              $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
+              $sqlu[] = "UPDATE bill_patient_row r
+                         SET amount = tarif_retur.tarif_kelas * r.numcount,
+                             real_amount = tarif_retur.tarif_kelas * r.numcount,
+                             sales_rs = tarif_retur.tarif_kelas * r.numcount,
+                             sales_rs_orig = tarif_retur.tarif_kelas * r.numcount,
+                             discount = 0,
+                             potongan = 0,
+                             bill_type = 'n'
+                         FROM (SELECT get_bill_price_braw(o.bphid, o.bill_id, $myhcid_retur, o.title, b.ifirm_id, o.bphid_type, (SELECT i.ttid FROM person i WHERE i.pid=d.kode_dr), COALESCE(ee.fgid,1), o.input_date, o.regpid) AS tarif_kelas
+                               FROM bill_patient_row o
+                               JOIN regpatient b ON (o.regpid=b.regpid)
+                               LEFT JOIN insurance_firm ee ON (b.ifirm_id=ee.ifirm_id)
+                               JOIN transaksi_d c ON (o.bill_id=c.kode_trans_d)
+                               JOIN transaksi d ON (c.kode_trans=d.kode_trans)
+                               WHERE o.bprid=$retur_bprid_asal) tarif_retur
+                         WHERE r.bprid={$rsu->fields['bprid']} AND r.bpid IS NULL AND tarif_retur.tarif_kelas > 0";
+            }
             break;
+          }
+          // BG-248634-Ubah_Kelas_Perawatan_tidak_memperhitungkan_item_retur_dan_qty_racikan[AI] END
           // BG-246478-TC106523-bugs_rubah_kelas_perawatan[AI] END
           $sql_now = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
           $base->dbquery($sql_now);
