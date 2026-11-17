@@ -236,12 +236,21 @@ body {
       margin:0px !important;
     }
 
+    /* FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START */
+    /* #previews ikut alur normal (bukan absolute) agar terpecah per halaman dengan benar di Chrome & Firefox */
     #previews {
-      z-index:9999;
-      position: absolute;
-      width:210mm !important;
+      position: static !important;
+      width: 190mm !important;
       background-color: white;
     }
+    #functions,
+    #dsetting {
+      display: none !important;
+    }
+    html, body {
+      background: white !important;
+    }
+    /* FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END */
     /* FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] START */
     /* footer ikut alur dokumen: tercetak sekali di akhir bill, tidak diulang per halaman */
     #ctr_footer2 {
@@ -824,10 +833,13 @@ a.badge:hover {
         <input name="vprint" id="vprint" type="hidden" align="right" value="{VPRINT}"/>
         <input name="vprint_ori" id="vprint_ori" type="hidden" value="{VPRINT}" />
 
-	<table width="100%">
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START -->
+	<!-- thead hanya berisi kop RS (logo) agar berulang di setiap halaman print, data pasien pindah ke tbody -->
+	<table width="100%" id="bill_print_layout">
 		<thead>
 			<tr>
-				<td align="center">
+				<td align="center" id="bill_print_kop">
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
 					<!-- <span style='float:left;'></span> -->
 					<div style="display: flex; justify-content: center; height: 90px;">
 						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 65px; padding-top: 5px;" />
@@ -840,7 +852,11 @@ a.badge:hover {
 					</div>
 				</td>
 			</tr>
-			<tr>
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START -->
+		</thead>
+		<tbody>
+			<tr id="bill_print_info">
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
 				<td>
 					<h2 class="bdr">
 						<span class="rgt"><span style="background-color: white; color: black; border-right: 1px solid black;">NO</span><span>{VBILL_NO}</span><span id="txtprint" class="bd-left">{VPRINT}</span></span>
@@ -886,10 +902,10 @@ a.badge:hover {
 				</td>
 			</tr>
 
-		</thead>
-		<tbody>
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START -->
 						<tr>
-							<td>
+							<td id="bill_print_body">
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
 
         <!-- Bill Start -->
         <table width="100%" id="list" class="sml" style="margin-top: 5px;">
@@ -1361,6 +1377,270 @@ a.badge:hover {
 </div><!-- /#ctr_footer2 -->
 </div><!-- /#previews -->
 <!-- FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] END -->
+<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START -->
+<!-- Print browser: setiap halaman berisi kop RS + nomor halaman (x/N) di bawah tengah.
+     Halaman disusun sendiri saat beforeprint karena Firefox belum mendukung @page margin box (counter(pages)). -->
+<style>
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  #bill_print_pages {
+    display: none;
+  }
+
+  @media print {
+    #previews.bill-print-paged > *:not(#bill_print_pages) {
+      display: none !important;
+    }
+
+    #previews.bill-print-paged > #bill_print_pages {
+      display: block;
+    }
+
+    .bill-print-page {
+      display: flex;
+      flex-direction: column;
+      min-height: 270mm;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .bill-print-page:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    .bill-print-pageno {
+      margin-top: auto;
+      padding-top: 2mm;
+      text-align: center;
+      font-size: 10px;
+      color: #555;
+    }
+  }
+</style>
+<script language="javascript">
+  (function () {
+    // area cetak A4 = 297mm x 210mm dikurangi margin @page 10mm; tinggi diberi cadangan agar 1 blok tidak tumpah ke 2 lembar
+    var PRINT_PAGE_HEIGHT_MM = 270;
+    var PRINT_PAGE_WIDTH_MM = 190;
+    var PAGE_NUMBER_AREA_MM = 8;
+
+    function mmToPx(mm) {
+      return mm * 96 / 25.4;
+    }
+
+    function isRendered(element) {
+      return element.getClientRects().length > 0;
+    }
+
+    function getListBodyRows(table) {
+      var rows = [];
+      for (var bodyIndex = 0; bodyIndex < table.tBodies.length; bodyIndex++) {
+        var bodyRows = table.tBodies[bodyIndex].rows;
+        for (var rowIndex = 0; rowIndex < bodyRows.length; rowIndex++) {
+          rows.push(bodyRows[rowIndex]);
+        }
+      }
+      return rows;
+    }
+
+    function removePrintPages() {
+      var pagesContainer = document.getElementById('bill_print_pages');
+      if (pagesContainer) pagesContainer.parentNode.removeChild(pagesContainer);
+
+      var previews = document.getElementById('previews');
+      if (previews) previews.className = previews.className.replace(/\s*bill-print-paged/g, '');
+    }
+
+    // urutan konten bill yang akan dibagi per halaman, beserta tinggi masing-masing (diukur pada lebar cetak)
+    function collectPrintItems(info, listTable, billBody, footer) {
+      var items = [{ type: 'info', element: info }];
+
+      var listRows = getListBodyRows(listTable);
+      for (var rowIndex = 0; rowIndex < listRows.length; rowIndex++) {
+        items.push({ type: 'row', element: listRows[rowIndex], rowIndex: rowIndex });
+      }
+
+      var isAfterList = false;
+      for (var child = billBody.firstElementChild; child; child = child.nextElementSibling) {
+        if (child === listTable) {
+          isAfterList = true;
+          continue;
+        }
+        if (isAfterList) items.push({ type: 'block', element: child });
+      }
+
+      if (footer) items.push({ type: 'footer', element: footer });
+
+      var renderedItems = [];
+      for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+        items[itemIndex].height = 0;
+        if (isRendered(items[itemIndex].element)) renderedItems.push(items[itemIndex]);
+      }
+
+      // tinggi = jarak ke item berikutnya (termasuk margin/spasi antar elemen)
+      for (var renderedIndex = 0; renderedIndex < renderedItems.length; renderedIndex++) {
+        var item = renderedItems[renderedIndex];
+        var rect = item.element.getBoundingClientRect();
+        var nextItem = renderedItems[renderedIndex + 1];
+
+        if (item.type === 'info') {
+          item.height = listTable.getBoundingClientRect().top - rect.top;
+        } else if (nextItem) {
+          item.height = nextItem.element.getBoundingClientRect().top - rect.top;
+        } else {
+          item.height = rect.height;
+        }
+        item.height = Math.max(item.height, rect.height, 0);
+      }
+
+      return items;
+    }
+
+    function splitItemsToPages(items, pageCapacity, listHeadHeight) {
+      var pages = [];
+      var page = { items: [], usedHeight: 0, rowStart: -1, rowEnd: -1 };
+
+      for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+        var item = items[itemIndex];
+        var neededHeight = item.height + (item.type === 'row' && page.rowStart < 0 ? listHeadHeight : 0);
+
+        if (page.items.length > 0 && page.usedHeight + neededHeight > pageCapacity) {
+          pages.push(page);
+          page = { items: [], usedHeight: 0, rowStart: -1, rowEnd: -1 };
+          neededHeight = item.height + (item.type === 'row' ? listHeadHeight : 0);
+        }
+
+        page.items.push(item);
+        page.usedHeight += neededHeight;
+
+        if (item.type === 'row') {
+          if (page.rowStart < 0) page.rowStart = item.rowIndex;
+          page.rowEnd = item.rowIndex;
+        }
+      }
+      pages.push(page);
+
+      return pages;
+    }
+
+    function renderPrintPages(pages, kop, info, listTable) {
+      var pagesContainer = document.createElement('div');
+      pagesContainer.id = 'bill_print_pages';
+
+      for (var pageIndex = 0; pageIndex < pages.length; pageIndex++) {
+        var page = pages[pageIndex];
+        var pageElement = document.createElement('div');
+        pageElement.className = 'bill-print-page';
+
+        // struktur table sama dengan aslinya agar style td (font, uppercase) tetap terbawa
+        var pageTable = document.createElement('table');
+        pageTable.setAttribute('width', '100%');
+        var pageTableBody = pageTable.appendChild(document.createElement('tbody'));
+
+        var kopCell = pageTableBody.insertRow(-1).insertCell(-1);
+        kopCell.setAttribute('align', 'center');
+        kopCell.innerHTML = kop.innerHTML;
+
+        var contentCell = null;
+        var footerClone = null;
+
+        for (var itemIndex = 0; itemIndex < page.items.length; itemIndex++) {
+          var item = page.items[itemIndex];
+
+          if (item.type === 'info') {
+            pageTableBody.insertRow(-1).insertCell(-1).innerHTML = info.cells[0].innerHTML;
+            continue;
+          }
+
+          if (item.type === 'footer') {
+            footerClone = item.element.cloneNode(true);
+            continue;
+          }
+
+          if (!contentCell) contentCell = pageTableBody.insertRow(-1).insertCell(-1);
+
+          if (item.type === 'row') {
+            if (item.rowIndex !== page.rowStart) continue;
+
+            // clone tabel rincian utuh, baris di luar halaman ini di-collapse agar lebar kolom sama di semua halaman
+            var listClone = listTable.cloneNode(true);
+            var cloneRows = getListBodyRows(listClone);
+            for (var rowIndex = 0; rowIndex < cloneRows.length; rowIndex++) {
+              if (rowIndex < page.rowStart || rowIndex > page.rowEnd) {
+                cloneRows[rowIndex].style.visibility = 'collapse';
+              }
+            }
+            contentCell.appendChild(listClone);
+          } else {
+            contentCell.appendChild(item.element.cloneNode(true));
+          }
+        }
+
+        pageElement.appendChild(pageTable);
+
+        if (footerClone) {
+          var footerWrapper = document.createElement('center');
+          footerWrapper.appendChild(footerClone);
+          pageElement.appendChild(footerWrapper);
+        }
+
+        var pageNumber = document.createElement('div');
+        pageNumber.className = 'bill-print-pageno';
+        pageNumber.innerHTML = (pageIndex + 1) + '/' + pages.length;
+        pageElement.appendChild(pageNumber);
+
+        pagesContainer.appendChild(pageElement);
+      }
+
+      return pagesContainer;
+    }
+
+    function buildPrintPages() {
+      var previews = document.getElementById('previews');
+      var kop = document.getElementById('bill_print_kop');
+      var info = document.getElementById('bill_print_info');
+      var billBody = document.getElementById('bill_print_body');
+      var listTable = document.getElementById('list');
+      var footer = document.getElementById('ctr_footer2');
+
+      if (!previews || !kop || !info || !billBody || !listTable) return;
+
+      // ukur pada lebar yang sama dengan lebar cetak
+      var originalWidth = previews.style.width;
+      previews.style.width = PRINT_PAGE_WIDTH_MM + 'mm';
+
+      var items = collectPrintItems(info, listTable, billBody, footer);
+      var kopHeight = kop.getBoundingClientRect().height;
+      var listHeadHeight = listTable.tHead
+        ? listTable.tHead.getBoundingClientRect().bottom - listTable.getBoundingClientRect().top
+        : 0;
+
+      previews.style.width = originalWidth;
+
+      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) - kopHeight;
+      var pages = splitItemsToPages(items, pageCapacity, listHeadHeight);
+
+      previews.appendChild(renderPrintPages(pages, kop, info, listTable));
+      previews.className += ' bill-print-paged';
+    }
+
+    window.addEventListener('beforeprint', function () {
+      removePrintPages();
+      try {
+        buildPrintPages();
+      } catch (error) {
+        // gagal menyusun halaman -> print tetap jalan dengan layout asli (kop tetap berulang lewat thead)
+        removePrintPages();
+      }
+    });
+    window.addEventListener('afterprint', removePrintPages);
+  })();
+</script>
+<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
 </body>
 
 <!-- END: bill_patient_new2.html -->
