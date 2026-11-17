@@ -193,6 +193,9 @@ class tarif_perusahaan extends modules
 		{
 			$sql = "SELECT h.*,b.nama_brg,b.kode_satuan, b.hna AS harga_baru, --(CASE WHEN h.hcid=0 THEN persenop ELSE persenip END) AS ppn_persen
 						(CASE WHEN h.hcid=0 THEN $addSELPPNOP ELSE $addSELPPNIP END) AS ppn_persen, hc.class_name
+						-- PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+						, b.skid AS skid_barang
+						-- PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
 					FROM mst_harga_perusahaan h
 						INNER JOIN mst_barang b ON(h.kode_brg=b.kode_brg)
 						INNER JOIN mst_golongan g ON (b.kode_golbrg=g.kode_golongan)
@@ -235,11 +238,47 @@ class tarif_perusahaan extends modules
 				$tpl->assign('HIDE2','');
 			}
 			
+			// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+			// Master margin jual (Setup Margin Jual) untuk periode & group tarif terpilih, dikelompokkan per tipe tarif & kelas
+			$range_margin_master = array();
+			$rs_margin_master = $base->dbQuery("SELECT a.skid, a.hcid, a.margin, b.batas_bawah, b.batas_atas
+					FROM mst_margin_obat_kelas a
+						INNER JOIN range_harga b ON (a.rhid = b.rhid)
+					WHERE a.periode_id = ".intval($periode_id)." AND a.fgid = ".intval($fgid)."
+					ORDER BY a.skid, a.hcid, b.batas_bawah");
+			while(!$rs_margin_master->EOF)
+			{
+				$range_margin_master[$rs_margin_master->fields['skid']][$rs_margin_master->fields['hcid']][] = array(
+					'batas_bawah' => $rs_margin_master->fields['batas_bawah'],
+					'batas_atas'  => $rs_margin_master->fields['batas_atas'],
+					'margin'      => $rs_margin_master->fields['margin'],
+				);
+				$rs_margin_master->moveNext();
+			}
+			// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
+
 			$no=1*$arr['row']*20;
 			$id=0;
 			$nobedaharga = 0;
 			while(!$rs->EOF)
 			{
+				// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+				$harga_standar_baru = $bedaharga[$nobedaharga]['kode_brg']==$rs->fields['kode_brg'] ? number_format(($bedaharga[$nobedaharga]['harga_beli']*$rs->fields['persenhna']/100)+$bedaharga[$nobedaharga]['harga_beli'],0,'','') : number_format($rs->fields['harga_baru'],0,'','');
+
+				// Margin master sesuai tipe tarif item, kelas baris, dan range Harga Standar Terbaru (kosong = belum disetting)
+				$margin_master = '';
+				if(isset($range_margin_master[$rs->fields['skid_barang']][$rs->fields['hcid']]))
+				{
+					foreach($range_margin_master[$rs->fields['skid_barang']][$rs->fields['hcid']] as $range_margin)
+					{
+						if(floatval($harga_standar_baru) >= floatval($range_margin['batas_bawah']) && floatval($harga_standar_baru) <= floatval($range_margin['batas_atas']))
+						{
+							$margin_master = floatval($range_margin['margin']);
+							break;
+						}
+					}
+				}
+				// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
 				$harga_margin = $rs->fields['hna']+$rs->fields['margin_rp'];
 				$nama_user = $base->dbGetOne("SELECT name_real from person where pid=".$rs->fields['modify_id']);
 				$tpl->assignDynamic('row',array(
@@ -250,7 +289,10 @@ class tarif_perusahaan extends modules
 					'VITEM_NAME'     => $rs->fields['nama_brg'],
 					'VSATUAN'	       => $rs->fields['kode_satuan'],
 					'VHARGADSR'      => number_format($rs->fields['hna'],0,'',''),
-					'VHARGA_STANDAR_BARU' => $bedaharga[$nobedaharga]['kode_brg']==$rs->fields['kode_brg'] ? number_format(($bedaharga[$nobedaharga]['harga_beli']*$rs->fields['persenhna']/100)+$bedaharga[$nobedaharga]['harga_beli'],0,'','') : number_format($rs->fields['harga_baru'],0,'',''),
+					// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] START
+					'VHARGA_STANDAR_BARU' => $harga_standar_baru,
+					'VMARGIN_MASTER'      => $margin_master,
+					// PF-252797-penyesuaian_tombol_update_HNA_agar_margin_auto_mengikuti_settingan_margin[AI] END
 					//'VHARGA_STANDAR_BARU' => number_format($rs->fields['harga_baru'],0,'',''),
 					'VMARGIN_PERSEN' => $rs->fields['margin_persen'],
 					'VMARGIN_RP'     => $rs->fields['margin_rp'],
