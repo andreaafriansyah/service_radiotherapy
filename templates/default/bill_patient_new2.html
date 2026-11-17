@@ -834,11 +834,11 @@ a.badge:hover {
         <input name="vprint_ori" id="vprint_ori" type="hidden" value="{VPRINT}" />
 
 	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START -->
-	<!-- thead hanya berisi kop RS (logo) agar berulang di setiap halaman print, data pasien pindah ke tbody -->
+	<!-- thead hanya berisi kop RS (logo) + judul tagihan agar berulang di setiap halaman print, data pasien pindah ke tbody -->
 	<table width="100%" id="bill_print_layout">
 		<thead>
 			<tr>
-				<td align="center" id="bill_print_kop">
+				<td align="center">
 	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
 					<!-- <span style='float:left;'></span> -->
 					<div style="display: flex; justify-content: center; height: 90px;">
@@ -853,16 +853,21 @@ a.badge:hover {
 				</td>
 			</tr>
 	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START -->
-		</thead>
-		<tbody>
-			<tr id="bill_print_info">
-	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
+	<!-- judul tagihan (No bill / ASLI-COPY) ikut header yang berulang di setiap halaman print -->
+			<tr>
 				<td>
 					<h2 class="bdr">
 						<span class="rgt"><span style="background-color: white; color: black; border-right: 1px solid black;">NO</span><span>{VBILL_NO}</span><span id="txtprint" class="bd-left">{VPRINT}</span></span>
 						{VTITLE}
 						<span style="text-transform: uppercase; display: none;"><strong>{{Tanggal}} :</strong> {VNOW}</span>
 					</h2>
+				</td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr id="bill_print_info">
+				<td>
+	<!-- FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] END -->
 					<table width="100%" class="pad sml">
 						<tr>
 							<td width="20%">{{Nama Pasien}}</td>
@@ -1527,7 +1532,7 @@ a.badge:hover {
       return pages;
     }
 
-    function renderPrintPages(pages, kop, info, listTable) {
+    function renderPrintPages(pages, layoutHead, info, listTable) {
       var pagesContainer = document.createElement('div');
       pagesContainer.id = 'bill_print_pages';
 
@@ -1539,11 +1544,9 @@ a.badge:hover {
         // struktur table sama dengan aslinya agar style td (font, uppercase) tetap terbawa
         var pageTable = document.createElement('table');
         pageTable.setAttribute('width', '100%');
+        // header tiap halaman = kop RS + judul tagihan (isi thead layout)
+        pageTable.appendChild(layoutHead.cloneNode(true));
         var pageTableBody = pageTable.appendChild(document.createElement('tbody'));
-
-        var kopCell = pageTableBody.insertRow(-1).insertCell(-1);
-        kopCell.setAttribute('align', 'center');
-        kopCell.innerHTML = kop.innerHTML;
 
         var contentCell = null;
         var footerClone = null;
@@ -1601,30 +1604,31 @@ a.badge:hover {
 
     function buildPrintPages() {
       var previews = document.getElementById('previews');
-      var kop = document.getElementById('bill_print_kop');
+      var layoutTable = document.getElementById('bill_print_layout');
+      var layoutHead = layoutTable ? layoutTable.tHead : null;
       var info = document.getElementById('bill_print_info');
       var billBody = document.getElementById('bill_print_body');
       var listTable = document.getElementById('list');
       var footer = document.getElementById('ctr_footer2');
 
-      if (!previews || !kop || !info || !billBody || !listTable) return;
+      if (!previews || !layoutHead || !info || !billBody || !listTable) return;
 
       // ukur pada lebar yang sama dengan lebar cetak
       var originalWidth = previews.style.width;
       previews.style.width = PRINT_PAGE_WIDTH_MM + 'mm';
 
       var items = collectPrintItems(info, listTable, billBody, footer);
-      var kopHeight = kop.getBoundingClientRect().height;
+      var headerHeight = layoutHead.getBoundingClientRect().height;
       var listHeadHeight = listTable.tHead
         ? listTable.tHead.getBoundingClientRect().bottom - listTable.getBoundingClientRect().top
         : 0;
 
       previews.style.width = originalWidth;
 
-      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) - kopHeight;
+      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) - headerHeight;
       var pages = splitItemsToPages(items, pageCapacity, listHeadHeight);
 
-      previews.appendChild(renderPrintPages(pages, kop, info, listTable));
+      previews.appendChild(renderPrintPages(pages, layoutHead, info, listTable));
       previews.className += ' bill-print-paged';
     }
 
