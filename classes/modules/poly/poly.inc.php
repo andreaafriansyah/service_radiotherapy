@@ -6579,5 +6579,128 @@ if($csv[0][0]){
  		die();
  	} /*}}}*/
 
+
+	function sub_poly_push_mobile($base, $rows)/*{{{*/
+  {
+    $config = $this->set_config_api_upload($base);
+    $rsid   = $config['rsid_v2'];
+    $token  = $config['token_v2'];
+
+    $arr = array();
+    foreach ($rows as $r)
+    {
+      $arr[] = array(
+        'did'        => (int) $r['did'],
+        'name_short' => $r['name_short'],
+        'rsid'       => $rsid,
+        'is_active'  => ($r['is_mobile'] == 't'),
+      );
+    }
+
+    $arr_data = array(
+      'rskey' => $token,
+      'rsid'  => $rsid,
+      'data'  => $arr,
+    );
+
+    return $this->sub_PushApi($base, '/push/hospital_save_poli', 'add', json_encode($arr_data));
+  }/*}}}*/
+
+  function sub_poly_sync_mobile($base)/*{{{*/
+  {
+    $did         = $this->get_var('did', '', 'int');
+    $dry         = $this->get_var('dry', '', 'int');
+    $only_mobile = $this->get_var('only_mobile', '', 'int');
+    $chunk_size  = 50;
+
+    // Ambil poli. Hanya yang aktif (belum dihapus/inactive).
+    $where = "WHERE COALESCE(is_del,'f') <> 't' AND COALESCE(is_inactive,'f') <> 't'";
+    if ($did != '')       $where .= " AND did = " . (int) $did;
+    if ($only_mobile == 1) $where .= " AND is_mobile = 't'";
+
+    $sql = "SELECT did, name_short, COALESCE(is_mobile,'f') AS is_mobile
+            FROM department
+            $where
+            ORDER BY did";
+    $rs = $base->dbquery($sql);
+
+    $rows = array();
+    while (!$rs->EOF)
+    {
+      $rows[] = array(
+        'did'        => $rs->fields['did'],
+        'name_short' => $rs->fields['name_short'],
+        'is_mobile'  => $rs->fields['is_mobile'],
+      );
+      $rs->MoveNext();
+    }
+
+    die($sql);
+
+    $out  = '<pre>';
+    $out .= 'Total poli ditemukan : ' . count($rows) . "\n";
+
+    if ($dry == 1)
+    {
+      $out .= "MODE DRY-RUN (tidak ada yang dikirim)\n\n";
+      foreach ($rows as $r)
+        $out .= $r['did'] . ' | ' . $r['name_short'] . ' | is_mobile=' . $r['is_mobile'] . "\n";
+      $out .= '</pre>';
+      $tpl = $base->_get_tpl('one_var.html');
+      $tpl->assign('ONE', $out);
+      $this->tpl = $tpl;
+      return;
+    }
+
+    $ok = 0; $fail = 0;
+    foreach (array_chunk($rows, $chunk_size) as $i => $chunk)
+    {
+      $result = $this->sub_PushApi_safe($base, $chunk);
+      $dids   = $chunk[0]['did'] . '..' . $chunk[count($chunk) - 1]['did'];
+
+      if ($result['success'])
+      {
+        $ok += count($chunk);
+        $out .= 'Batch ' . ($i + 1) . " [did $dids] OK\n";
+      }
+      else
+      {
+        $fail += count($chunk);
+        $out .= 'Batch ' . ($i + 1) . " [did $dids] GAGAL: " . htmlspecialchars($result['msg']) . "\n";
+      }
+    }
+
+    $out .= "\nBerhasil : $ok\nGagal    : $fail\n</pre>";
+
+    $tpl = $base->_get_tpl('one_var.html');
+    $tpl->assign('ONE', $out);
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  // Wrapper agar error API tidak menghentikan batch berikutnya
+  function sub_PushApi_safe($base, $chunk)/*{{{*/
+  {
+    try
+    {
+      $res = $this->sub_poly_push_mobile($base, $chunk);
+      $val = json_decode($res, true);
+
+      // Sesuaikan pengecekan ini dengan format response API Anda
+      $success = true;
+      if (is_array($val))
+      {
+        if (isset($val['status']) && !in_array($val['status'], array('success', 'ok', 200, '200', true), true))
+          $success = false;
+        if (isset($val['error']) && $val['error'])
+          $success = false;
+      }
+      return array('success' => $success, 'msg' => is_string($res) ? $res : json_encode($res));
+    }
+    catch (Exception $e)
+    {
+      return array('success' => false, 'msg' => $e->getMessage());
+    }
+  }/*}}}*/
+
 }
 ?>
