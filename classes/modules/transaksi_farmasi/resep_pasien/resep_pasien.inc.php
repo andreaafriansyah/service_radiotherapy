@@ -7734,21 +7734,24 @@ class resep_pasien extends transaksi_farmasi
     $kode = $this->get_var('kode_brg');
     $firm_id = $this->get_var('firm_id',0);
     $hcid = $this->get_var('hcid',0);
-    $harga = '';    
+    $harga = '';
     $from = '';
     $asal = $this->get_var('asal');
     $regpid = $this->get_var('regpid');
-      
-    if($asal=='otc')
-      $periode_date = 'now()';
-    else
+
+
+
+    if($asal=='otc') {
+       $periode_date = 'now()';
+       $hcid = 0;
+    } else {
       $periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
-    
-    // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] START
+      $hcid     = $this->get_patient_default_hcid($base, $regpid);
+     }
+
     // rawat inap: tarif mengikuti kelas efektif (kelas titipan / bayi ikut kelas ibu), sama dengan harga di daftar obat (sub_chooseMedicine)
     if (strtolower(trim($asal)) == 'rawat inap' && $regpid != '')
-      $hcid = $this->get_patient_default_hcid($base, $regpid);
-    // BG-247618-perbaikan_acuan_tarif_obat/alkes_untuk_kelas_ditempati_dan_titipan[AI] END
+      $hcid = $this->get_patient_default_hcid($base, $regpid); 
 
         //if($hcid!=0)
         //{
