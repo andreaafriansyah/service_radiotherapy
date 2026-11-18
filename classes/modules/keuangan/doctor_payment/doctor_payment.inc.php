@@ -895,7 +895,7 @@ $newgroup_by = '';
 $newhaving   = '';
 $addnewwhere = '';
 
-$ifirm_pribadi = "2621,2410,2715"; // penjamin yang bayar langsung (CC/EDC/tunai/diskon), bukan lewat AR
+$ifirm_pribadi = "2621,2410,2715,2861"; // penjamin yang bayar langsung (CC/EDC/tunai/diskon), bukan lewat AR
  
 if ($paypas == 'lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
