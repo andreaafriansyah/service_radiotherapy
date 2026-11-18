@@ -21853,14 +21853,7 @@ function ubah(tipe)
             (ABS(coalesce(d.amount{$bln}_credit,0)-(coalesce(b.credit,0)))>0.5)
             OR
             ((CASE WHEN c.default_debet='t' THEN (d.amount{$bln}_debet-d.amount{$bln}_credit) ELSE (d.amount{$bln}_credit-d.amount{$bln}_debet) END) <> COALESCE(d.amount{$bln},0))
-            )
-        -- PF-252817-Penyesuaian_Mekanisme_Auto-Balancing_Ledger[AI] START
-        AND EXISTS (SELECT 1 FROM gl_coagroup g
-          WHERE g.coagid=COALESCE(c.coagid,e.coagid)
-          AND DATE(g.start_open) <= (DATE '$year-$mybulan-01' + INTERVAL '1 month' - INTERVAL '1 day')
-          AND DATE(g.end_open) >= DATE '$year-$mybulan-01')
-        -- PF-252817-Penyesuaian_Mekanisme_Auto-Balancing_Ledger[AI] END
-        ";
+            )";
 
 /*
 	((CASE WHEN c.default_debet='t' THEN
