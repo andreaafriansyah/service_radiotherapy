@@ -895,7 +895,7 @@ $newgroup_by = '';
 $newhaving   = '';
 $addnewwhere = '';
 
-$ifirm_pribadi = "2621,2410";
+$ifirm_pribadi = "2621,2410,2715"; // penjamin yang bayar langsung (CC/EDC/tunai/diskon), bukan lewat AR
  
 if ($paypas == 'lunas') {
     $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
@@ -974,9 +974,7 @@ if ($paypas == 'lunas') {
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
                              AND c.ifirm_id NOT IN ($ifirm_pribadi)
-			     AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
-			WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.ifirm_id) IN ($ifirm_pribadi) AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) > 0
-			    THEN 100
+                             AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
                              AND COALESCE(z.amount, 0) > 0
@@ -991,6 +989,10 @@ if ($paypas == 'lunas') {
 			    AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0            THEN 100
 		 	WHEN c.ifirm_id IN ($ifirm_bpjs) AND BOOL_OR(ri.has_bpjs_kronis) IS TRUE
 			     AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0	    THEN 100
+                        WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                             AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) > 0
+                             AND MIN(mybill.tot_bill) != 0
+                             THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
                         WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
 		     	     AND MIN(mybill.sisa_ar) < 100 
                              THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
@@ -1079,9 +1081,7 @@ if ($paypas == 'lunas') {
     $newhaving  = "HAVING (CASE
                         WHEN c.ifirm_id IS NOT NULL AND c.ifirm_id NOT IN ($ifirm_bpjs)
                              AND c.ifirm_id NOT IN ($ifirm_pribadi)
-			     AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
-			WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.ifirm_id) IN ($ifirm_pribadi) AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) > 0
-				THEN 100
+                             AND MIN(mybill.ar) = 0 AND MIN(mybill.sisa_ar) = 0            THEN 0
                         WHEN c.ifirm_id IN ($ifirm_bpjs)
                              AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) = 0
                              AND COALESCE(z.amount, 0) > 0
@@ -1097,6 +1097,10 @@ if ($paypas == 'lunas') {
 			WHEN c.ifirm_id IN ($ifirm_bpjs) AND BOOL_OR(ri.has_bpjs_kronis) IS TRUE
                      	     AND MIN(mybill.sisa_ar) < 100 AND MIN(mybill.ar) > 0 
 			     THEN 100
+                        WHEN c.ifirm_id IN ($ifirm_bpjs) AND MAX(ri.regpid) IS NULL
+                             AND COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) > 0
+                             AND MIN(mybill.tot_bill) != 0
+                             THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
                         WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0
 	                     AND MIN(mybill.sisa_ar) < 100 
                         THEN 100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill))
@@ -1235,7 +1239,7 @@ FROM (
 		     JOIN bill_patient bp ON (ri.regpid = bp.regpid)
 		     JOIN regpatient rp ON ri.regpid = rp.regpid          -- perlu akses ifirm_id primary
 		     WHERE ri.ifirm_id <> rp.ifirm_id                       -- filter di sini, bukan di ON join luar
-			      AND ri.ifirm_id NOT IN (1000,2521,2502,2573,2590,2594,2598,2606,2607,2646,2615,2616,2628,2633,2246,2644, 1001)
+			      AND ri.ifirm_id NOT IN (1000,2521,2502,2573,2590,2594,2598,2606,2607,2646,2615,2616,2628,2633,2246,2644, 1001, $ifirm_pribadi)  -- sinkron dengan $ifirm_pribadi
 		     GROUP BY ri.regpid
 	 ) ri ON ri.regpid = c.regpid 
          LEFT JOIN cte_apr   apr ON a.bpid   = apr.bpid      -- ← ganti temp_apr
