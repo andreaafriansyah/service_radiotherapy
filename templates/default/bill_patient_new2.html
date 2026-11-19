@@ -238,9 +238,11 @@ body {
 
     /* FT-253229-TC112444-Ticket_Keuangan_-_Header_+_Halaman_(yg_td_di_show_mas_ari)[AI] START */
     /* #previews ikut alur normal (bukan absolute) agar terpecah per halaman dengan benar di Chrome & Firefox */
+    /* layout tetap dihitung di lebar 210mm (seperti sebelumnya) lalu di-zoom 190/210 agar pas area cetak A4 margin 10mm */
     #previews {
       position: static !important;
-      width: 190mm !important;
+      width: 210mm !important;
+      zoom: 0.9048;
       background-color: white;
     }
     #functions,
@@ -1407,7 +1409,8 @@ a.badge:hover {
     .bill-print-page {
       display: flex;
       flex-direction: column;
-      min-height: 270mm;
+      /* 270mm fisik / zoom 0.9048 */
+      min-height: 298mm;
       break-after: page;
       page-break-after: always;
     }
@@ -1430,7 +1433,9 @@ a.badge:hover {
   (function () {
     // area cetak A4 = 297mm x 210mm dikurangi margin @page 10mm; tinggi diberi cadangan agar 1 blok tidak tumpah ke 2 lembar
     var PRINT_PAGE_HEIGHT_MM = 270;
-    var PRINT_PAGE_WIDTH_MM = 190;
+    // layout diukur di lebar 210mm lalu saat print di-zoom (CSS #previews) menjadi 190mm
+    var PRINT_LAYOUT_WIDTH_MM = 210;
+    var PRINT_SCALE = 190 / 210;
     var PAGE_NUMBER_AREA_MM = 8;
 
     function mmToPx(mm) {
@@ -1615,7 +1620,7 @@ a.badge:hover {
 
       // ukur pada lebar yang sama dengan lebar cetak
       var originalWidth = previews.style.width;
-      previews.style.width = PRINT_PAGE_WIDTH_MM + 'mm';
+      previews.style.width = PRINT_LAYOUT_WIDTH_MM + 'mm';
 
       var items = collectPrintItems(info, listTable, billBody, footer);
       var headerHeight = layoutHead.getBoundingClientRect().height;
@@ -1625,7 +1630,8 @@ a.badge:hover {
 
       previews.style.width = originalWidth;
 
-      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) - headerHeight;
+      // kapasitas dalam satuan layout (sebelum zoom)
+      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) / PRINT_SCALE - headerHeight;
       var pages = splitItemsToPages(items, pageCapacity, listHeadHeight);
 
       previews.appendChild(renderPrintPages(pages, layoutHead, info, listTable));
