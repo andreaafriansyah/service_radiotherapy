@@ -249,6 +249,10 @@ function sub_pharmacy_menu($base)/*{{{*/
           		$base->getLang('Status Stok') 		=> '?mod=pharmacy_depot&cmd=list_stok&'.MYSID,
           		$base->getLang('Information Stok') => '?mod=pharmacy_depot&cmd=stock_detail&'.MYSID,
           		$base->getLang('Kartu Stock') 		=> '?mod=pharmacy_depot&cmd=kartu_stock&'.MYSID,
+          		// FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] START
+          		$base->getLang('Kartu Stok Item Reuse') => '?mod=pharmacy_depot&cmd=kartu_stok_item_reuse&'.MYSID,
+          		$base->getLang('Kartu Item Reuse') 	=> '?mod=pharmacy_depot&cmd=kartu_item_reuse&'.MYSID,
+          		// FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] END
           		$base->getLang('Dead Stock') 		=> '?mod=farmasi_report&cmd=report_dead_stok&'.MYSID,
 				$base->getLang('Dead Stock (Logistik)')    => '?mod=farmasi_report&cmd=report_dead_stok_log&'.MYSID,
           		$base->getLang('Rekap Stok') 		=> '?mod=pharmacy_depot&cmd=list_stok_rekap&'.MYSID,
