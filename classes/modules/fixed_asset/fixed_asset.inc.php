@@ -1303,7 +1303,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     if ($relasi_aset != '')
     {
       $gfaid_relasi = $base->dbGetOne("SELECT gfaid FROM gl_fixed_asset
-        WHERE gfacode_seq = '$relasi_aset' AND gfastatus IN (3,4,5) AND gfaid <> ".(int)$gfaid." LIMIT 1");
+        WHERE gfacode_seq = '$relasi_aset' AND gfaid <> ".(int)$gfaid." LIMIT 1");
       if ($gfaid_relasi == '' || $relasi_aset == trim($gfacode_seq))
       {
         $this->tpl = $base->getMessagePage('Relasi Asset '.htmlspecialchars(stripslashes($relasi_aset)).' tidak valid, pilih dari daftar asset yang sudah terdaftar.<br>'.$base->kcfg['backh']);
@@ -5054,21 +5054,26 @@ $coaid_list = implode(',', $coaid_array);
   }
 
   // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] START
-  // sumber data Select2 Relasi Asset: kode asset yang sudah terdaftar, selain asset yang sedang diisi
+  // sumber data Select2 Relasi Asset: semua asset yang punya kode, selain asset yang sedang diisi (per halaman, scroll untuk lanjut)
   public function sub_search_relasi_aset($base)
   {
     $q     = trim($this->get_var('q', '', 'txt'));
     $gfaid = (int)$this->get_var('gfaid', 0, 'int');
     $kode  = trim($this->get_var('kode', '', 'txt'));
+    $page  = max(1, (int)$this->get_var('page', 1, 'int'));
+    $per_page = 50;
+    $offset   = ($page - 1) * $per_page;
 
-    $where = "WHERE COALESCE(gfacode_seq,'') <> '' AND gfastatus IN (3,4,5) AND gfaid <> $gfaid";
+    $where = "WHERE COALESCE(gfacode_seq,'') <> '' AND gfaid <> $gfaid";
     if ($kode != '') $where .= " AND gfacode_seq <> '$kode'";
     if ($q != '') $where .= " AND (gfacode_seq ILIKE '%$q%' OR gfaname ILIKE '%$q%')";
 
-    $rs = $base->dbquery("SELECT gfacode_seq, gfaname FROM gl_fixed_asset $where ORDER BY gfacode_seq LIMIT 50");
+    // ambil 1 baris lebih untuk tahu masih ada halaman berikutnya
+    $rs = $base->dbquery("SELECT gfacode_seq, gfaname FROM gl_fixed_asset $where
+      ORDER BY gfacode_seq LIMIT ".($per_page + 1)." OFFSET $offset");
 
     $results = array();
-    while ($rs && !$rs->EOF)
+    while ($rs && !$rs->EOF && count($results) < $per_page)
     {
       $results[] = array(
         'id'   => $rs->fields['gfacode_seq'],
@@ -5076,11 +5081,12 @@ $coaid_list = implode(',', $coaid_array);
       );
       $rs->moveNext();
     }
+    $ada_halaman_berikut = ($rs && !$rs->EOF);
 
     header('Content-Type: application/json');
     exit(json_encode(array(
       'results'    => $results,
-      'pagination' => array('more' => false),
+      'pagination' => array('more' => $ada_halaman_berikut),
     )));
   }
   // FT-254060-TC112564-Penyesuaian_Daftar_Aktiva_-_Asset[AI] END

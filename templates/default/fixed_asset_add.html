@@ -20,11 +20,12 @@ $(document).ready(function(){
                 data: function (params) {
                     return {
                         q: params.term || '',
+                        page: params.page || 1,
                         gfaid: $('[name="gfaid"]').val(),
                         kode: $('#kode_fixed_asset_new').val()
                     };
                 },
-                processResults: function (data) { return { results: data.results || [] }; },
+                processResults: function (data) { return { results: data.results || [], pagination: data.pagination || { more: false } }; },
                 cache: false
             }
         });
