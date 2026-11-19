@@ -54,9 +54,13 @@ class depo extends Modules
           $base->getLang('Kartu Stock')     => '?mod=room_depot&cmd=kartu_stock&from=depo&'.MYSID,
           $base->getLang('Pemakaian Obat dan Alkes Ruangan')	=>	'?mod=room_depot&cmd=list_not_billed&from=depo'.MYSID,
           $base->getLang('Laporan Reuse') => array('setup.png',array(
-						$base->getLang('Laporan Penggunaan')	=> '?mod=room_depot&cmd=report_penggunaan_reuse&' . MYSID,
-						$base->getLang('Laporan List Stok') 			=> '?mod=room_depot&cmd=report_stok_reuse&' . MYSID,
-					)),
+		$base->getLang('Laporan Penggunaan')	=> '?mod=room_depot&cmd=report_penggunaan_reuse&' . MYSID,
+		$base->getLang('Laporan List Stok') 			=> '?mod=room_depot&cmd=report_stok_reuse&' . MYSID,
+		// FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] START
+                $base->getLang('Kartu Stok Item Reuse') => '?mod=room_depot&cmd=kartu_stok_item_reuse&'.MYSID,
+                $base->getLang('Kartu Item Reuse')      => '?mod=room_depot&cmd=kartu_item_reuse&'.MYSID,
+                // FT-250190-TC109283-CR_2494_-_Report_Reuse[AI] END
+	  )),
         )),
     );
     //CARA BARU SET MENU!!!
