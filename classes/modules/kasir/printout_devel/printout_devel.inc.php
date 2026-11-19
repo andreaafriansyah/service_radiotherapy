@@ -5882,7 +5882,10 @@ elseif ($vg_tipe=='c')  // ALL BILL
 
                 // FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] START
                 $total_tagihan_akhir = ($money - $nilai_pengurang) + $total_admin + (($is_print_bpjs ? 0 : 1) * ($pembulatan - $disc_bayar));
-                $dpp_selain_obat = $total_selain_obat;
+                // FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] START
+                // DPP selain obat rawat jalan sudah termasuk pembulatan & nilai pengurang inhealth (sama dengan rumus Total Tagihan)
+                $dpp_selain_obat = $total_selain_obat + (($is_print_bpjs ? 0 : 1) * $pembulatan) - $nilai_pengurang + $total_admin;
+                // FT-250195-TC109030-Ticket_Keuangan_-_Menambahkan_disc_akhir_dikolom_footer[AI] END
                 // FT-244013-TC104311-CR_2485_-_Penambahan_Keterangan_Pajak_di_Billing_Pasien[AI] END
                 $tpl->assign(array(
                         'VDPP_OBAT'             => $this->_get_format_money_new(round($dpp_obat)),
