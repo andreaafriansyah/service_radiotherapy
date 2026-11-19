@@ -1537,7 +1537,53 @@ a.badge:hover {
       return pages;
     }
 
-    function renderPrintPages(pages, layoutHead, info, listTable) {
+    // BG-255087-perbaikan_print_esign[AI] START
+    // lebar tiap kolom tabel rincian (persen terhadap lebar tabel), diukur dari tabel asli yang berisi semua baris
+    function measureListColumnWidths(listTable) {
+      var tableWidth = listTable.getBoundingClientRect().width;
+      var columnWidths = [];
+      if (!tableWidth) return columnWidths;
+
+      for (var rowIndex = 0; rowIndex < listTable.rows.length; rowIndex++) {
+        var row = listTable.rows[rowIndex];
+        if (!isRendered(row)) continue;
+
+        var columnIndex = 0;
+        for (var cellIndex = 0; cellIndex < row.cells.length; cellIndex++) {
+          var cell = row.cells[cellIndex];
+          // cell display:none tidak membentuk kolom
+          if (!isRendered(cell)) continue;
+
+          var columnSpan = cell.colSpan || 1;
+          if (columnSpan === 1 && columnWidths[columnIndex] === undefined) {
+            columnWidths[columnIndex] = cell.getBoundingClientRect().width / tableWidth * 100;
+          }
+          columnIndex += columnSpan;
+        }
+        if (columnWidths.length < columnIndex) columnWidths.length = columnIndex;
+      }
+
+      return columnWidths;
+    }
+
+    function applyListColumnWidths(listClone, columnWidths) {
+      if (!columnWidths.length) return;
+
+      var columnGroup = document.createElement('colgroup');
+      for (var columnIndex = 0; columnIndex < columnWidths.length; columnIndex++) {
+        var column = document.createElement('col');
+        // kolom tanpa ukuran (hanya muncul dalam colspan) dibagi rata dari sisa lebar
+        if (columnWidths[columnIndex] !== undefined) column.style.width = columnWidths[columnIndex] + '%';
+        columnGroup.appendChild(column);
+      }
+      listClone.insertBefore(columnGroup, listClone.firstChild);
+      listClone.style.tableLayout = 'fixed';
+    }
+    // BG-255087-perbaikan_print_esign[AI] END
+
+    // BG-255087-perbaikan_print_esign[AI] START
+    function renderPrintPages(pages, layoutHead, info, listTable, listColumnWidths) {
+    // BG-255087-perbaikan_print_esign[AI] END
       var pagesContainer = document.createElement('div');
       pagesContainer.id = 'bill_print_pages';
 
@@ -1574,14 +1620,18 @@ a.badge:hover {
           if (item.type === 'row') {
             if (item.rowIndex !== page.rowStart) continue;
 
-            // clone tabel rincian utuh, baris di luar halaman ini di-collapse agar lebar kolom sama di semua halaman
+            // BG-255087-perbaikan_print_esign[AI] START
+            // baris di luar halaman ini dihapus dari clone (visibility:collapse tetap memakan ruang di Chromium -> PDF e-sign membengkak),
+            // lebar kolom dikunci lewat colgroup agar sama di semua halaman
             var listClone = listTable.cloneNode(true);
             var cloneRows = getListBodyRows(listClone);
             for (var rowIndex = 0; rowIndex < cloneRows.length; rowIndex++) {
               if (rowIndex < page.rowStart || rowIndex > page.rowEnd) {
-                cloneRows[rowIndex].style.visibility = 'collapse';
+                cloneRows[rowIndex].parentNode.removeChild(cloneRows[rowIndex]);
               }
             }
+            applyListColumnWidths(listClone, listColumnWidths);
+            // BG-255087-perbaikan_print_esign[AI] END
             contentCell.appendChild(listClone);
           } else {
             contentCell.appendChild(item.element.cloneNode(true));
@@ -1627,6 +1677,9 @@ a.badge:hover {
       var listHeadHeight = listTable.tHead
         ? listTable.tHead.getBoundingClientRect().bottom - listTable.getBoundingClientRect().top
         : 0;
+      // BG-255087-perbaikan_print_esign[AI] START
+      var listColumnWidths = measureListColumnWidths(listTable);
+      // BG-255087-perbaikan_print_esign[AI] END
 
       previews.style.width = originalWidth;
 
@@ -1634,7 +1687,9 @@ a.badge:hover {
       var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) / PRINT_SCALE - headerHeight;
       var pages = splitItemsToPages(items, pageCapacity, listHeadHeight);
 
-      previews.appendChild(renderPrintPages(pages, layoutHead, info, listTable));
+      // BG-255087-perbaikan_print_esign[AI] START
+      previews.appendChild(renderPrintPages(pages, layoutHead, info, listTable, listColumnWidths));
+      // BG-255087-perbaikan_print_esign[AI] END
       previews.className += ' bill-print-paged';
     }
 
