@@ -1679,12 +1679,18 @@ a.badge:hover {
         : 0;
       // BG-255087-perbaikan_print_esign[AI] START
       var listColumnWidths = measureListColumnWidths(listTable);
+      // skala saat pengukuran: browser biasa mengukur di mode layar (tanpa zoom = 1),
+      // Chromium headless (convert PDF e-sign) sudah di mode print sehingga ukuran sudah ter-zoom (= PRINT_SCALE)
+      var measuredScale = previews.getBoundingClientRect().width / mmToPx(PRINT_LAYOUT_WIDTH_MM);
+      if (!(measuredScale > 0)) measuredScale = 1;
       // BG-255087-perbaikan_print_esign[AI] END
 
       previews.style.width = originalWidth;
 
-      // kapasitas dalam satuan layout (sebelum zoom)
-      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) / PRINT_SCALE - headerHeight;
+      // BG-255087-perbaikan_print_esign[AI] START
+      // kapasitas dalam satuan hasil pengukuran (mengikuti measuredScale)
+      var pageCapacity = mmToPx(PRINT_PAGE_HEIGHT_MM - PAGE_NUMBER_AREA_MM) / PRINT_SCALE * measuredScale - headerHeight;
+      // BG-255087-perbaikan_print_esign[AI] END
       var pages = splitItemsToPages(items, pageCapacity, listHeadHeight);
 
       // BG-255087-perbaikan_print_esign[AI] START
