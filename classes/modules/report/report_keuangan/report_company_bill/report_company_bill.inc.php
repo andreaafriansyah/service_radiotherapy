@@ -29880,7 +29880,7 @@ if($val['gcid']<>0)
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
 		// PF-247034-Payment_AR_BPJS[AI] START
-		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(create_time),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
+		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(trans_date),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
 		// PF-247034-Payment_AR_BPJS[AI] END
 
 		$tpl->assign(array(
@@ -29971,7 +29971,7 @@ if($val['gcid']<>0)
 					history.back();
 				</script>");
 		}
-		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(create_time),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
+		$tgl_upload_ar = $base->dbGetOne("SELECT to_char(MAX(trans_date),'DD-MM-YYYY') FROM upload_ar WHERE gaaid=".(int)$gaaid);
 		$tgl_upload_ymd = ($tgl_upload_ar != '') ? implode('-', array_reverse(explode('-', $tgl_upload_ar))) : '';
 		if ($tgl_upload_ymd != '' && $format_cbidate < $tgl_upload_ymd) {
 			die("<script language='javascript'>
