@@ -3600,6 +3600,10 @@ echo '</pre>';
 	 *                          Kamar OK/Operasi: or_order.hcid + tipe dokter operator (trigger faiud_or_order)
 	 *                          Anestesi       : or_order.hcid + tipe dokter anestesi baris
 	 *                        Kalau acuannya beda, selisih kelas ikut dianggap markup (kasus 5.204.485 vs 5.204.000)
+	 *   PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+	 *   16 Obat           -> tarif_jaminan_obat()          get_bill_price_braw grup jaminan x qty; kelas = hcid query utama,
+	 *                                                      pasien IGD ikut aturan hcid IGD (hcid_tarif_jaminan_inhealt)
+	 *   PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
 	 *
 	 * fgid grup JAMINAN dari get_fgid_jaminan() (configs_rs.fgid_jaminan / firm_group 'JAMINAN')
 	 */
@@ -3737,6 +3741,9 @@ echo '</pre>';
 		$tabel_rasio	= array('hotel_tarif', 'doctor_tarif_visite', 'or_tarif_standard');
 		$daftar_ptid	= array(); // bphid 3: ptid tindakan untuk lookup lewat pttid
 		$daftar_ooid	= array(); // bphid 9/10: order operasi untuk tipe dokter operator
+		// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+		$daftar_obat	= array(); // bphid 16: bprid => hcid acuan harga obat
+		// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
 
 		while (!$rs->EOF)
 		{
@@ -3757,6 +3764,11 @@ echo '</pre>';
 				$daftar_ptid[intval($rs->fields['bill_id'])] = intval($rs->fields['bill_id']);
 			if (in_array(intval($rs->fields['bphid']), array(9, 10)) && intval($rs->fields['ooid_operasi']) > 0)
 				$daftar_ooid[intval($rs->fields['ooid_operasi'])] = intval($rs->fields['ooid_operasi']);
+			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+			// kelas acuan = hcid query utama (get_effective_hcid), pasien IGD ikut aturan hcid IGD
+			if (intval($rs->fields['bphid']) == 16 && intval($rs->fields['bprid']) > 0)
+				$daftar_obat[intval($rs->fields['bprid'])] = $this->hcid_tarif_jaminan_inhealt($rs->fields);
+			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
 			$rs->MoveNext();
 		}
 		$rs->MoveFirst();
@@ -3818,6 +3830,28 @@ echo '</pre>';
 				$rs_operator->MoveNext();
 			}
 		}
+
+		// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+		// bphid 16: harga satuan obat grup jaminan lewat fungsi harga billing get_bill_price_braw
+		// (racikan, embalase, isi kecil & periode harga ikut fungsi). Baris retur memakai item asal (retur_bprid)
+		if (count($daftar_obat) > 0)
+		{
+			$acuan_obat = array();
+			foreach ($daftar_obat as $bprid_obat => $hcid_obat) $acuan_obat[] = "(".intval($bprid_obat).", ".intval($hcid_obat).")";
+
+			$rs_obat = $base->dbquery("SELECT a.bprid
+					, get_bill_price_braw(a.bphid, COALESCE(rt.bill_id, a.bill_id), acuan.hcid, a.title, a.ifirm_id, a.bphid_type
+						, NULL::integer, ".intval($konteks['fgid_jaminan']).", a.input_date, a.regpid) AS harga_satuan
+				FROM (VALUES ".implode(', ', $acuan_obat).") AS acuan(bprid, hcid)
+				JOIN bill_patient_row a ON a.bprid = acuan.bprid
+				LEFT JOIN bill_patient_row rt ON rt.bprid = a.retur_bprid");
+			while ($rs_obat && !$rs_obat->EOF)
+			{
+				$peta['_obat_harga_satuan'][intval($rs_obat->fields['bprid'])] = $rs_obat->fields['harga_satuan'];
+				$rs_obat->MoveNext();
+			}
+		}
+		// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
 
 		return $peta;
 	}/*}}}*/
@@ -3966,6 +4000,23 @@ echo '</pre>';
 		return round(($nilai_ori_row + $row['discount']) * $rasio);
 	}/*}}}*/
 
+	// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+	/**
+	 * bphid 16 Obat: harga satuan grup jaminan x qty baris. return null jika harga jaminan tidak ada
+	 * (baris tetap memakai nilai billing)
+	 */
+	private function tarif_jaminan_obat($row, $peta)/*{{{*/
+	{
+		$bprid = intval($row['bprid']);
+		if (!isset($peta['_obat_harga_satuan'][$bprid])) return null;
+
+		$harga_satuan = floatval($peta['_obat_harga_satuan'][$bprid]);
+		if ($harga_satuan <= 0) return null;
+
+		return round($harga_satuan * floatval($row['numcount']));
+	}/*}}}*/
+	// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
+
 	// ---------------------------------------------------------------- dispatcher & override
 
 	/**
@@ -3985,6 +4036,9 @@ echo '</pre>';
 			case 9:
 			case 10:
 			case 11:	return $this->tarif_jaminan_rasio($row, $peta, $konteks);
+			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+			case 16:	return $this->tarif_jaminan_obat($row, $peta);
+			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
 		}
 		return null;
 	}/*}}}*/
@@ -4493,7 +4547,10 @@ echo '</pre>';
                                                                                 p.name_real
                                                                    END) as name_real,
                                                                     p.name_marga, r.reg_date, r.discharge_date, date(r.discharge_date) tgl_pulang
-                                                                                , (CASE WHEN r.pid = 0 THEN r.alamat_bebas ELSE (CASE WHEN p.addr_str1 = '' THEN p.addr_ktp ELSE p.addr_str1 END) END) AS alamat
+                                                                                -- PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+                                                                                -- addr_str1 NULL juga dianggap kosong -> pakai addr_ktp
+                                                                                , (CASE WHEN r.pid = 0 THEN r.alamat_bebas ELSE (CASE WHEN COALESCE(TRIM(p.addr_str1), '') = '' THEN p.addr_ktp ELSE p.addr_str1 END) END) AS alamat
+                                                                                -- PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
                         from regpatient r, person p
                         where r.pid=p.pid and r.regpid= $regpid";
 
@@ -4512,7 +4569,10 @@ echo '</pre>';
                         $sql_person = "SELECT r.regpid, (CASE WHEN r.pid = 0 THEN r.nama_bebas ELSE p.name_real END) AS name_real,
                                                                 p.name_marga, r.reg_date, r.discharge_date, DATE(r.discharge_date) tgl_pulang,
                                                                 i.ifirm_name, r.ifirm_id, (SELECT jkid FROM bill_patient_row WHERE bpid IN ($bpid_all) LIMIT 1) AS jkid
-                                                                , (CASE WHEN r.pid = 0 THEN r.alamat_bebas ELSE (CASE WHEN p.addr_str1 = '' THEN p.addr_ktp ELSE p.addr_str1 END) END) AS alamat
+                                                                -- PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+                                                                -- addr_str1 NULL juga dianggap kosong -> pakai addr_ktp
+                                                                , (CASE WHEN r.pid = 0 THEN r.alamat_bebas ELSE (CASE WHEN COALESCE(TRIM(p.addr_str1), '') = '' THEN p.addr_ktp ELSE p.addr_str1 END) END) AS alamat
+                                                                -- PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
                                                                 , vb.sep
                                 FROM regpatient r
                                 LEFT JOIN insurance_firm i ON r.ifirm_id = i.ifirm_id
@@ -5117,7 +5177,9 @@ else
                                 // (yang dihitung dari $rs->fields['amount']/['potongan']) ikut menyesuaikan juga
                                 $is_biaya_inhealt_override = false;
                                 $tarif_inhealt = null;
-                                if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11,48)))
+                                // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+                                if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11,16,48)))
+                                // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
                                 {
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
                                         // ketentuan per bphid ada di hitung_tarif_jaminan_inhealt(), peta tarif dimuat sebelum loop
@@ -5201,9 +5263,16 @@ else
                                         $disc="";
                                 }
 
+                                // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+                                // print inhealth: baris yang Total-nya 0 (tidak ditagihkan ke penjamin) Biaya juga 0, supaya Qty x Biaya = Total
+                                if ($is_print_inhealt && floatval($nilai) == 0) $nilai_disc = 0;
+                                // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
                                $nilai = $this->_get_format_money_new($nilai);
                                 // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] START
-                                if (!$is_biaya_inhealt_override)
+                                // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
+                                // obat: tarif jaminan = total baris (harga satuan x qty), kolom Biaya tetap harga satuan
+                                if (!$is_biaya_inhealt_override || intval($rs->fields['bphid']) == 16)
+                                // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
                                 {
                                 // FT-227008-TC93156-CR_2420_-_Fitur_Billing_Inhealth[AI] END
                                 $nilai_disc = $nilai_disc / round((float) $rs->fields['numcount'], 1);
