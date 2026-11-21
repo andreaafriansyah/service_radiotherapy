@@ -12535,9 +12535,9 @@ loadclass('modules.person.patient');
 			if ($tarif_inhealt !== null && $tarif_inhealt !== false)
 			{
 				$is_biaya_inhealt_override_row = true;
-				$harga_baru = $tarif_inhealt - $rs->fields['discount'];
+				$harga_baru = ($tarif_inhealt * $rs->fields['qty']) - $rs->fields['discount'];
 				// versi tanpa diskon: Total = tarif inhealth apa adanya, Nilai Pengurang tetap berlaku
-				if ($tanpa_diskon == 't') $harga_baru = $tarif_inhealt;
+				if ($tanpa_diskon == 't') $harga_baru = $tarif_inhealt * $rs->fields['qty'];
 				$nilai_pengurang += ($harga_baru - $rs->fields['amount']);
 				$rs->fields['amount'] = $harga_baru;
 			}
