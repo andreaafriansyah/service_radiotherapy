@@ -17870,6 +17870,32 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'BANK_NAME' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'bank_name'"),
 			));
 
+			$kadivs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kepala_akunting'");
+			$direktur = $base->dbGetOne("select data from configs where confname='nama_direktur'");
+
+			$sql_kadiv_ttd_ar = "SELECT data FROM configs_rs WHERE confname='ifirm_kadiv_ttd_ar'";
+			$ifirm_kadiv_ttd_ar = $base->dbGetOne($sql_kadiv_ttd_ar);
+			$arr_kadiv_ttd_ar = explode(',', $ifirm_kadiv_ttd_ar);
+
+			$is_kadiv_format = ($ifirm_kadiv_ttd_ar == '0') || in_array($coid, $arr_kadiv_ttd_ar);
+
+			if ($is_kadiv_format) {
+				$vttd_block = '
+					<u><b>'.$kadivs.'</b></u><br>
+					Ka.DIV KAP<br>
+					<i style="font-size: 0.9em;">'.$direktur.' (Direktur RS)</i>
+				';
+			} else {
+				$vttd_block = '
+					<u><b>'.$direktur.'</b></u><br>
+					Direktur RS<br>
+				';
+			}
+
+			$tpl->assign(array(
+				'VTTD_BLOCK' => $vttd_block,
+			));
+
 	/*
 			$sql = "SELECT a.gaaid,a.invoice_num,date(a.mydate) AS mydate,
 					a.duedate,a.mytype,a.myamount, 
