@@ -4570,7 +4570,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
   
   function sub_popup_select_gudang_rev($base) /*{{{*/
   {
-       //if($this->S['userdata']->pid==1)$base->db->debug=true;
+       # if($this->S['userdata']->pid==1)$base->db->debug=true;
        $tpl = $base->_get_tpl('farmasi_list_permintaan_gudang.html');
        $tpl->defineDynamicBlock('row');
        $key     = $this->get_var('key');
@@ -4749,6 +4749,7 @@ ORDER BY a.trans_date DESC, b.nama_brg";
              LEFT JOIN mst_otoritas_d t ON (t.kode_otoritas_d=glt.kode_gk)
           WHERE a.gttid = 5 AND
                   a.gttid_type <> 1 AND a.log_data IS NULL 
+		AND date(a.trans_date) BETWEEN date('$start_date') AND date('$end_date')
               $addSQL
           ORDER BY glt.trans_date DESC";
      }else{
@@ -4838,6 +4839,10 @@ ORDER BY approval_time DESC, a.kode_spbgk DESC";
 
 
 //       if($this->S['userdata']->pid == 1) echo "<pre>".$sql."</pre>";
+     /*if($this->S['userdata']->pid == 1 && $act == 'yes'){
+     	myprint_r($sql);
+	die('wkwkw');
+    }*/
 
        
        if(!empty($this->P))  
