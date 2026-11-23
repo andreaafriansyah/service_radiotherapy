@@ -429,9 +429,11 @@ function toggleBreakdown() {
                 <tr>
                     <td colspan="13" style="border-bottom:none !important">Kami menyetujui syarat dan kondisi pesanan seperti yang telah tercantum / ditentukan</td>
                 </tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START : baris Notes dihapus dari print
                 <tr>
                     <td colspan="13" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
                 </tr>
+FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
             </tfoot>
         </table>
 
@@ -475,19 +477,21 @@ function toggleBreakdown() {
                 <td width="50%" align="center">
                     &nbsp;
                 </td>
-                <td width="50%" align="center">
-                    Ka. Unit Purchasing
-										<div style="padding: 6px 0px; width: 175px;">
-											<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
-											<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
-											<p style="text-align: left; display: inline-block;">
-												Date: {app_date}
-												<br>
-												Time: {app_time}
-											</p>
-										</div>
-                    <p>(<u> {app_name} </u>)</p>
-                </td>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<td width="50%" align="center">
+    Ka. Unit Purchasing
+    <div style="padding: 6px 0px; width: 175px; margin: 0 auto;">
+        <!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+        <div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+        <p style="text-align: center;">
+            Date: {app_date}
+            <br>
+            Time: {app_time}
+        </p>
+    </div>
+    <p>(<u> {app_name} </u>)</p>
+</td>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
             </tr>
             
             <tr id="ttd1" style="display:{DISPFARM}">
@@ -502,34 +506,36 @@ function toggleBreakdown() {
                         <!-- {TTD_JAB1} -->
                     <!--(<u> {TTD_NAME1} </u>)>
                 </td-->
-                <td width="30%" align="center">
-		    <div style="font-weight:bold; margin-bottom:4px;">
-			    Mengetahui
-		    </div>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<td width="30%" align="center">
+    <div style="font-weight:bold; margin-bottom:4px;">
+        Mengetahui
+    </div>
 
-		    <div style="width: 175px; height: 100px; margin: 6px auto;position: relative;">
-			    <div style="height:30px;"></div>
-			    <div style="display:{DISPESIGN}; text-align:center;">
-				    <img src="images/digital_sign.png" style="height:50px; width:auto;" />
-			    </div>
+    <div style="width: 175px; height: 100px; margin: 6px auto;position: relative;">
+        <div style="height:30px;"></div>
+        <div style="display:{DISPESIGN}; text-align:center;">
+            <img src="images/digital_sign.png" style="height:50px; width:auto;" />
+        </div>
 
-			    <div class="teraesign-placeholder-1" style="position: absolute;
-					top: 50px; left: 0; width: 100%; height: calc(80% - 30px);">
-				    [[TTD:{VPOD_ID}:PETUGAS]]
-			    </div>
+        <div class="teraesign-placeholder-1" style="position: absolute;
+            top: 50px; left: 0; width: 100%; height: calc(80% - 30px);">
+            [[TTD:{VPOD_ID}:PETUGAS]]
+        </div>
 
-		    </div>
+    </div>
 
-		    <div style="margin-top:4px; text-align:left; display:inline-block;">
-			    <div style="display:{DISPESIGN};">
-			    Date: {app_date}<br>
-			    Time: {app_time}
-			    </div>
-		    </div>
+    <div style="margin-top:4px; text-align:center;">
+        <div style="display:{DISPESIGN};">
+        Date: {app_date}<br>
+        Time: {app_time}
+        </div>
+    </div>
 
-		    <p>(<u>{APOTEKER}</u>)</p>
-		    <p>SIPA : {VAPOTEKER_SIPA}</p>
-                </td>
+    <p>(<u>{APOTEKER}</u>)</p>
+    <p>SIPA : {VAPOTEKER_SIPA}</p>
+</td>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
             </tr>
 	    <!--tr style=display:{DISPESIGN}>
 							<td colspan="13" style="border-bottom:none !important; font-weight: bold;">This is a computer generated document. No signature is required.</td>
@@ -614,32 +620,38 @@ function toggleBreakdown() {
                 <!-- END DYNAMIC BLOCK: list_cat -->
             </tbody>
         </table>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START : jarak tabel data dan tanda tangan (sebelumnya dari baris Notes) -->
+        <br>
+	<br>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
         <table width="100%" class="pad">
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START : baris Notes dihapus dari print
 						<tr>
 								<td colspan="2" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
 						</tr>
+FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
             <tr>
                 <td width="50%" align="center">
                         Menyetujui, <br> Petugas BPJS
                         <br><br><br><br><br><br><br>
                         (___________________________)
                 </td>
-                <td width="50%" align="center">
-                    Tanggal {VTGL}<br>
-                    Mengetahui
-                    <!-- Pejabat Pembuat Komitmen<br>
-                    Pada satuan Kerja<br> -->
-										<div style="padding: 6px 0px; width: 175px;">
-											<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
-											<p style="text-align: left; display: inline-block;">
-												Date: {app_date}
-												<br>
-												Time: {app_time}
-											</p>
-										</div>
-                    <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
-                    <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
-                </td>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<td width="50%" align="center">
+    Tanggal {VTGL}<br>
+    Mengetahui
+    <div style="padding: 6px 0px; width: 175px; margin: 0 auto;">
+        <img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin: 0 auto 4px auto;"/>
+        <p style="text-align: center;">
+            Date: {app_date}
+            <br>
+            Time: {app_time}
+        </p>
+    </div>
+    <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+    <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+</td>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
             </tr>
 						<tr style="display:{DISPFARM}">
 							<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
@@ -784,24 +796,21 @@ function toggleBreakdown() {
         <br><br>
 
         <table width="100%" class="pad">
-            <tr>
-                <td width="60%"></td>
-                <td width="40%" align="center">
-                    Cibinong, {VTGL}<br>
-                    Hormat Kami,
-										<div style="padding: 6px 0px; width: 175px;">
-											<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
-											<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
-											<!--p style="text-align: left; display: inline-block;">
-												Date: {app_date}
-												<br>
-												Time: {app_time}
-											</p-->
-										</div>
-                    <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
-                    <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
-                </td>
-            </tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<tr>
+    <td width="60%"></td>
+    <td width="40%" align="center">
+        Cibinong, {VTGL}<br>
+        Apoteker Penanggung Jawab
+        <div style="padding: 6px 0px; width: 175px; margin: 0 auto;">
+            <!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+            <div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+        </div>
+        <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+        <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+    </td>
+</tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
 						<!--tr style="display:{DISPFARM}">
 							<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
 						</tr-->
@@ -936,24 +945,21 @@ function toggleBreakdown() {
     <br><br>
 
     <table width="100%">
-        <tr>
-            <td width="60%"></td>
-            <td width="40%" align='right'>
-                Cibinong, {VTGL}<br>
-                Hormat Kami,
-								<div style="padding: 6px 0px; width: 175px;">
-									<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
-									<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
-									<!--p style="text-align: right; display: inline-block;">
-										Date: {app_date}
-										<br>
-										Time: {app_time}
-									</p-->
-								</div>
-                <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
-                <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
-            </td>
-        </tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<tr>
+    <td width="60%"></td>
+    <td width="40%" align="center">
+        Cibinong, {VTGL}<br>
+        Apoteker Penanggung Jawab
+        <div style="padding: 6px 0px; width: 175px; margin: 0 auto;">
+            <!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
+            <div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+        </div>
+        <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+        <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+    </td>
+</tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
 				<!--tr style="display:{DISPFARM}">
 					<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
 				</tr-->
@@ -1092,23 +1098,21 @@ function toggleBreakdown() {
 				<!--tr>
 						<td colspan="2" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
 				</tr-->
-        <tr>
-            <td colspan="4" align="right">
-                Cibinong, {VTGL}<br>
-                Apoteker Penanggung Jawab
-								<div style="padding: 6px 0px; width: 175px;">
-									<!--img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/-->
-									<div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
-									<!--p style="text-align: right; display: inline-block;">
-										Date: {app_date}
-										<br>
-										Time: {app_time}
-									</p-->
-								</div>
-                <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
-                <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
-            </td>
-        </tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<tr>
+    <td colspan="4" align="right">
+        <div style="width: 40%; margin-left: auto; text-align: center;">
+            Cibinong, {VTGL}<br>
+            Apoteker Penanggung Jawab
+            <div style="padding: 6px 0px; width: 175px; margin: 0 auto;">
+                <div style="height: 50px; width: auto; display: block; margin-bottom: 4px;"></div>
+            </div>
+            <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+            <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+        </div>
+    </td>
+</tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
 				<!--tr style="display:{DISPFARM}">
 					<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
 				</tr-->
@@ -1240,25 +1244,31 @@ function toggleBreakdown() {
             <td>No Izin</td>
             <td>: {VNO_IZIN}</td>
         </tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START : baris Notes dihapus dari print
 				<tr>
 						<td colspan="2" style="border-bottom:none !important;">{{Notes : }}{VKET}</td>
 				</tr>
-        <tr>
-            <td colspan="4" align="right">
-                Cibinong, {VTGL}<br>
-                Apoteker Penanggung Jawab
-								<div style="padding: 6px 0px; width: 175px;">
-									<img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin-bottom: 4px;"/>
-									<p style="text-align: right; display: inline-block;">
-										Date: {app_date}
-										<br>
-										Time: {app_time}
-									</p>
-								</div>
-                <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
-                <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
-            </td>
-        </tr>
+FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] START -->
+<tr>
+    <td colspan="4" align="right">
+        <div style="width: 40%; margin-left: auto; text-align: center;">
+            Cibinong, {VTGL}<br>
+            Apoteker Penanggung Jawab
+            <div style="padding: 6px 0px; width: 175px; margin: 0 auto;">
+                <img src="images/digital_sign.png" style="height: 50px; width: auto; display: block; margin: 0 auto 4px auto;"/>
+                <p style="text-align: center;">
+                    Date: {app_date}
+                    <br>
+                    Time: {app_time}
+                </p>
+            </div>
+            <p style="font-weight: bold;"><u>{VAPOTEKER}</u></p>
+            <p style="font-weight: bold;">{VAPOTEKER_SIPA}</p>
+        </div>
+    </td>
+</tr>
+<!-- FT-254056-TC111628-Ticket_Purchasing_Farmalkes_All_SMH_Group[AI] END -->
 				<tr style="display:{DISPFARM}">
 					<td colspan="13" style="border-bottom:none !important">This is a computer generated document. No signature is required.</td>
 				</tr>
