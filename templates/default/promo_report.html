@@ -14,6 +14,14 @@
     }
 
 </script>
+<!-- BEGIN DYNAMIC BLOCK: xlsshow -->
+<style>
+    .table-content {
+        font-size: 8pt !important;
+        font-family: 'Tw Cen MT', sans-serif !important;
+    }
+</style>
+<!-- END DYNAMIC BLOCK: xlsshow -->
 <div class="general-container">
 
 
@@ -94,61 +102,69 @@
     </form>
     <!-- END DYNAMIC BLOCK: myform -->  
 
-<table  width="100%" class="typ1 strp">
-    <thead> 
+    <!-- BEGIN DYNAMIC BLOCK: xlsshow2 -->
+    <div style="font-family: 'Tw Cen MT', sans-serif; font-weight: bold;">
+        {header_excel}
+        <div style="font-size: 13pt;">{TITLE}</div>
+        <div style="font-size: 11pt;">Periode : {MYDATE1} s.d. {MYDATE2}</div>
+    </div>
+    <!-- END DYNAMIC BLOCK: xlsshow2 -->
+
+    <table  width="100%" class="typ1 strp">
+        <thead> 
+            <tr>
+                <th {xlsclass} width="10">{{No}}</th>
+                <th {xlsclass}>{{Nama Promo}}</th>
+                <th {xlsclass}>{{Card/Voucher}}</th>
+                <th {xlsclass}>{{RM}}</th>
+                <th {xlsclass}>{{No. Reg.}}</th>
+                <th {xlsclass}>{{Tanggal Reg.}}</th>
+                <th {xlsclass}>{{Nama Pasien}}</th>
+                <th {xlsclass}>{{Total Tagihan}}</th>
+                <th {xlsclass}>{{Discount Promo}}</th>
+                <th {xlsclass}>{{Wajib Bayar}}</th>
+            </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
         <tr>
-        	<th width="10">{{No}}</th>
-        	<th>{{Nama Promo}}</th>
-        	<th>{{Card/Voucher}}</th>
-        	<th>{{RM}}</th>
-        	<th>{{No. Reg.}}</th>
-        	<th>{{Tanggal Reg.}}</th>
-        	<th>{{Nama Pasien}}</th>
-        	<th>{{Total Tagihan}}</th>
-        	<th>{{Discount Promo}}</th>
-        	<th>{{Wajib Bayar}}</th>
+            <td {xlsclass}>{VNo}</td>
+            <td {xlsclass}>{VNamaPromo}</td>
+            <td {xlsclass}>{VCard}</td>
+            <td {xlsclass}>{VRM}</td>
+            <td {xlsclass}>{VNoReg}</td>
+            <td {xlsclass}>{VTanggalReg}</td>
+            <td {xlsclass}>{VNamaPasien}</td>
+            <td {xlsclass} width="120" align="right">{VTotalTagihan}</td>
+            <td {xlsclass} width="120" align="right">{VDiscountPromo}</td>
+            <td {xlsclass} width="120" align="right">{VWajibBayar}</td>
+        </tr>  
+        <tr style="display:{DISPDET}">
+            <td {xlsclass} colspan="10">
+                <table width="75%" align="right">
+                <!-- BEGIN DYNAMIC BLOCK: rowdetail -->
+                    <tr>
+                        <td {xlsclass} align="right" colspan="6">{VNOD}</td>
+                        <td {xlsclass}>{VDETAIL}</td>
+                        <td {xlsclass} width="120" align="right">{VHARGA}</td>
+                        <td {xlsclass} width="120" align="right">{VDISCOUNT}</td>
+                        <td {xlsclass} width="120" align="right">{VSISA}</td>
+                    </tr>
+                <!-- END DYNAMIC BLOCK: rowdetail --> 
+                </table> 
+            </td>
         </tr>
-    </thead>
-    <tbody>
-    <!-- BEGIN DYNAMIC BLOCK: rowgroup -->  
-    <tr>
-        <td>{VNo}</td>
-        <td>{VNamaPromo}</td>
-        <td>{VCard}</td>
-        <td>{VRM}</td>
-        <td>{VNoReg}</td>
-        <td>{VTanggalReg}</td>
-        <td>{VNamaPasien}</td>
-        <td width="120" align="right">{VTotalTagihan}</td>
-        <td width="120" align="right">{VDiscountPromo}</td>
-        <td width="120" align="right">{VWajibBayar}</td>
-    </tr>  
-    <tr style="display:{DISPDET}">
-    	<td colspan="10">
-            <table width="75%" align="right">
-            <!-- BEGIN DYNAMIC BLOCK: rowdetail -->
-                <tr>
-                    <td align="right" colspan="6">{VNOD}</td>
-                    <td>{VDETAIL}</td>
-                    <td width="120" align="right">{VHARGA}</td>
-                    <td width="120" align="right">{VDISCOUNT}</td>
-                    <td width="120" align="right">{VSISA}</td>
-                </tr>
-            <!-- END DYNAMIC BLOCK: rowdetail --> 
-            </table> 
-        </td>
-    </tr>
-    <!-- END DYNAMIC BLOCK: rowgroup -->  
-    <tfoot>
-        <tr>
-            <td colspan="7" align="right">Sub Total </td>
-            <td align="right">{VTOTHARGA}</td>
-            <td align="right">{VTOTDISCOUNT}</td>
-            <td align="right">{VTOTSISA}</td>
-        </tr>
-    </tfoot>
-    </tbody>
-</table>
+        <!-- END DYNAMIC BLOCK: rowgroup -->  
+        <tfoot>
+            <tr>
+                <td {xlsclass} colspan="7" align="right">Sub Total </td>
+                <td {xlsclass} align="right">{VTOTHARGA}</td>
+                <td {xlsclass} align="right">{VTOTDISCOUNT}</td>
+                <td {xlsclass} align="right">{VTOTSISA}</td>
+            </tr>
+        </tfoot>
+        </tbody>
+    </table>
 
 </div>
 <!-- END promo_tarif.html -->

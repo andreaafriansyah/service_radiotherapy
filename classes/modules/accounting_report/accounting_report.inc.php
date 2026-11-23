@@ -248,17 +248,25 @@ class accounting_report extends modules
 		$dp = new dateparse;
 		
 		$tpl->defineDynamicBlock('myform');
+		$tpl->defineDynamicBlock('xlsshow');
+		$tpl->defineDynamicBlock('xlsshow2');
 		
 		$tplgroup  =& $tpl->defineDynamicBlock('rowgroup');
 		$tpldetail =& $tplgroup->defineDynamicBlock('rowdetail');
 		
 		$is_excel=$this->get_var('is_excel');
-	
+
+    if($is_excel != '1') {
+      $tpl->assign('xlsshow', '');
+      $tpl->assign('xlsshow2', '');
+    }
+
 		if ($is_excel == '1') 
 		{
 			$tpl->assign('myform','');
+      $tpl->assign('xlsclass', 'class="table-content"');
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=myxls.'.xls);
+			header('Content-Disposition: attachment; filename=laporan_promo.'.xls);
 		
 			$filename = $base->kcfg['basedir']."/images/style.css";
 			$fd 			= fopen ($filename, "r");
@@ -320,6 +328,8 @@ class accounting_report extends modules
 			'CNAME_REAL'	=> $cname_real,
 			'CMBJENISRAWAT'	=> $cmbjenisrawat,
 			'CMBJENISLAP'	=> $cmbjenislap,
+      'header_excel' => ($is_excel == '1') ? $this->temp_kop_excel($base) : '',
+      'xlsclass' => ($is_excel == '1') ? 'class="table-content"' : '',
 		));
 		
 		// filter
