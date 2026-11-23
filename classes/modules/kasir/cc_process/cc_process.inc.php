@@ -3937,6 +3937,7 @@ $sql    = "
                                 aa.no_reg,
                                 aa.pid,
                                 aa.nama_pasien,
+                                aa.nama_kasir,
                                 aa.cc_number,
                                 aa.batch_num,
                                 aa.auth_num,
@@ -3985,11 +3986,12 @@ $sql    = "
                                                                 CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END
                                                         ) is NULL THEN NULL ELSE bb.pay_date END
                                                 ) as pay_date,
-                                                SUM(aa.amount_gl) AS sisa
+                                                SUM(aa.amount_gl) AS sisa, ii.name_real as nama_kasir
                                         FROM
                                                 (
                                                         SELECT
                                                                 CASE WHEN a.gttid = 18 THEN g.bpayid WHEN a.gttid = 8 THEN h.bpayid ELSE d.bpayid END as bpayid,
+                                                                CASE WHEN a.gttid = 8 THEN h.create_id ELSE d.create_id END as id_kasir,
                                                                 f.bpdid,
                                                                 h.bppid,
                                                                 (b.debet - b.credit) AS amount_gl,
@@ -4058,6 +4060,7 @@ $sql    = "
                                                         OR (dd.pid = gg.pid)
                                                         OR (ee.pid = gg.pid)
                                                 ) --WHERE bpayid = 145789
+																								LEFT JOIN person ii ON (aa.id_kasir = ii.pid)
                                         GROUP BY
                                                 aa.bpayid,
                                                 cc.bpid,
@@ -4071,7 +4074,7 @@ $sql    = "
                                                 bb.batch_num,
                                                 bb.auth_num,
                                                 aa.bpdid,
-                                                bb.pay_date,bb.pay_type
+                                                bb.pay_date,bb.pay_type,ii.name_real
                                         HAVING
                                                 SUM(aa.amount_gl)<> 0
                                 ) aa
@@ -4082,7 +4085,7 @@ $sql    = "
                                 aa.cc_number,
                                 aa.batch_num,
                                 aa.auth_num,
-                                aa.ket ,aa.bpayid,aa.pay_type
+                                aa.ket ,aa.bpayid,aa.pay_type,aa.nama_kasir
                                 ,
                                 aa.pay_date
                         HAVING
@@ -4105,6 +4108,7 @@ $sql    = "
                         $tpl->assignDynamic('row',array(
                                 'VDATE_BAYAR' => $mydate,//date('d-m-Y',strtotime($rs->fields['pay_date'])),//$d->dbtstamp2string($rs->fields['pay_date']),
                                 'VNAMA_PASIEN'=> $rs->fields['nama_pasien'],
+                                'VNAMA_KASIR' => $rs->fields['nama_kasir'],
                                 'VRM'         => $this->get_medical_record_id($rs->fields['pid']),
                                 'VNO_REG'     => ($rs->fields['pay_type']==5 || $rs->fields['pay_type']==8 || $rs->fields['pay_type']==9)?'Uang Muka': $rs->fields['no_reg'],
 //                                'VBANK'       => $rs->fields['ifirm_name'],
