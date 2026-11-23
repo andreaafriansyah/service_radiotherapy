@@ -3826,6 +3826,7 @@ a.amount
                         'vtgl1'     => $tgl1,
                         'TITLES'    => $base->getlang('Outstanding Credit Card Control Account'),
 			'cbtipe'     => $cbtipe,
+			'header_excel' => ($is_excel == 1) ? $this->temp_kop_excel($base) : '',
                 ));
 if($show == ''){
 	$sql = "SELECT 1 WHERE 1=2";
@@ -4094,7 +4095,7 @@ $sql    = "
                                 ) > 0.5
                 ";
                 $rs     = $base->dbquery($sql);
-                if($rs->EOF) $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+                if($rs->EOF) $tpl->assign('row','<tr><td colspan="8" class="table-content">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
 
                 $tot_amount     = $tot_settle = $tot_sisa = 0;
                 while(!$rs->EOF){
