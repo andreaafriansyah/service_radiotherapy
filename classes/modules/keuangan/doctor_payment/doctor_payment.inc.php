@@ -907,7 +907,9 @@ if ($paypas == 'lunas') {
                COALESCE(xa.total_amount + xa.total_discount, 0) AS tot_bill,
                SUM(x.bill)              AS bill,
                SUM(x.ar)               AS ar,
-               SUM(x.total_ar - x.ar)  AS sisa_ar
+               --SUM(x.total_ar - x.ar)  AS sisa_ar
+		SUM(x.total_ar - x.ar)
+             + GREATEST(SUM(x.pay3) - SUM(x.total_ar), 0)  AS sisa_ar
         FROM (
             -- Pembayaran non-asuransi & non-paket
             SELECT a.bpid,
@@ -916,20 +918,23 @@ if ($paypas == 'lunas') {
                    COALESCE(bp.bill, 0)  AS bill,
                    COALESCE(ap.ar, 0)   AS ar,
                    COALESCE(ap.total_ar, 0) AS total_ar
+		   , COALESCE(bp.pay3, 0)     AS pay3 
             FROM bill_patient a
             LEFT JOIN (
                 SELECT bpid,
                        SUM(
                            CASE
+			       WHEN pay_type = 3 THEN 0
                                WHEN COALESCE(pembulatan_akhir,0) > 0
                                    THEN amount - COALESCE(pembulatan_akhir,0)
                                WHEN COALESCE(pembulatan_akhir,0) < 0
                                    THEN amount + (COALESCE(pembulatan_akhir,0) * -1)
                                ELSE amount
                            END
-                       ) AS bill
+                       ) AS bill,
+	           SUM(CASE WHEN pay_type = 3 THEN amount ELSE 0 END) AS pay3
                 FROM bill_patient_payment
-                WHERE pay_type NOT IN (3, 10) and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/ 
+                WHERE pay_type NOT IN (10) and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/ 
                 GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
             LEFT JOIN (
@@ -959,6 +964,7 @@ if ($paypas == 'lunas') {
                    0                          AS bill,
                    SUM(b.settled_amount)      AS ar,
                    MAX(total_amount)          AS total_ar
+		   ,   0                          AS pay3 
             FROM bill_patient a
             JOIN bill_patient_payment b
 	      ON a.bpid = b.bpid AND b.pay_type = 10
@@ -1009,7 +1015,9 @@ if ($paypas == 'lunas') {
                COALESCE(xa.total_amount + xa.total_discount, 0) AS tot_bill,
                SUM(x.bill)              AS bill,
                SUM(x.ar)               AS ar,
-               SUM(x.total_ar - x.ar)  AS sisa_ar
+	       --SUM(x.total_ar - x.ar)  AS sisa_ar
+		SUM(x.total_ar - x.ar)
+             + GREATEST(SUM(x.pay3) - SUM(x.total_ar), 0)  AS sisa_ar
         FROM (
             SELECT a.bpid,
                    a.is_final,
@@ -1017,20 +1025,23 @@ if ($paypas == 'lunas') {
                    COALESCE(bp.bill, 0)      AS bill,
                    COALESCE(ap.ar, 0)        AS ar,
                    COALESCE(ap.total_ar, 0)  AS total_ar
+		   , COALESCE(bp.pay3, 0)     AS pay3     
             FROM bill_patient a
             LEFT JOIN (
                 SELECT bpid,
                        SUM(
                            CASE
+				WHEN pay_type = 3 THEN 0
                                WHEN COALESCE(pembulatan_akhir,0) > 0
                                    THEN amount - COALESCE(pembulatan_akhir,0)
                                WHEN COALESCE(pembulatan_akhir,0) < 0
                                    THEN amount + (COALESCE(pembulatan_akhir,0) * -1)
                                ELSE amount
                            END
-                       ) AS bill
+		       ) AS bill,
+			SUM(CASE WHEN pay_type = 3 THEN amount ELSE 0 END) AS pay3
                 FROM bill_patient_payment
-                WHERE pay_type NOT IN (3, 10)
+                WHERE pay_type NOT IN (10)
 		and DATE(pay_date) >= date('".$start."') /*Optimalisasi 23052026*/
 		GROUP BY bpid
             ) bp ON a.bpid = bp.bpid
@@ -1066,6 +1077,7 @@ if ($paypas == 'lunas') {
                    0                      AS bill,
                    SUM(b.settled_amount)  AS ar,
                    MAX(total_amount)      AS total_ar
+		   , 0                          AS pay3 
             FROM bill_patient a
             JOIN bill_patient_payment b
 	      ON a.bpid = b.bpid AND b.pay_type = 10
