@@ -4052,6 +4052,12 @@ echo '</pre>';
 	{
 		if ($tarif_jaminan === null || $tarif_jaminan === false) return false;
 
+		// sementara baru bphid tindakan yang dikali dengan qty
+		// bphid lain belum tau, kalau kejadian lagi nanti ganti jadi handling semua bphid
+		if($row['bphid'] == 3){
+			$tarif_jaminan = $tarif_jaminan * $row['numcount'];
+		}
+
 		$row['potongan']	= $tarif_jaminan - $row['discount'];
 		$row['amount']		= $tarif_jaminan - $row['discount'];
 
