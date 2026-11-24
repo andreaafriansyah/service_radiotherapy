@@ -29229,7 +29229,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_save_ap($base)/*{{{*/
   {
-    // if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
   
     $tgl_ap = $this->get_var('tgl_ap');
     $coid = $this->get_var('coid');

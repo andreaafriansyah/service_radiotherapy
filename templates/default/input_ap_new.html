@@ -535,6 +535,8 @@ add_grn('{id_grn}','{kode_po}','{kode_grn}', '{tgl_grn}', '{keterangan}', '{nomi
       var row     = tblBody.insertRow(lastRow);
       row.id = id_row;
 
+     console.log(nominal)
+
       var view_nominal = entryFormatMoneyFloatNew(nominal);
       var newCell = row.insertCell(0);
       newCell.align='center';
@@ -921,14 +923,13 @@ add_grn('{id_grn}','{kode_po}','{kode_grn}', '{tgl_grn}', '{keterangan}', '{nomi
     }
   }
 
-	function entryFormatMoneyFloatNew(val) {
-		let value = entryFormatMoneyFloat_val(Math.round(val));
-		let myreg = /[0-9],[0-9]*/;
-		let match = value.match(myreg);
-		let lastDigit = Math.round(match[0].replace(',', '.'));
-		value = value.replace(myreg, lastDigit);
-		return value;
-	}
+  function entryFormatMoneyFloatNew(val) {
+    let value = entryFormatMoneyFloat_val(Math.round(val));
+    let match = value.match(/[0-9],[0-9]*/);
+    if (!match) return value; // tidak ada koma, kembalikan apa adanya
+    let lastDigit = Math.round(match[0].replace(',', '.'));
+    return value.replace(/[0-9],[0-9]*/, lastDigit);
+}	
 
   function set_restore_money_new(type,kode_po){
 	inp_disc = document.getElementById('diskon['+kode_po+']');
