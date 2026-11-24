@@ -2696,6 +2696,22 @@
           }
         }
 
+        // FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START
+        /* simpan pilihan popup konfirmasi rencana kontrol (t = perlu kontrol, f = tidak perlu kontrol)
+           untuk status rencana kontrol di Laporan Kunjungan Peserta */
+        $perlu_rk = $this->get_var('perlu_rk', '', 'txt');
+        if ( $ok && ($perlu_rk == 't' || $perlu_rk == 'f') )
+        {
+          $ok = $base->dbQuery("UPDATE verifikasi_bpjs SET perlu_rencana_kontrol = '$perlu_rk'
+                                WHERE regpid = $regpid AND COALESCE(is_del, FALSE) = FALSE");
+          if ( !$ok ) {
+            $err_msg = $base->db->errormsg();
+            $base->db->rollBackTrans();
+            die(json_encode(array('success'=>false, 'msg'=>'gagal simpan status rencana kontrol : ' . $err_msg)));
+          }
+        }
+        // FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END
+
         if ( $base->db->debug  )
         {
           $base->db->rollBackTrans();

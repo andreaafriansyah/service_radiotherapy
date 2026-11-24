@@ -62,6 +62,12 @@
           <label class="float-fix">{{Status Rencana Kontrol}}</label>
           {CMBSTATUSRK}
         </div>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <div>
+          <label class="float-fix">{{User Pembuat Rencana Kontrol}}</label>
+          {CMBUSERRK}
+        </div>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <div>
           <label class="float-fix">{{Pencarian}}</label>
           {CMBCARIBY}
@@ -81,16 +87,28 @@
     <thead>
       <tr>
         <th>{{No}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <th>{{No RM}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <th>{{Nama Pasien}}</th>
-        <th>{{No Reg}}</th>        
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <th>{{Jenis Kunjungan}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
+        <th>{{No Reg}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <th>{{Poli Asal}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <th>{{No SEP}}</th>
         <th>{{No Kartu}}</th>
         <th>{{Tgl Masuk}}</th>
         <th>{{Tgl Keluar}}</th>
-        <th>{{Tgl Lahir}}</th>        
+        <th>{{Tgl Lahir}}</th>
         <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
         <th>{{Status Rencana Kontrol}}</th>
         <th>{{No Rencana Kontrol}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <th>{{User Pembuat Rencana Kontrol}}</th>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <th>{{Departemen Tujuan}}</th>
         <th>{{Tgl Rencana Kontrol}}</th>
         <th>{{Kode Booking}}</th>
@@ -101,8 +119,17 @@
       <!-- BEGIN DYNAMIC BLOCK: row -->
       <tr>
         <td>{no}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <td>{no_rm}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <td>{name_real}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <td>{jenis_kunjungan}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <td>{no_reg}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <td>{poli_asal}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <td>{sep}</td>
         <td>{no_kartu}</td>
         <td>{reg_date}</td>
@@ -111,6 +138,9 @@
         <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
         <td>{status_rk}</td>
         <td>{no_surat}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <td>{user_rk}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
         <td>{nama_poli}</td>
         <td>{tgl_kontrol}</td>
         <td>{kode_booking_jkn}</td>
@@ -120,9 +150,9 @@
     </tbody>    
     <tfoot>
       <tr>
-        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] START -->
-        <td colspan="13">{PREVNEXT}</td>
-        <!-- FT-248897-TC105384-CR_Casemix_-_Poin_1&2[AI] END -->
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START -->
+        <td colspan="17">{PREVNEXT}</td>
+        <!-- FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END -->
       </tr>
     </tfoot>
   </table>
