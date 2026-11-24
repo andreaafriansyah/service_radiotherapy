@@ -694,6 +694,10 @@ add_grn('{id_grn}','{kode_po}','{kode_grn}', '{tgl_grn}', '{keterangan}', '{nomi
       document.getElementById('vppn_rp'+kode_po).innerHTML = entryFormatMoneyFloatNew(ppn_rp);
       document.getElementById('pph_rp'+kode_po).value = pph_rp;
 
+      // PD-255715-perbaikan_data_GRN_karena_selisih_ppn_saat_buat_AP[AI] START
+      // sisa pecahan floating / pembulatan di bawah 1 sen (mis. retur = seluruh GRN) dianggap 0, bukan minus
+      if ( Math.abs(subtotal) < 0.005 ) subtotal = 0;
+      // PD-255715-perbaikan_data_GRN_karena_selisih_ppn_saat_buat_AP[AI] END
 
       if ( subtotal < 0 ) {
 

@@ -29542,6 +29542,20 @@ if ($gaaid <> 0 && $mystatus =='4'){
                 // optimalisasi_save_ap[AI] END
               }
 
+              // PD-255715-perbaikan_data_GRN_karena_selisih_ppn_saat_buat_AP[AI] START
+              // Baris retur dibulatkan DB per baris sehingga totalnya bisa beda pembulatan dengan Unbill GRN.
+              // Selisih pembulatan (< Rp 1) dilimpahkan ke baris Unbill agar jurnal AP balance, tanpa baris baru.
+              if ($ok && $retur[$key] > 0 && $gcid == 1) {
+                $selisih_pembulatan_retur = round((float)$base->dbGetOne("SELECT SUM(credit) - SUM(debet) FROM gl_transdetail WHERE gltid = $gltid"), 2);
+
+                if ($selisih_pembulatan_retur != 0 && abs($selisih_pembulatan_retur) < 1) {
+                  $ok = $base->dbQuery("UPDATE gl_transdetail
+                                        SET debet = debet + ($selisih_pembulatan_retur),
+                                            other_subtotal = other_subtotal + ($selisih_pembulatan_retur)
+                                        WHERE gltid = $gltid AND gttid_type = 1 AND coaid = $coaid_unbill");
+                }
+              }
+              // PD-255715-perbaikan_data_GRN_karena_selisih_ppn_saat_buat_AP[AI] END
 
               // optimalisasi_save_ap[AI] START
               if($ok)
