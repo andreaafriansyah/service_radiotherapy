@@ -91,6 +91,14 @@ class Doctor extends Modules
 		$cek_tpid = $base->dbGetOne("SELECT tpid FROM template_paket WHERE tpid = $tpid");
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");	
 		$kondisi=$base->dbGetOne("SELECT is_doctor FROM person WHERE pid='$pid'");
+
+		// status obat BPJS: saat edit template ambil dari DB (template_paket.is_bpjs),
+		// kecuali user baru saja toggle checkbox (parameter ifirm_id ada di request)
+		$ifirm_id_sel = $this->get_var('ifirm_id');
+		if ($cek_tpid != '' && !array_key_exists('ifirm_id', $_REQUEST)) {
+			$is_bpjs_db = $base->dbGetOne("SELECT is_bpjs FROM template_paket WHERE tpid = $cek_tpid");
+			$ifirm_id_sel = ($is_bpjs_db == 't') ? $ifirm_bpjs : '';
+		}
 		
 		if(($kondisi=='f' || $this->S['userdata']->is_admin=='t') && $tpid=='0')
 		{	
@@ -267,10 +275,10 @@ class Doctor extends Modules
 			'Dosis' 			          => $base->getLang('Dosis'),
 			'Signa' 			          => $base->getLang('Signa'),
 			'CMBTIPERACIKAN' 				=> $cmbtiperacikan,
-			'ifirm_id'							=> $this->get_var('ifirm_id'),
+			'ifirm_id'							=> $ifirm_id_sel,
 			'ifirm_bpjs'            => $ifirm_bpjs,
-			'chkbpjs'								=> ($this->get_var('ifirm_id') == $ifirm_bpjs) ? 'checked="checked"' : '',
-			'ronlybpjs'							=> ($cek_tpid != '') ? 'style="pointer-events:none"' : '',
+			'chkbpjs'								=> ($ifirm_id_sel != '' && $ifirm_id_sel == $ifirm_bpjs) ? 'checked="checked"' : '',
+			'ronlybpjs'							=> '',
 			'O_SATUAN'      => $o_satuan,
 		));
 		$this->tpl = $tpl;
