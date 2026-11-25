@@ -2884,6 +2884,18 @@ class kasir extends modules
 		}
 		return true;
 	}/*}}}*/
+
+	// PF-256110-nominal_retur_di_tagihan_sementara_inhealth_dan_print_bill_inhealth_belum_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+	/**
+	 * apakah tarif jaminan dipakai untuk override baris. tarif 0 / tidak ada -> baris tetap nilai billing.
+	 * retur obat (bphid 16) qty minus -> tarif jaminan minus tetap dipakai
+	 */
+	protected function is_tarif_jaminan_inhealt_berlaku($row, $tarif_jaminan)/*{{{*/
+	{
+		if ($tarif_jaminan > 0) return true;
+		return $tarif_jaminan < 0 && intval($row['bphid']) == 16;
+	}/*}}}*/
+	// PF-256110-nominal_retur_di_tagihan_sementara_inhealth_dan_print_bill_inhealth_belum_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 	// QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
 
 
@@ -13164,7 +13176,9 @@ loadclass('modules.person.patient');
 			$tarif_inhealt = $this->hitung_tarif_jaminan_inhealt($baris_tarif_jaminan, $peta_tarif_jaminan_inhealt, $konteks_tarif_jaminan_inhealt);
 			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
 			// tarif jaminan 0 / tidak ada -> baris tetap nilai billing (sama dgn print billing inhealth)
-			if ($tarif_inhealt > 0)
+			// PF-256110-nominal_retur_di_tagihan_sementara_inhealth_dan_print_bill_inhealth_belum_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			if ($this->is_tarif_jaminan_inhealt_berlaku($baris_tarif_jaminan, $tarif_inhealt))
+			// PF-256110-nominal_retur_di_tagihan_sementara_inhealth_dan_print_bill_inhealth_belum_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 				$is_biaya_inhealt_override_row = $this->terapkan_tarif_jaminan_inhealt($baris_tarif_jaminan, $tarif_inhealt, $tanpa_diskon);
 			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			if ($is_biaya_inhealt_override_row)

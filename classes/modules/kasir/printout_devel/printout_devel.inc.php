@@ -4699,7 +4699,9 @@ else
                                         $tarif_inhealt = $this->hitung_tarif_jaminan_inhealt($rs->fields, $peta_tarif_jaminan_inhealt, $konteks_tarif_jaminan_inhealt);
                                         // PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
                                         // tarif jaminan 0 / tidak ada -> baris tetap nilai billing
-                                        if ($tarif_inhealt > 0)
+                                        // PF-256110-nominal_retur_di_tagihan_sementara_inhealth_dan_print_bill_inhealth_belum_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+                                        if ($this->is_tarif_jaminan_inhealt_berlaku($rs->fields, $tarif_inhealt))
+                                        // PF-256110-nominal_retur_di_tagihan_sementara_inhealth_dan_print_bill_inhealth_belum_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
                                         	$is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
                                         // PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
