@@ -517,7 +517,8 @@ class kasir extends modules
         $nama = $this->get_var('nama');
         $tipe = $this->get_var('tipe');
         $rawat = $this->get_var('rawat');
-        $coaid = $this->get_var('coaid');
+	$coaid = $this->get_var('coaid');
+	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
         $sql = "SELECT '".$base->getLang('pasien baru/lama')."' as tipe, '1' as tipe
                 UNION ALL
@@ -13231,16 +13232,6 @@ for($hr=1;$hr<=$hari;$hr++) {
                                             persentasi > 0
                                     ORDER BY periode_start DESC
                                     LIMIT 1");
-                    }
-                    break;
-                case 'Perkelas' :
-                    $value = $base->dbGetOne("SELECT tarif_adm
-                                              FROM adm_inap_tarif
-                                              WHERE fgid={$fgid_pas} AND hcid={$hcid_pas} AND
-                                                    periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0
-                                              ORDER BY periode_start DESC
-                                              LIMIT 1");
-                    break;
                 default:
                     $value = 0;
                     break;
@@ -13303,21 +13294,39 @@ for($hr=1;$hr<=$hari;$hr++) {
 		}*/
     		$subtotal = $tot_adm;
                 # end biaya adm ranap hanya ambil ke total header kamar - isal 14 feb 2019 (kebijakan rs wava husada)
-				if($subtotal !=''){
-    				$value = $base->dbGetOne("SELECT 
-                  CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
-                    WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
-                    ELSE persentasi*{$subtotal}/100 END
-                  FROM regpatient b
-                  LEFT JOIN regpatient_insurance ba ON b.regpid = ba.regpid
-                  LEFT JOIN insurance_firm c ON COALESCE(ba.ifirm_id, b.ifirm_id) = c.ifirm_id
-                  INNER JOIN adm_firm_group_inap a ON a.fgid = COALESCE(c.fgid, 1) AND (COALESCE(a.ifirm_id, 0) = 0 OR COALESCE(a.ifirm_id, 0) = COALESCE(c.ifirm_id, 0))
-                  WHERE b.regpid = {$regpid} AND
-                      periode_start <= '".$periode_date."' AND is_active ='t' AND 
-                      persentasi > 0 
-                  ORDER BY periode_start DESC, persentasi, (CASE WHEN a.ifirm_id IS NOT NULL THEN 1 ELSE 2 END)
-                  LIMIT 1");			
-                }
+				 if($subtotal !=''){
+				if ($is_inhealt == 't' && $is_penjamin_inhealt){
+					$value = $base->dbGetOne("SELECT
+                                        CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
+                                            WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
+                                            ELSE persentasi*{$subtotal}/100 END
+                                          FROM regpatient b
+                                          LEFT JOIN regpatient_insurance ba ON b.regpid = ba.regpid
+                                          LEFT JOIN insurance_firm c ON COALESCE(ba.ifirm_id, b.ifirm_id) = c.ifirm_id
+                                          INNER JOIN adm_firm_group_inap a ON (COALESCE(a.ifirm_id, 0) = 0 OR COALESCE(a.ifirm_id, 0) = COALESCE(c.ifirm_id, 0))
+					  WHERE b.regpid = {$regpid} AND
+					      a.fgid = 4 AND
+                                              periode_start <= '".$periode_date."' AND is_active ='t' AND
+                                              persentasi > 0
+                                          ORDER BY periode_start DESC, persentasi, (CASE WHEN a.ifirm_id IS NOT NULL THEN 1 ELSE 2 END)
+                                          LIMIT 1");
+
+				}else{
+	    				$value = $base->dbGetOne("SELECT 
+                  			CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
+			                    WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
+			                    ELSE persentasi*{$subtotal}/100 END
+			                  FROM regpatient b
+			                  LEFT JOIN regpatient_insurance ba ON b.regpid = ba.regpid
+			                  LEFT JOIN insurance_firm c ON COALESCE(ba.ifirm_id, b.ifirm_id) = c.ifirm_id
+			                  INNER JOIN adm_firm_group_inap a ON a.fgid = COALESCE(c.fgid, 1) AND (COALESCE(a.ifirm_id, 0) = 0 OR COALESCE(a.ifirm_id, 0) = COALESCE(c.ifirm_id, 0))
+			                  WHERE b.regpid = {$regpid} AND
+			                      periode_start <= '".$periode_date."' AND is_active ='t' AND 
+			                      persentasi > 0 
+			                  ORDER BY periode_start DESC, persentasi, (CASE WHEN a.ifirm_id IS NOT NULL THEN 1 ELSE 2 END)
+					  LIMIT 1");	
+			      }		
+                }	
 				break;
 			case 'Perkelas' :
 				$value = $base->dbGetOne("SELECT tarif_adm 
@@ -22180,7 +22189,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $merge_vo = $this->get_var('merge_vo','yes');
         $myhcid = $this->get_var('myhcid',''); 
         $is_excel = $this->get_var('is_excel');
-        $prn       = $this->get_var('prn');
+	$prn       = $this->get_var('prn');
+	$is_penjamin_inhealt = $this->is_penjamin_inhealt($base, $regpid);
+
         if($prn=='t')
         { $tpl = $base->_get_tpl('preview_bill_ratio_print.html');}
         else
@@ -23904,7 +23915,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+         if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
