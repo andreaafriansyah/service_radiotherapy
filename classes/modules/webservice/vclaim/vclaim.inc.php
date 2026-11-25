@@ -4025,7 +4025,7 @@ class vclaim extends webservice
     $cek     = $base->dbgetOne("select count(*) from verifikasi_bpjs where regpid=" . $regpid);
     if ($cek == 0) {
       $ok1  = $base->dbQuery("update regpatient set no_sep='" . $sepnya . "' where regpid=" . $regpid);
-      // $ok2  = $base->dbQuery("insert into verifikasi_bpjs (sep,pid,regpid,create_id,create_time) values ('" . $sepnya . "','" . $pid . "','" . $regpid . "','" . $this->S['userdata']->pid . "',now())");
+      $ok2  = $base->dbQuery("insert into verifikasi_bpjs (sep,pid,regpid,create_id,create_time) values ('" . $sepnya . "','" . $pid . "','" . $regpid . "','" . $this->S['userdata']->pid . "',now())");
     } else {
       $ok1  = $base->dbQuery("update regpatient set no_sep='" . $sepnya . "' where regpid=" . $regpid);
       $ok2  = $base->dbQuery("update verifikasi_bpjs set sep='" . $sepnya . "',pid='" . $pid . "', modify_id = ".$_SESSION['userdata']->pid.", modify_time = 'NOW()' where regpid=" . $regpid);
