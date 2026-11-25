@@ -1400,6 +1400,56 @@ a.badge:hover {
     margin: 10mm;
   }
 
+  /* PF-255830-penyesuaian_print_billing_pada_footer[AI] START */
+  /* saat beforeprint browser masih memakai CSS layar; selama pengukuran tinggi halaman,
+     ukuran footer disamakan dengan versi @media print agar footer tidak terlempar ke halaman berikutnya */
+  #previews.bill-print-measuring .text-ket {
+    font-size: 8px;
+    list-style-type: none;
+    padding-left: 2px;
+    margin: 0;
+  }
+
+  #previews.bill-print-measuring .print-td {
+    padding: 0;
+  }
+
+  #previews.bill-print-measuring .print-li {
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  #previews.bill-print-measuring .tax-box td.tax-cell {
+    font-size: 7px !important;
+    padding: 3px 5px !important;
+    line-height: 1.25 !important;
+    vertical-align: top !important;
+  }
+
+  #previews.bill-print-measuring .tax-box table.tax-detail td {
+    padding: 1px 0 !important;
+    line-height: 1.25 !important;
+    font-size: 7px !important;
+  }
+
+  #previews.bill-print-measuring .tax-box ul.text-ket {
+    margin: 0 !important;
+    padding: 0 0 0 10px !important;
+    list-style-type: disc !important;
+  }
+
+  #previews.bill-print-measuring .tax-box ul.text-ket li {
+    margin: 0 !important;
+    padding: 1px 0 !important;
+    line-height: 1.25 !important;
+  }
+
+  #previews.bill-print-measuring .tax-box td.tax-npwp {
+    padding: 6px 14px !important;
+    font-size: 7px !important;
+  }
+  /* PF-255830-penyesuaian_print_billing_pada_footer[AI] END */
+
   #bill_print_pages {
     display: none;
   }
@@ -1470,6 +1520,9 @@ a.badge:hover {
 
       var previews = document.getElementById('previews');
       if (previews) previews.className = previews.className.replace(/\s*bill-print-paged/g, '');
+      // PF-255830-penyesuaian_print_billing_pada_footer[AI] START
+      if (previews) previews.className = previews.className.replace(/\s*bill-print-measuring/g, '');
+      // PF-255830-penyesuaian_print_billing_pada_footer[AI] END
     }
 
     // urutan konten bill yang akan dibagi per halaman, beserta tinggi masing-masing (diukur pada lebar cetak)
@@ -1678,6 +1731,10 @@ a.badge:hover {
       // ukur pada lebar yang sama dengan lebar cetak
       var originalWidth = previews.style.width;
       previews.style.width = PRINT_LAYOUT_WIDTH_MM + 'mm';
+      // PF-255830-penyesuaian_print_billing_pada_footer[AI] START
+      // ukuran footer saat diukur mengikuti versi print (lihat CSS #previews.bill-print-measuring)
+      previews.className += ' bill-print-measuring';
+      // PF-255830-penyesuaian_print_billing_pada_footer[AI] END
 
       var items = collectPrintItems(info, listTable, billBody, footer);
       var headerHeight = layoutHead.getBoundingClientRect().height;
@@ -1693,6 +1750,9 @@ a.badge:hover {
       // BG-255087-perbaikan_print_esign[AI] END
 
       previews.style.width = originalWidth;
+      // PF-255830-penyesuaian_print_billing_pada_footer[AI] START
+      previews.className = previews.className.replace(/\s*bill-print-measuring/g, '');
+      // PF-255830-penyesuaian_print_billing_pada_footer[AI] END
 
       // BG-255087-perbaikan_print_esign[AI] START
       // kapasitas dalam satuan hasil pengukuran (mengikuti measuredScale)
