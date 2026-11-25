@@ -4399,7 +4399,10 @@ else
                         -- FT-243382-TC103806-CR_2481_-_Billing_Inhealth[AI] END
 			,kd.hcid AS hcid_visite
 			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
-			,(CASE WHEN a.bphid = 9 THEN a.bill_id ELSE ood.ooid END) AS ooid_operasi, oo.hcid AS hcid_operasi
+			-- PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_\"_Jaminan_\"[AI] START
+			-- bphid 12 (Alat Ruang Operasi): bill_id = ooid, sama dgn bphid 9 (trigger faiud_or_order)
+			,(CASE WHEN a.bphid IN (9, 12) THEN a.bill_id ELSE ood.ooid END) AS ooid_operasi, oo.hcid AS hcid_operasi
+			-- PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_\"_Jaminan_\"[AI] END
 			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                         FROM bill_patient_row a
                         JOIN bill_patient_header b ON
@@ -4417,7 +4420,9 @@ else
 			LEFT JOIN kunjungan_dokter kd ON kd.kdid = a.bill_id AND a.bphid = 8
 			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
 			-- kelas yang dipakai trigger faiud_or_order saat menghitung harga operasi (or_order.hcid)
-			LEFT JOIN or_order oo ON oo.ooid = (CASE WHEN a.bphid = 9 THEN a.bill_id ELSE ood.ooid END) AND a.bphid IN (9, 10, 11)
+			-- PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_\"_Jaminan_\"[AI] START
+			LEFT JOIN or_order oo ON oo.ooid = (CASE WHEN a.bphid IN (9, 12) THEN a.bill_id ELSE ood.ooid END) AND a.bphid IN (9, 10, 11, 12)
+			-- PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_\"_Jaminan_\"[AI] END
 			-- QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                         WHERE LOWER(COALESCE(a.title,'')) <> 'rounding'
                         AND (CASE WHEN a.bphid = 24 THEN a.bill_id <> 0 ELSE TRUE END)
@@ -4684,13 +4689,19 @@ else
                                 $is_biaya_inhealt_override = false;
                                 $tarif_inhealt = null;
                                 // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
-                                if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,3,4,5,7,8,9,10,11,16,48)))
+                                // PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+                                if ($is_inhealt == 't' && $new_format != 1 && in_array($rs->fields['bphid'], array(1,2,3,4,5,7,8,9,10,11,12,16,48)))
+                                // PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
                                 // PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
                                 {
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] START
                                         // ketentuan per bphid ada di hitung_tarif_jaminan_inhealt(), peta tarif dimuat sebelum loop
                                         $tarif_inhealt = $this->hitung_tarif_jaminan_inhealt($rs->fields, $peta_tarif_jaminan_inhealt, $konteks_tarif_jaminan_inhealt);
-                                        $is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
+                                        // PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+                                        // tarif jaminan 0 / tidak ada -> baris tetap nilai billing
+                                        if ($tarif_inhealt > 0)
+                                        	$is_biaya_inhealt_override = $this->terapkan_tarif_jaminan_inhealt($rs->fields, $tarif_inhealt, $tanpa_diskon);
+                                        // PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
                                         // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END
                                 }
                                 // QC-250476-permintaan_check_print_inhealth_karena_tidak_mengacu_ke_tarif_jaminan_untuk_visite[AI] END

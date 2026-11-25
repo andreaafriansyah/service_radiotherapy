@@ -2336,6 +2336,11 @@ class kasir extends modules
 			'tarif_statis_group'	=> array(
 				'kunci'	=> array('tsid', 'periode_id'),
 				'nilai'	=> "tarif"),
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			'equipment_tarif'		=> array(
+				'kunci'	=> array('eqid', 'periode_id', 'hcid'),
+				'nilai'	=> "tarif_khusus AS tarif"),
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			'poly_tdk_tarif'		=> array(
 				'kunci'	=> array('ptiid', 'periode_id', 'hcid', 'ttid'),
 				'nilai'	=> "tarif_tdk AS tarif"),
@@ -2363,7 +2368,11 @@ class kasir extends modules
 					, COALESCE(cost_dr4,0) + COALESCE(sales_rs4,0) AS tarif_tim_4
 					, COALESCE(cost_dr5,0) + COALESCE(sales_rs5,0) AS tarif_tim_5
 					, COALESCE(cost_dr_anas,0) + COALESCE(sales_rs_anas,0) AS tarif_anestesi
-					, COALESCE(cost_dr_ass_anas,0) + COALESCE(sales_rs_ass_anas,0) AS tarif_asisten_anestesi"),
+					, COALESCE(cost_dr_ass_anas,0) + COALESCE(sales_rs_ass_anas,0) AS tarif_asisten_anestesi
+					-- PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_\"_Jaminan_\"[AI] START
+					, COALESCE(cost_dr_alat,0) + COALESCE(sales_rs_alat,0) AS tarif_alat
+					-- PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_\"_Jaminan_\"[AI] END
+					"),
 		);
 	}/*}}}*/
 
@@ -2379,6 +2388,10 @@ class kasir extends modules
 		{
 			case 1:
 				return array('tarif_statis_group', array($base_id, $periode_id));
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			case 2: // Peralatan
+				return array('equipment_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row)));
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			case 3:
 			case 48:
 				return array('poly_tdk_tarif', array($base_id, $periode_id, $this->hcid_tarif_jaminan_inhealt($row), $this->ttid_tarif_jaminan_inhealt($row, $konteks)));
@@ -2393,6 +2406,9 @@ class kasir extends modules
 			case 9:
 			case 10:
 			case 11:
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			case 12: // Alat Ruang Operasi: bill_id = ooid & base_id = otdkid, sama dgn Kamar Operasi (trigger faiud_or_order)
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 				return array('or_tarif_standard', array($base_id, $this->hcid_operasi_tarif_jaminan_inhealt($row), $periode_id));
 		}
 		return null;
@@ -2422,12 +2438,16 @@ class kasir extends modules
 	 */
 	protected function ttid_operasi_tarif_jaminan_inhealt($row, $peta)/*{{{*/
 	{
-		if (in_array(intval($row['bphid']), array(9, 10)))
+		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+		if (in_array(intval($row['bphid']), array(9, 10, 12)))
+		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 		{
 			$kunci = intval($row['ooid_operasi']).'|'.intval($row['base_id']);
 			if (isset($peta['_ttid_operator'][$kunci])) return intval($peta['_ttid_operator'][$kunci]);
 		}
-		if (in_array(intval($row['bphid']), array(9, 10, 11))) return intval($row['ttid_row_dokter']);
+		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+		if (in_array(intval($row['bphid']), array(9, 10, 11, 12))) return intval($row['ttid_row_dokter']);
+		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 		return 0;
 	}/*}}}*/
 
@@ -2496,8 +2516,10 @@ class kasir extends modules
 			}
 			if (intval($rs->fields['bphid']) == 3 && intval($rs->fields['bill_id']) > 0)
 				$daftar_ptid[intval($rs->fields['bill_id'])] = intval($rs->fields['bill_id']);
-			if (in_array(intval($rs->fields['bphid']), array(9, 10)) && intval($rs->fields['ooid_operasi']) > 0)
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			if (in_array(intval($rs->fields['bphid']), array(9, 10, 12)) && intval($rs->fields['ooid_operasi']) > 0)
 				$daftar_ooid[intval($rs->fields['ooid_operasi'])] = intval($rs->fields['ooid_operasi']);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
 			// kelas acuan = hcid query utama (get_effective_hcid), pasien IGD ikut aturan hcid IGD
 			if (intval($rs->fields['bphid']) == 16 && intval($rs->fields['bprid']) > 0)
@@ -2658,6 +2680,24 @@ class kasir extends modules
 		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
 	}/*}}}*/
 
+	// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+	/** bphid 2 Peralatan: equipment_tarif grup jaminan (tarif_khusus), kelas efektif baris */
+	protected function tarif_jaminan_peralatan($row, $peta, $konteks)/*{{{*/
+	{
+		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan']), 'tarif');
+	}/*}}}*/
+
+	/**
+	 * bphid 12 Biaya Alat Di Ruang Operasi: or_tarif_standard grup jaminan, kolom alat
+	 * (cost_dr_alat + sales_rs_alat), filter tipe dokter operator utama - sama dgn trigger faiud_or_order
+	 */
+	protected function tarif_jaminan_alat_operasi($row, $peta, $konteks)/*{{{*/
+	{
+		$ttid = $this->ttid_operasi_tarif_jaminan_inhealt($row, $peta);
+		return $this->tarif_master_pertama_inhealt($this->cari_master_tarif_jaminan_inhealt($row, $peta, $konteks, $konteks['fgid_jaminan'], $ttid), 'tarif_alat');
+	}/*}}}*/
+	// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
+
 	/**
 	 * bphid 3 Tindakan: poly_tdk_tarif grup jaminan dari baris tarif saat tindakan di-harga (pttid).
 	 * cadangan (baris tanpa pttid, mis. tambahan kasir): tebak hcid efektif + tipe dokter baris
@@ -2797,6 +2837,9 @@ class kasir extends modules
 		switch (intval($row['bphid']))
 		{
 			case 1:		return $this->tarif_jaminan_administrasi($row, $peta, $konteks);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			case 2:		return $this->tarif_jaminan_peralatan($row, $peta, $konteks);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			case 3:
 			case 48:		return $this->tarif_jaminan_tindakan($row, $peta, $konteks);
 			case 4:		return $this->tarif_jaminan_laboratorium($row, $peta, $konteks);
@@ -2806,6 +2849,9 @@ class kasir extends modules
 			case 9:
 			case 10:
 			case 11:	return $this->tarif_jaminan_rasio($row, $peta, $konteks);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			case 12:	return $this->tarif_jaminan_alat_operasi($row, $peta, $konteks);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] START
 			case 16:	return $this->tarif_jaminan_obat($row, $peta);
 			// PF-255078-Melakukan_perbaikan_pada_print_billing_inhealth[AI] END
@@ -13107,13 +13153,20 @@ loadclass('modules.person.patient');
 		$is_biaya_inhealt_override_row = false;
 		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
 		// ketentuan per bphid sama persis dgn print billing inhealth: hitung_tarif_jaminan_inhealt() & terapkan_tarif_jaminan_inhealt()
-		if ($is_print_inhealt && in_array($rs->fields['bphid_tarif'], array(1,3,4,5,7,8,9,10,11,16,48)))
+		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+		// bphid 2 (Peralatan) & 12 (Alat Ruang Operasi) sama dgn print billing inhealth
+		if ($is_print_inhealt && in_array($rs->fields['bphid_tarif'], array(1,2,3,4,5,7,8,9,10,11,12,16,48)))
+		// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 		{
 			$baris_tarif_jaminan = $this->baris_tarif_jaminan_inhealt($rs->fields, $konteks_tarif_jaminan_inhealt);
 			$baris_tarif_jaminan['numcount'] = $rs->fields['numcount_tarif'];
 			$baris_tarif_jaminan['split_share'] = '';
 			$tarif_inhealt = $this->hitung_tarif_jaminan_inhealt($baris_tarif_jaminan, $peta_tarif_jaminan_inhealt, $konteks_tarif_jaminan_inhealt);
-			$is_biaya_inhealt_override_row = $this->terapkan_tarif_jaminan_inhealt($baris_tarif_jaminan, $tarif_inhealt, $tanpa_diskon);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] START
+			// tarif jaminan 0 / tidak ada -> baris tetap nilai billing (sama dgn print billing inhealth)
+			if ($tarif_inhealt > 0)
+				$is_biaya_inhealt_override_row = $this->terapkan_tarif_jaminan_inhealt($baris_tarif_jaminan, $tarif_inhealt, $tanpa_diskon);
+			// PF-255911-penyesuaian_tagihan_sementara_pasien_inhealth_default_all_item_mengacu_ke_group_tarif_"_Jaminan_"[AI] END
 			if ($is_biaya_inhealt_override_row)
 			{
 				$nilai_pengurang += ($baris_tarif_jaminan['amount'] - $rs->fields['amount']);
