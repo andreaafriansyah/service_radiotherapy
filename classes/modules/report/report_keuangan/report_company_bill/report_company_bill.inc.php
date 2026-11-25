@@ -23287,10 +23287,8 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     $cbcap = $rst->getMenu2('coaid_aptax',$coaid_aptax,true,0,true,' id="coaid_aptax" style="width:300px" ');
 
 		$sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a
-            WHERE a.is_del='f' AND a.allow_post='t' AND
-              --(a.parent_coaid = 5229 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 5229 ))
-              -- a.coacode = '21150300'
-              a.coacode IN ('201020200','201020201','201020202','201020203','201020204','201020205')
+            WHERE a.is_del='f' AND a.allow_post='t' AND 
+              a.coacode IN ('201020200','201020201','201020202','201020203','201020204','201020205', '201020299')
             ORDER BY a.coacode";
     $rsppn = $base->dbQuery($sql);
     $cbppn = $rsppn->getMenu2('coaid_ppn',$coaid_ppn,true,0,true,' id="coaid_ppn"  style="width:300px"');
