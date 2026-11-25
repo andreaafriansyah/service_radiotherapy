@@ -13231,7 +13231,9 @@ for($hr=1;$hr<=$hari;$hr++) {
                                             periode_start <= '".$periode_date."' AND is_active ='t' AND
                                             persentasi > 0
                                     ORDER BY periode_start DESC
-                                    LIMIT 1");
+				    LIMIT 1");
+			}
+			break;
                 default:
                     $value = 0;
                     break;
@@ -13294,7 +13296,7 @@ for($hr=1;$hr<=$hari;$hr++) {
 		}*/
     		$subtotal = $tot_adm;
                 # end biaya adm ranap hanya ambil ke total header kamar - isal 14 feb 2019 (kebijakan rs wava husada)
-				 if($subtotal !=''){
+		if($subtotal !=''){
 				if ($is_inhealt == 't' && $is_penjamin_inhealt){
 					$value = $base->dbGetOne("SELECT
                                         CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
