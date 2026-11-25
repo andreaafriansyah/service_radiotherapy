@@ -498,7 +498,7 @@ class kelahiran extends patient
     
     function sub_kelahiran_act_edit($base)/*{{{*/
     {
-        if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+        //if ($this->S['userdata']->pid == 1) $base->db->debug=true;
         $pid = $this->get_var('pid');
         $regpid = $this->get_var('regpid');
         $mcid = $this->get_var('mcid');
@@ -1754,6 +1754,7 @@ class kelahiran extends patient
                           WHERE f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
                         ) d ON d.current_bed_nr=c.hbid AND c.is_booked='t'
                         WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f' AND c.is_del = 'f' AND b.is_aktif = 't'
+			AND c.is_aktif is true AND c.is_del IS FALSE
                             $addSql
                         ORDER BY c.hrid,c.bed_nr";
                             
