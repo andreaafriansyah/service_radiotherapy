@@ -1301,8 +1301,14 @@ var PatientNotes = {
           }, function(tombol){
             if ( tombol == 'Simpan & Buat Rencana Kontrol' ) {
               buka_rk_setelah_simpan = true;
+              // FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START
+              data.perlu_rk = 't';
+              // FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END
               cb('Yes');
             } else if ( tombol == 'Simpan Tanpa Rencana Kontrol' ) {
+              // FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] START
+              data.perlu_rk = 'f';
+              // FT-255593-TC115626-Ticket_Medis_-_Report_Laporan_Kunjungan_Peserta[AI] END
               cb('Yes');
             } else {
               cb('No');
