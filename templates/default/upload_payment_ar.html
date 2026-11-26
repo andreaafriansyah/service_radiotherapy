@@ -1,0 +1,146 @@
+<!-- FT-256144-TC112443-Ticket_Keuangan_-_Upload_payment_BPJS_TK_trigernya_No_AR,_tapi_jika_Nomor_AR_nya_tidak_sesuai_maka_akan_diupload_manual.[AI] START -->
+<!-- START: upload_payment_ar.html -->
+
+<script type="text/javascript">
+    function upload_cek() {
+        if ($('#ifirm_id').val() == '' || $('#ifirm_id').val() == null) {
+            alert("Pilih penjamin terlebih dahulu");
+            return false;
+        }
+
+        if (document.getElementById('file').value == "") {
+            alert("Pilih file pembayaran yang akan diupload terlebih dahulu");
+            return false;
+        }
+
+        if (!confirm("Proses upload pembayaran? Jurnal penerimaan akan langsung dibuat untuk baris yang valid.")) {
+            return false;
+        }
+
+        document.frm.upload.disabled = true;
+        document.getElementById('frm').submit();
+    }
+
+    function download_template() {
+        var link = '?mod=report_company_bill_noheader&cmd=upload_payment_ar&download=t';
+
+        link += '&ifirm_id=' + $('#ifirm_id').val();
+        link += '&tgl1=' + $('#tgl1').val();
+        link += '&tgl2=' + $('#tgl2').val();
+        link += '&{SID}';
+
+        window.location.replace(link);
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" enctype="multipart/form-data"
+        action="?mod=report_company_bill&cmd=save_upload_payment_ar&{SID}" class="forms">
+        <header>{TITLE}</header>
+
+        <div class="form-bg padding-12">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Penjamin}}</label>
+                    {CMB_PENJAMIN}
+                </div>
+                <div>
+                    <label class="float-fix">{{Periode Invoice}}</label>
+                    <input class="float" style="width: 30%;" type="text" id="tgl1" name="tgl1" value="{VTGL1}"
+                        maxlength="10" size="10" readonly="" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px;">{{s/d}}</span>
+                    <input class="float" style="width: 30%;" type="text" id="tgl2" name="tgl2" value="{VTGL2}"
+                        maxlength="10" size="10" readonly="" />
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{File Pembayaran}}</label>
+                    <input type="file" id="file" name="file" />(*.XLS)
+                </div>
+            </fieldset>
+        </div>
+
+        <div style="clear: both;"></div>
+
+        <div class="messages danger" style="display: {DISP_INFO_CONFIG};">
+            <span>{VINFO_CONFIG}</span>
+        </div>
+
+        <div class="messages info">
+            <span>{{NOTE}} :</span>
+            Pilih penjamin, tekan <b>Download Template</b> untuk mengambil daftar AR outstanding sesuai periode invoice,
+            isi kolom <b>Tgl Pembayaran</b>, <b>Nilai yang Dibayarkan</b>, dan bila ada <b>Selisih/Diskon Pembayaran</b>
+            beserta keterangannya, lalu upload kembali file tersebut (format .xls).
+            <ul>
+                <li>Pencocokan memakai kolom <b>No AR Invoice</b>, 1 No AR untuk 1 registrasi. Jika No AR tidak ditemukan,
+                    bukan milik penjamin terpilih, atau No Reg tidak sesuai, baris tersebut gagal dan diinput manual
+                    lewat Receive Payment.</li>
+                <li>Rekening penerimaan mengikuti bank yang dipilih di invoice.</li>
+                <li>Selisih/diskon dijurnal ke COA Selisih Perhitungan Klaim RJ/RI sesuai registrasinya dan menunggu
+                    approval di <b>Daftar Pembayaran Piutang Penjamin</b>, kecuali diupload oleh approver (langsung auto approved).</li>
+                <li>Nilai yang Dibayarkan + Selisih tidak boleh melebihi sisa piutang AR.</li>
+            </ul>
+        </div>
+
+        <div style="clear: both;"></div>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="kembali" value="{{Kembali}}"
+                    onclick="window.location.href='?mod=report_company_bill&cmd=ar_company_bill_list&{SID}';" />
+                <input class="btn btn-default" type="button" name="daftar_bayar" value="{{Daftar Pembayaran Piutang Penjamin}}"
+                    onclick="window.location.href='?mod=finance_ar&cmd=list_payment_ar&{SID}';" />
+            </div>
+            <input class="btn btn-default" type="button" name="download" value="{{Download Template}}"
+                onclick="download_template();" />
+            <input class="btn btn-primary" type="button" name="upload" value="{{Upload}}" onclick="upload_cek();" />
+        </footer>
+    </form>
+
+    <div class="listing" style="display: {DISP_HASIL};">
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="4%">{{No}}</th>
+                    <th width="13%">{{No AR Invoice}}</th>
+                    <th width="10%">{{No Reg}}</th>
+                    <th width="13%">{{Nama Pasien}}</th>
+                    <th width="8%">{{Tgl Pembayaran}}</th>
+                    <th width="9%">{{Nilai yang Dibayarkan}}</th>
+                    <th width="8%">{{Selisih/Diskon}}</th>
+                    <th width="12%">{{Bank Penerimaan}}</th>
+                    <th width="23%">{{Status}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="right">{VNO}</td>
+                    <td>{VINVOICE_NUM}</td>
+                    <td>{VNO_REG}</td>
+                    <td>{VNAMA_PASIEN}</td>
+                    <td align="center">{VTGL_BAYAR}</td>
+                    <td align="right">{VDIBAYAR}</td>
+                    <td align="right">{VSELISIH}</td>
+                    <td>{VBANK}</td>
+                    <td>{VSTATUS}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="9" class="label">{VRINGKASAN}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- END: upload_payment_ar.html -->
+<!-- FT-256144-TC112443-Ticket_Keuangan_-_Upload_payment_BPJS_TK_trigernya_No_AR,_tapi_jika_Nomor_AR_nya_tidak_sesuai_maka_akan_diupload_manual.[AI] END -->

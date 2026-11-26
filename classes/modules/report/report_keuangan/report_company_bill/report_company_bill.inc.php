@@ -29762,6 +29762,656 @@ if($val['gcid']<>0)
 	} /*}}}*/
 	// FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END
 		
+	// FT-256144-TC112443-Ticket_Keuangan_-_Upload_payment_BPJS_TK_trigernya_No_AR,_tapi_jika_Nomor_AR_nya_tidak_sesuai_maka_akan_diupload_manual.[AI] START
+	/**
+	 * Baca dua config upload pembayaran AR dalam satu query:
+	 * - upload_payment_ar_penjamin : penjamin yang boleh upload pembayaran beserta COA selisih RJ/RI
+	 *   dan cost center baris selisih, contoh {"1588":{"coa_rj":5895,"coa_ri":6138,"dccid":26}}
+	 * - mapping_bank_coa_ar        : bank pilihan di invoice (bank.bankid) ke COA kas/bank penerimaan,
+	 *   contoh {"1":6179,"2":6381}
+	 * Penjamin baru cukup ditambahkan di config, tidak perlu ubah kode.
+	 */
+	public function act_config_upload_payment_ar(&$base) /*{{{*/
+	{
+		$config = array('penjamin' => array(), 'bank' => array());
+
+		$rs = $base->dbQuery("SELECT confname, data FROM configs_rs
+				WHERE confname IN ('upload_payment_ar_penjamin', 'mapping_bank_coa_ar')");
+		while (!$rs->EOF)
+		{
+			$isi = json_decode(trim($rs->fields['data']), true);
+			if (is_array($isi))
+			{
+				foreach ($isi as $kunci => $nilai)
+				{
+					if ($rs->fields['confname'] == 'upload_payment_ar_penjamin')
+					{
+						$config['penjamin'][intval($kunci)] = array(
+							'coa_rj' => isset($nilai['coa_rj']) ? intval($nilai['coa_rj']) : 0,
+							'coa_ri' => isset($nilai['coa_ri']) ? intval($nilai['coa_ri']) : 0,
+							'dccid'  => isset($nilai['dccid']) ? intval($nilai['dccid']) : 0,
+						);
+					}
+					else
+					{
+						$config['bank'][intval($kunci)] = intval($nilai);
+					}
+				}
+			}
+			$rs->moveNext();
+		}
+		unset($config['penjamin'][0], $config['bank'][0]);
+
+		return $config;
+	} /*}}}*/
+
+	/**
+	 * Form upload pembayaran piutang penjamin dari file rekonsiliasi (contoh: BPJS Ketenagakerjaan).
+	 * Sekaligus menangani download template .xls berisi AR outstanding penjamin terpilih.
+	 */
+	public function sub_upload_payment_ar(&$base) /*{{{*/
+	{
+		$tgl1     = $this->get_var('tgl1', date('d-m-Y', strtotime(date('Y-m-01'))), 'txt');
+		$tgl2     = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+		$ifirm_id = $this->get_var('ifirm_id', 0, 'int');
+		$download = $this->get_var('download', '', 'txt');
+
+		$config = $this->act_config_upload_payment_ar($base);
+
+		if ($download == 't' && isset($config['penjamin'][$ifirm_id]))
+		{
+			$this->act_download_template_payment_ar($base, $ifirm_id, $tgl1, $tgl2);
+		}
+
+		$tpl =& $base->_get_tpl('upload_payment_ar.html');
+		$tpl->defineDynamicBlock('row');
+		$tpl->assign('row', '');
+
+		$this->act_assign_form_payment_ar($base, $tpl, $config, $ifirm_id, $tgl1, $tgl2);
+
+		$tpl->assign(array(
+			'DISP_HASIL' => 'none',
+			'VRINGKASAN' => '',
+		));
+
+		$this->tpl =& $tpl;
+	} /*}}}*/
+
+	/**
+	 * Assign komponen form upload pembayaran: combo penjamin (hanya yang terdaftar di config) dan periode.
+	 */
+	public function act_assign_form_payment_ar(&$base, &$tpl, $config, $ifirm_id, $tgl1, $tgl2) /*{{{*/
+	{
+		$cmb_penjamin = '';
+		$info_config  = '';
+
+		if (count($config['penjamin']) > 0)
+		{
+			$rs = $base->dbQuery("SELECT ifirm_name, ifirm_id FROM insurance_firm
+					WHERE ifirm_id IN (".implode(',', array_keys($config['penjamin'])).")
+					ORDER BY ifirm_name");
+			$cmb_penjamin = $rs->getMenu2('ifirm_id', $ifirm_id, false, false, 0, 'class="textbox" id="ifirm_id"');
+		}
+		else
+		{
+			$info_config = $base->getLang('Config upload_payment_ar_penjamin belum diisi, silakan hubungi tim IT');
+		}
+
+		$tpl->assign(array(
+			'TITLE'            => $base->getLang('UPLOAD PEMBAYARAN PIUTANG PENJAMIN'),
+			'CMB_PENJAMIN'     => $cmb_penjamin,
+			'VINFO_CONFIG'     => $info_config,
+			'DISP_INFO_CONFIG' => ($info_config == '') ? 'none' : '',
+			'VTGL1'            => $tgl1,
+			'VTGL2'            => $tgl2,
+			'SID'              => MYSID,
+		));
+	} /*}}}*/
+
+	/**
+	 * Generate file .xls template upload pembayaran, terisi AR outstanding penjamin terpilih
+	 * yang berisi tepat 1 registrasi (aturan alokasi: 1 No AR untuk 1 registrasi).
+	 */
+	public function act_download_template_payment_ar(&$base, $ifirm_id, $tgl1, $tgl2) /*{{{*/
+	{
+		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+
+		$tgla = date('Y-m-d', strtotime($tgl1));
+		$tglb = date('Y-m-d', strtotime($tgl2));
+
+		$sql = "SELECT a.invoice_num,
+					MAX(f.ifirm_name)                                                  AS ifirm_name,
+					MAX(p.name_real)                                                   AS name_real,
+					MAX(COALESCE(c.kode_reg||'#', '')||c.no_reg)                       AS no_reg,
+					TO_CHAR(a.mydate, 'DD/MM/YYYY')                                    AS tgl_invoice,
+					SUM(j.invoice_value - COALESCE(j.diskon_amount, 0))                AS nilai_invoice,
+					MAX(TRIM(COALESCE(bk.bank_nama, '')||' '||COALESCE(NULLIF(bk.bank_norek, ''), bk.bank_norek2, ''))) AS bank_label
+				FROM gl_ap_ar a
+				JOIN gl_ar_ap_jo j ON (j.gaaid = a.gaaid)
+				JOIN bill_patient b ON (b.bpid = j.bpid)
+				JOIN regpatient c ON (c.regpid = b.regpid)
+				JOIN person p ON (p.pid = c.pid)
+				JOIN insurance_firm f ON (f.ifirm_id = a.coid)
+				LEFT JOIN bank bk ON (bk.bankid = a.bank_id)
+				WHERE a.mytype = 101 AND a.coid = $ifirm_id
+					AND DATE(a.mydate) BETWEEN DATE('$tgla') AND DATE('$tglb')
+				GROUP BY a.gaaid, a.invoice_num, a.mydate
+				HAVING COUNT(*) = 1
+					AND SUM(j.invoice_value - COALESCE(j.diskon_amount, 0) - COALESCE(j.dp_reversed, 0)) > 0
+				ORDER BY a.invoice_num";
+		$rs = $base->dbQuery($sql);
+
+		ob_end_clean();
+
+		$objPHPExcel = new PHPExcel();
+		$sheet = $objPHPExcel->setActiveSheetIndex(0);
+		$judul = array('No', 'Nama Penjamin', 'Nama Pasien', 'No Reg', 'No AR Invoice', 'Tgl Invoice', 'Nilai Invoice RS',
+			'Tgl Pembayaran', 'Bank Penerimaan', 'Nilai yang Dibayarkan', 'Selisih/Diskon Pembayaran', 'Keterangan Pelunasan Dan Diskon');
+		foreach ($judul as $urutan => $teks)
+		{
+			$sheet->setCellValueByColumnAndRow($urutan, 1, $teks);
+		}
+
+		$row = 2;
+		while (!$rs->EOF)
+		{
+			$sheet->setCellValue('A'.$row, $row - 1);
+			$sheet->setCellValue('B'.$row, $rs->fields['ifirm_name']);
+			$sheet->setCellValue('C'.$row, $rs->fields['name_real']);
+			$sheet->setCellValueExplicit('D'.$row, $rs->fields['no_reg'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValueExplicit('E'.$row, $rs->fields['invoice_num'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValueExplicit('F'.$row, $rs->fields['tgl_invoice'], PHPExcel_Cell_DataType::TYPE_STRING);
+			$sheet->setCellValue('G'.$row, $rs->fields['nilai_invoice']);
+			$sheet->setCellValue('I'.$row, $rs->fields['bank_label']);
+
+			$row++;
+			$rs->moveNext();
+		}
+
+		foreach (range('A', 'L') as $kolom)
+		{
+			$sheet->getColumnDimension($kolom)->setAutoSize(true);
+		}
+		$sheet->setTitle('Upload Pembayaran');
+
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename="template_upload_pembayaran_ar.xls"');
+		header('Cache-Control: max-age=0');
+
+		$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+		$objWriter->save('php://output');
+		exit;
+	} /*}}}*/
+
+	/**
+	 * Ambil nominal dari sel Excel. Sel bertipe angka dipakai nilai mentahnya; sel teks
+	 * menerima format Indonesia (1.982.660 / 1.982.660,50) maupun format 1,982,660.
+	 * Sel kosong dianggap 0, return false bila isinya bukan angka.
+	 */
+	public function act_angka_sel_payment_ar($baris, $info_baris, $kolom) /*{{{*/
+	{
+		if (isset($info_baris[$kolom]['raw']) && is_numeric($info_baris[$kolom]['raw'])
+			&& (!isset($info_baris[$kolom]['type']) || $info_baris[$kolom]['type'] != 'date'))
+		{
+			return round(floatval($info_baris[$kolom]['raw']), 2);
+		}
+
+		$teks = preg_replace('/[^0-9.,\-]/', '', $this->act_bersihkan_sel_tanda_terima($baris, $kolom));
+		$teks = preg_replace('/[.,]-$/', '', $teks); # format akuntansi 1.000.000,-
+		if ($teks == '' || $teks == '-') return 0;
+
+		$pos_titik = strrpos($teks, '.');
+		$pos_koma  = strrpos($teks, ',');
+		$desimal   = '';
+		if ($pos_titik !== false && $pos_koma !== false)
+		{
+			# dua jenis pemisah: yang paling belakang adalah pemisah desimal
+			$desimal = ($pos_titik > $pos_koma) ? '.' : ',';
+		}
+		elseif ($pos_titik !== false || $pos_koma !== false)
+		{
+			# satu jenis pemisah: dianggap desimal hanya bila muncul sekali dengan 1-2 digit di belakangnya
+			$pemisah = ($pos_titik !== false) ? '.' : ',';
+			$posisi  = ($pos_titik !== false) ? $pos_titik : $pos_koma;
+			if (substr_count($teks, $pemisah) == 1 && strlen($teks) - $posisi - 1 <= 2) $desimal = $pemisah;
+		}
+
+		if ($desimal == '')
+		{
+			$angka = str_replace(array('.', ','), '', $teks);
+		}
+		else
+		{
+			$angka = str_replace(($desimal == '.') ? ',' : '.', '', $teks);
+			$angka = str_replace(',', '.', $angka);
+		}
+
+		if (!is_numeric($angka)) return false;
+
+		return round(floatval($angka), 2);
+	} /*}}}*/
+
+	/**
+	 * Proses file upload pembayaran piutang penjamin. Pencocokan per No AR Invoice; tiap baris
+	 * yang lolos dibuatkan satu jurnal penerimaan (gttid 21) supaya approval selisih bisa per AR:
+	 *   Debit  COA bank (mapping dari bank pilihan invoice)        = nilai dibayarkan
+	 *   Debit  COA selisih klaim RJ/RI (sesuai registrasi)          = selisih/diskon
+	 *   Kredit COA piutang penjamin                                 = dibayarkan + selisih
+	 * Ada selisih -> menunggu approval di Daftar Pembayaran Piutang Penjamin, kecuali yang upload
+	 * termasuk approver (config access_btn_petty_ar) sehingga langsung auto approved.
+	 * Baris yang gagal dilewati dan ditampilkan alasannya, untuk diinput manual.
+	 */
+	public function sub_save_upload_payment_ar(&$base) /*{{{*/
+	{
+		set_time_limit(0);
+
+		$tgl1     = $this->get_var('tgl1', date('d-m-Y', strtotime(date('Y-m-01'))), 'txt');
+		$tgl2     = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+		$ifirm_id = $this->get_var('ifirm_id', 0, 'int');
+
+		$config   = $this->act_config_upload_payment_ar($base);
+		$is_kanit = $this->show_hide_petty_ar($base);
+		$pid      = $_SESSION['userdata']->pid;
+
+		$tpl =& $base->_get_tpl('upload_payment_ar.html');
+		$tpl->defineDynamicBlock('row');
+		$this->act_assign_form_payment_ar($base, $tpl, $config, $ifirm_id, $tgl1, $tgl2);
+		$tpl->assign('DISP_HASIL', '');
+
+		$pesan_awal = '';
+		if (!isset($config['penjamin'][$ifirm_id]))
+		{
+			$pesan_awal = $base->getLang('Penjamin belum dipilih atau tidak terdaftar di config upload pembayaran');
+		}
+		elseif (!isset($_FILES['file']) || $_FILES['file']['error'] != UPLOAD_ERR_OK)
+		{
+			$pesan_awal = $base->getLang('File tidak berhasil diupload');
+		}
+
+		if ($pesan_awal != '')
+		{
+			$tpl->assign('row', '<tr><td colspan="9" align="center">'.$pesan_awal.'</td></tr>');
+			$tpl->assign('VRINGKASAN', '');
+			$this->tpl =& $tpl;
+			return;
+		}
+
+		$setting = $config['penjamin'][$ifirm_id];
+
+		loadClass('Spreadsheet_Excel_Reader');
+		$xls = new Spreadsheet_Excel_Reader;
+		$xls->setOutputEncoding('UTF-8');
+		$xls->read($_FILES['file']['tmp_name']);
+		$data = $xls->sheets[0]['cells'];
+		$info = isset($xls->sheets[0]['cellsInfo']) ? $xls->sheets[0]['cellsInfo'] : array();
+
+		# B: baca isi file jadi daftar baris yang akan diproses
+		$daftar     = array();
+		$ar_di_file = array(); # No AR => nomor baris pertama di file, untuk deteksi No AR dobel
+		foreach ($data as $nobaris => $baris)
+		{
+			if ($nobaris <= 1) continue; # baris 1 = judul kolom
+
+			$info_baris = isset($info[$nobaris]) ? $info[$nobaris] : array();
+			$item = array(
+				'nama_pasien' => $this->act_bersihkan_sel_tanda_terima($baris, 3),
+				'no_reg'      => $this->act_bersihkan_sel_tanda_terima($baris, 4),
+				'invoice_num' => $this->act_bersihkan_sel_tanda_terima($baris, 5),
+				'tgl_bayar'   => $this->act_tgl_sel_tanda_terima($baris, $info_baris, 8),
+				'bank'        => $this->act_bersihkan_sel_tanda_terima($baris, 9),
+				'dibayar'     => $this->act_angka_sel_payment_ar($baris, $info_baris, 10),
+				'selisih'     => $this->act_angka_sel_payment_ar($baris, $info_baris, 11),
+				'keterangan'  => $this->act_bersihkan_sel_tanda_terima($baris, 12),
+				'status'      => '',
+				'berhasil'    => false,
+			);
+
+			if ($item['invoice_num'] == '' && $item['tgl_bayar'] == '' && !$item['dibayar'] && !$item['selisih']) continue;
+
+			$item['tgl_db'] = $this->act_parse_tgl_tanda_terima($item['tgl_bayar']);
+			$ar_key         = strtoupper($item['invoice_num']);
+
+			if ($item['invoice_num'] == '')
+			{
+				$item['status'] = $base->getLang('No AR Invoice wajib diisi');
+			}
+			elseif (isset($ar_di_file[$ar_key]))
+			{
+				$item['status'] = $base->getLang('No AR Invoice dobel dengan baris ke').' '.$ar_di_file[$ar_key];
+			}
+			elseif ($item['tgl_db'] == '')
+			{
+				$item['status'] = $base->getLang('Tgl Pembayaran kosong atau format tidak valid (dd/mm/yyyy)');
+			}
+			elseif ($item['dibayar'] === false || $item['selisih'] === false)
+			{
+				$item['status'] = $base->getLang('Nilai yang Dibayarkan / Selisih bukan angka');
+			}
+			elseif ($item['dibayar'] < 0 || $item['selisih'] < 0)
+			{
+				$item['status'] = $base->getLang('Nilai yang Dibayarkan / Selisih tidak boleh minus');
+			}
+			elseif ($item['dibayar'] + $item['selisih'] <= 0)
+			{
+				$item['status'] = $base->getLang('Nilai yang Dibayarkan wajib diisi');
+			}
+
+			if ($item['invoice_num'] != '' && !isset($ar_di_file[$ar_key])) $ar_di_file[$ar_key] = $nobaris;
+
+			$daftar[] = $item;
+		}
+		# E: baca isi file jadi daftar baris yang akan diproses
+
+		$jml_ok    = 0;
+		$jml_gagal = 0;
+		$pesan_db  = '';
+
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+
+		# B: ambil sekaligus data AR yang dipakai, baris gl_ar_ap_jo dikunci supaya tidak bentrok dengan pembayaran lain
+		$peta_ar = array();
+		if (count($ar_di_file) > 0)
+		{
+			$in_ar = '';
+			foreach ($ar_di_file as $key => $nobaris)
+			{
+				$in_ar .= ($in_ar == '' ? '' : ',')."'".$this->safe_sql($key, 'txt')."'";
+			}
+
+			$sql = "SELECT a.gaaid, UPPER(a.invoice_num) AS ar_key, a.invoice_num, a.coid, COALESCE(a.bank_id, 0) AS bank_id,
+						j.gajid, j.invoice_value, COALESCE(j.diskon_amount, 0) AS diskon_amount, COALESCE(j.dp_reversed, 0) AS dp_reversed,
+						c.regpid, c.is_inpatient, c.no_reg, COALESCE(c.kode_reg||'#', '')||c.no_reg AS kode_no_reg,
+						COALESCE(f.coaid_ar, 0) AS coaid_ar, f.ifirm_name,
+						TRIM(COALESCE(bk.bank_nama, '')||' '||COALESCE(NULLIF(bk.bank_norek, ''), bk.bank_norek2, '')) AS bank_label
+					FROM gl_ap_ar a
+					JOIN gl_ar_ap_jo j ON (j.gaaid = a.gaaid)
+					JOIN bill_patient b ON (b.bpid = j.bpid)
+					JOIN regpatient c ON (c.regpid = b.regpid)
+					JOIN insurance_firm f ON (f.ifirm_id = a.coid)
+					LEFT JOIN bank bk ON (bk.bankid = a.bank_id)
+					WHERE a.mytype = 101 AND UPPER(a.invoice_num) IN ($in_ar)
+					FOR UPDATE OF j";
+			$rs = $base->dbQuery($sql);
+
+			while (!$rs->EOF)
+			{
+				$key = $rs->fields['ar_key'];
+				if (isset($peta_ar[$key]))
+				{
+					$peta_ar[$key]['jml_reg']++;
+				}
+				else
+				{
+					$peta_ar[$key] = $rs->fields;
+					$peta_ar[$key]['jml_reg'] = 1;
+				}
+				$rs->moveNext();
+			}
+		}
+		# E: ambil sekaligus data AR yang dipakai
+
+		# B: COA dari config divalidasi sekali, supaya COA tidak aktif tidak menggagalkan satu file penuh
+		$coa_aktif = array();
+		$coa_config = array_merge(array_values($config['bank']), array($setting['coa_rj'], $setting['coa_ri']));
+		$coa_config = array_filter(array_map('intval', $coa_config));
+		if (count($coa_config) > 0)
+		{
+			$rs = $base->dbQuery("SELECT coaid FROM gl_coa WHERE coaid IN (".implode(',', $coa_config).")
+					AND is_valid IS TRUE AND is_del IS NOT TRUE");
+			while (!$rs->EOF)
+			{
+				$coa_aktif[$rs->fields['coaid']] = true;
+				$rs->moveNext();
+			}
+		}
+		$coaid_ar_default = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
+		# E: COA dari config divalidasi sekali
+
+		$rs_trans    = $base->dbQuery("SELECT * FROM gl_trans WHERE 1 = 2");
+		$rs_detail   = $base->dbQuery("SELECT * FROM gl_transdetail WHERE 1 = 2");
+		$rs_approval = $base->dbQuery("SELECT * FROM approval_log WHERE 1 = 2");
+		$sekarang    = date('Y-m-d H:i:s');
+
+		foreach ($daftar as $urutan => $item)
+		{
+			if ($item['status'] != '')
+			{
+				$jml_gagal++;
+				continue;
+			}
+
+			$key = strtoupper($item['invoice_num']);
+			if (!isset($peta_ar[$key]))
+			{
+				$daftar[$urutan]['status'] = $base->getLang('No AR Invoice tidak ditemukan, silakan input manual');
+				$jml_gagal++;
+				continue;
+			}
+
+			$ar = $peta_ar[$key];
+			$daftar[$urutan]['bank_label'] = $ar['bank_label'];
+
+			$alasan = '';
+			$sisa   = round($ar['invoice_value'] - $ar['diskon_amount'] - $ar['dp_reversed'], 2);
+			$total  = round($item['dibayar'] + $item['selisih'], 2);
+			$no_reg_file = strtoupper(str_replace(' ', '', $item['no_reg']));
+			$coaid_bank  = isset($config['bank'][$ar['bank_id']]) ? $config['bank'][$ar['bank_id']] : 0;
+			$coaid_selisih = ($ar['is_inpatient'] == 't') ? $setting['coa_ri'] : $setting['coa_rj'];
+
+			if ($ar['coid'] != $ifirm_id)
+			{
+				$alasan = $base->getLang('No AR Invoice bukan milik penjamin yang dipilih').' ('.$ar['ifirm_name'].')';
+			}
+			elseif ($ar['jml_reg'] != 1)
+			{
+				$alasan = $base->getLang('No AR Invoice berisi').' '.$ar['jml_reg'].' '.$base->getLang('registrasi, harus 1 AR untuk 1 registrasi - silakan input manual');
+			}
+			elseif ($no_reg_file != '' && $no_reg_file != strtoupper($ar['kode_no_reg']) && $no_reg_file != strtoupper($ar['no_reg']))
+			{
+				$alasan = $base->getLang('No Reg tidak sesuai dengan No AR Invoice').' ('.$base->getLang('seharusnya').' : '.$ar['kode_no_reg'].')';
+			}
+			elseif ($sisa <= 0)
+			{
+				$alasan = $base->getLang('AR sudah lunas');
+			}
+			elseif ($total > $sisa)
+			{
+				$alasan = $base->getLang('Nilai dibayarkan + selisih').' ('.$this->format_money($base, $total).') '
+					.$base->getLang('melebihi sisa piutang').' ('.$this->format_money($base, $sisa).')';
+			}
+			elseif ($item['dibayar'] > 0 && $ar['bank_id'] == 0)
+			{
+				$alasan = $base->getLang('Bank penerimaan belum dipilih di invoice');
+			}
+			elseif ($item['dibayar'] > 0 && !isset($coa_aktif[$coaid_bank]))
+			{
+				$alasan = $base->getLang('Bank').' '.$ar['bank_label'].' '.$base->getLang('belum dimapping ke COA aktif (config mapping_bank_coa_ar)');
+			}
+			elseif ($item['selisih'] > 0 && !isset($coa_aktif[$coaid_selisih]))
+			{
+				$alasan = $base->getLang('COA selisih').' '.(($ar['is_inpatient'] == 't') ? 'RI' : 'RJ').' '
+					.$base->getLang('belum diset / tidak aktif di config upload_payment_ar_penjamin');
+			}
+
+			if ($alasan != '')
+			{
+				$daftar[$urutan]['status'] = $alasan;
+				$jml_gagal++;
+				continue;
+			}
+
+			$ada_selisih   = ($item['selisih'] > 0);
+			$auto_approve  = ($ada_selisih && $is_kanit);
+			$noreg_note    = $ar['kode_no_reg'];
+			$coaid_piutang = ($ar['coaid_ar'] > 0) ? $ar['coaid_ar'] : $coaid_ar_default;
+			$keterangan    = substr($item['keterangan'], 0, 500);
+
+			$gltid = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
+
+			$sql_simpan = array();
+
+			$record = array(
+				'gltid'       => $gltid,
+				'gttid'       => 21,
+				'trans_date'  => $item['tgl_db'],
+				'description' => 'AR Receipt From Guarantor '.$ar['ifirm_name'].' (Upload Pembayaran)',
+				'reff_id'     => $ifirm_id,
+				'is_posted'   => ($ada_selisih && !$auto_approve) ? 'f' : 't',
+				'create_id'   => $pid,
+				'modify_id'   => $pid,
+			);
+			if ($auto_approve) $record['glstatus'] = 1;
+			$sql_simpan[] = $base->db->GetInsertSQL($rs_trans, $record);
+
+			# kredit piutang penjamin sebesar dibayarkan + selisih
+			$sql_simpan[] = $base->db->GetInsertSQL($rs_detail, array(
+				'gltid'      => $gltid,
+				'reff_id'    => $ar['gajid'],
+				'coaid'      => $coaid_piutang,
+				'debet'      => 0,
+				'credit'     => $total,
+				'detailnote' => 'AR Guarantor Payment '.$ar['invoice_num'].' '.$noreg_note,
+				'regpid'     => $ar['regpid'],
+				'other_id'   => $ifirm_id,
+				'gttid_type' => 1,
+				'subid'      => $ar['gaaid'],
+				'create_id'  => $pid,
+				'modify_id'  => $pid,
+			));
+
+			# debit selisih klaim RJ/RI, gttid_type 2 + dccid supaya terbaca sebagai diskon di daftar pembayaran
+			if ($ada_selisih)
+			{
+				$detail_selisih = array(
+					'gltid'      => $gltid,
+					'coaid'      => $coaid_selisih,
+					'debet'      => $item['selisih'],
+					'credit'     => 0,
+					'detailnote' => 'AR Guarantor Payment # Discount #'.$ar['ifirm_name'].' - '.$ar['invoice_num'].' '.$noreg_note.' '.$keterangan,
+					'gttid_type' => 2,
+					'subid'      => $ar['gajid'],
+					'create_id'  => $pid,
+					'modify_id'  => $pid,
+				);
+				if ($setting['dccid'] > 0) $detail_selisih['dccid'] = $setting['dccid'];
+				$sql_simpan[] = $base->db->GetInsertSQL($rs_detail, $detail_selisih);
+			}
+
+			# debit kas/bank penerimaan sesuai bank pilihan di invoice
+			if ($item['dibayar'] > 0)
+			{
+				$sql_simpan[] = $base->db->GetInsertSQL($rs_detail, array(
+					'gltid'      => $gltid,
+					'coaid'      => $coaid_bank,
+					'debet'      => $item['dibayar'],
+					'credit'     => 0,
+					'detailnote' => 'AR Guarantor Payment '.$ar['ifirm_name'].' '.$ar['invoice_num'].' '.$keterangan,
+					'gttid_type' => 3,
+					'create_id'  => $pid,
+					'modify_id'  => $pid,
+				));
+			}
+
+			if ($auto_approve)
+			{
+				$sql_simpan[] = $base->db->GetInsertSQL($rs_approval, array(
+					'altype'      => 25,
+					'ref_id'      => $gltid,
+					'alstatus'    => 1,
+					'alnote'      => 'Auto approved - upload pembayaran oleh approver',
+					'alby'        => $pid,
+					'aldate'      => date('Y-m-d'),
+					'create_id'   => $pid,
+					'modify_id'   => $pid,
+					'modify_time' => $sekarang,
+				));
+			}
+
+			$rs_jo = $base->dbQuery("SELECT * FROM gl_ar_ap_jo WHERE gajid = ".$ar['gajid']);
+			$sql_simpan[] = $base->db->GetUpdateSQL($rs_jo, array(
+				'dp_reversed' => $ar['dp_reversed'] + $total,
+				'modify_time' => $sekarang,
+			));
+
+			foreach ($sql_simpan as $sql)
+			{
+				if ($sql != '' && !$base->dbQuery($sql))
+				{
+					$pesan_db = $base->db->errormsg();
+					break 2;
+				}
+			}
+
+			if (!$ada_selisih)
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Berhasil disimpan');
+			}
+			elseif ($auto_approve)
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Berhasil disimpan, selisih auto approved');
+			}
+			else
+			{
+				$daftar[$urutan]['status'] = $base->getLang('Berhasil disimpan, selisih menunggu approval di Daftar Pembayaran Piutang Penjamin');
+			}
+			$daftar[$urutan]['berhasil'] = true;
+			$jml_ok++;
+		}
+
+		if ($pesan_db != '')
+		{
+			$base->db->rollBackTrans();
+		}
+		else
+		{
+			$base->db->commitTrans();
+		}
+		$base->kcfg['soft_error'] = false;
+
+		if ($pesan_db != '')
+		{
+			$jml_ok    = 0;
+			$jml_gagal = count($daftar);
+			foreach ($daftar as $urutan => $item)
+			{
+				$daftar[$urutan]['status']   = $base->getLang('proses dibatalkan').' : '.$pesan_db;
+				$daftar[$urutan]['berhasil'] = false;
+			}
+		}
+
+		if (count($daftar) == 0)
+		{
+			$tpl->assign('row', '<tr><td colspan="9" align="center">'.$base->getLang('Tidak ada data yang bisa diproses dari file ini').'</td></tr>');
+		}
+		else
+		{
+			$no = 1;
+			foreach ($daftar as $item)
+			{
+				$tpl->assignDynamic('row', array(
+					'VNO'          => $no++,
+					'VINVOICE_NUM' => htmlspecialchars($item['invoice_num']),
+					'VNO_REG'      => htmlspecialchars($item['no_reg']),
+					'VNAMA_PASIEN' => htmlspecialchars($item['nama_pasien']),
+					'VTGL_BAYAR'   => htmlspecialchars($item['tgl_bayar']),
+					'VDIBAYAR'     => ($item['dibayar'] === false) ? '-' : $this->format_money($base, $item['dibayar']),
+					'VSELISIH'     => ($item['selisih'] === false) ? '-' : $this->format_money($base, $item['selisih']),
+					'VBANK'        => htmlspecialchars(isset($item['bank_label']) ? $item['bank_label'] : $item['bank']),
+					'VSTATUS'      => ($item['berhasil'] ? '' : $base->getLang('Gagal').' - ').htmlspecialchars($item['status']),
+				));
+				$tpl->parseConcatDynamic('row');
+			}
+		}
+
+		$tpl->assign('VRINGKASAN', $base->getLang('Total baris').' : '.count($daftar).' | '
+			.$base->getLang('Berhasil').' : '.$jml_ok.' | '
+			.$base->getLang('Gagal (input manual)').' : '.$jml_gagal);
+
+		$this->tpl =& $tpl;
+	} /*}}}*/
+	// FT-256144-TC112443-Ticket_Keuangan_-_Upload_payment_BPJS_TK_trigernya_No_AR,_tapi_jika_Nomor_AR_nya_tidak_sesuai_maka_akan_diupload_manual.[AI] END
+
 	// start hendri 30-04-2019 #pembayaran piutang bpjs
 	function sub_ar_company_bill_list_bpjs($base) {
 		// if($this->S['userdata']->pid==1) $base->db->debug=true;

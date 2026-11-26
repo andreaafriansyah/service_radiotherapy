@@ -1077,6 +1077,9 @@ function set_restore_obj(type,p,ret=''){
 				<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] START -->
 				<input class="btn btn-default" type="button" name="upload_tt" value="Upload Tanda Terima" onclick="window.location.href='?mod=report_company_bill&amp;cmd=upload_tanda_terima&amp;{SID}';">
 				<!-- FT-246567-TC106558-Penyesuaian_Laporan_Outstanding_AR_Perihal_Upload_dan_Penambahan_Kolom_Tanda_Terima[AI] END -->
+				<!-- FT-256144-TC112443-Ticket_Keuangan_-_Upload_payment_BPJS_TK_trigernya_No_AR,_tapi_jika_Nomor_AR_nya_tidak_sesuai_maka_akan_diupload_manual.[AI] START -->
+				<input class="btn btn-default" type="button" name="upload_payment" value="Upload Pembayaran" onclick="window.location.href='?mod=report_company_bill&amp;cmd=upload_payment_ar&amp;{SID}';">
+				<!-- FT-256144-TC112443-Ticket_Keuangan_-_Upload_payment_BPJS_TK_trigernya_No_AR,_tapi_jika_Nomor_AR_nya_tidak_sesuai_maka_akan_diupload_manual.[AI] END -->
 			</div>
 			<input class="btn btn-primary" type="submit" name="doList"  value="{Lihat}" onclick="this.form.is_excel.value='0';">
 		</footer>
