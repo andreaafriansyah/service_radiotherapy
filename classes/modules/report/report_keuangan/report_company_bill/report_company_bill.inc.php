@@ -29992,6 +29992,19 @@ if($val['gcid']<>0)
 	} /*}}}*/
 
 	/**
+	 * Cek apakah tanggal (Y-m-d) jatuh di salah satu periode GL yang masih open.
+	 */
+	public function act_tgl_di_periode_open($tgl_db, $periode_open) /*{{{*/
+	{
+		foreach ($periode_open as $periode)
+		{
+			if ($tgl_db >= $periode[0] && $tgl_db <= $periode[1]) return true;
+		}
+
+		return false;
+	} /*}}}*/
+
+	/**
 	 * Proses file upload pembayaran piutang penjamin. Pencocokan per No AR Invoice; tiap baris
 	 * yang lolos dibuatkan satu jurnal penerimaan (gttid 21) supaya approval selisih bisa per AR:
 	 *   Debit  COA bank (mapping dari bank pilihan invoice)        = nilai dibayarkan
@@ -30026,6 +30039,14 @@ if($val['gcid']<>0)
 		elseif (!isset($_FILES['file']) || $_FILES['file']['error'] != UPLOAD_ERR_OK)
 		{
 			$pesan_awal = $base->getLang('File tidak berhasil diupload');
+		}
+		elseif (strtolower(pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION)) != 'xls')
+		{
+			$pesan_awal = $base->getLang('Format file harus .xls');
+		}
+		elseif ($_FILES['file']['size'] > 5 * 1024 * 1024)
+		{
+			$pesan_awal = $base->getLang('Ukuran file maksimal 5 MB');
 		}
 
 		if ($pesan_awal != '')
@@ -30120,6 +30141,7 @@ if($val['gcid']<>0)
 			}
 
 			$sql = "SELECT a.gaaid, UPPER(a.invoice_num) AS ar_key, a.invoice_num, a.coid, COALESCE(a.bank_id, 0) AS bank_id,
+						TO_CHAR(a.mydate, 'YYYY-MM-DD') AS tgl_invoice,
 						j.gajid, j.invoice_value, COALESCE(j.diskon_amount, 0) AS diskon_amount, COALESCE(j.dp_reversed, 0) AS dp_reversed,
 						c.regpid, c.is_inpatient, c.no_reg, COALESCE(c.kode_reg||'#', '')||c.no_reg AS kode_no_reg,
 						COALESCE(f.coaid_ar, 0) AS coaid_ar, f.ifirm_name,
@@ -30168,6 +30190,50 @@ if($val['gcid']<>0)
 		$coaid_ar_default = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
 		# E: COA dari config divalidasi sekali
 
+		# B: periode GL yang masih open, untuk validasi tgl pembayaran
+		$periode_open = array();
+		$rs = $base->dbQuery("SELECT TO_CHAR(gpbegin, 'YYYY-MM-DD') AS gpbegin, TO_CHAR(gpend, 'YYYY-MM-DD') AS gpend
+				FROM gl_period WHERE is_closed = 'f'");
+		while (!$rs->EOF)
+		{
+			$periode_open[] = array($rs->fields['gpbegin'], $rs->fields['gpend']);
+			$rs->moveNext();
+		}
+		# E: periode GL yang masih open
+
+		# B: baris gl_ar_ap_jo dibaca sekali, posisi baris dicatat per gajid
+		$rs_jo    = null;
+		$pos_jo   = array();
+		$gajid_in = array();
+		foreach ($peta_ar as $ar_item)
+		{
+			$gajid_in[] = intval($ar_item['gajid']);
+		}
+		if (count($gajid_in) > 0)
+		{
+			$rs_jo  = $base->dbQuery("SELECT * FROM gl_ar_ap_jo WHERE gajid IN (".implode(',', $gajid_in).")");
+			$posisi = 0;
+			while (!$rs_jo->EOF)
+			{
+				$pos_jo[$rs_jo->fields['gajid']] = $posisi++;
+				$rs_jo->moveNext();
+			}
+		}
+		# E: baris gl_ar_ap_jo dibaca sekali
+
+		# B: nomor gltid diambil sekali untuk semua baris (nomor yang tidak terpakai diabaikan, cukup unik)
+		$daftar_gltid = array();
+		if (count($daftar) > 0)
+		{
+			$rs = $base->dbQuery("SELECT NEXTVAL('gl_trans_gltid_seq') AS gltid FROM GENERATE_SERIES(1, ".count($daftar).")");
+			while (!$rs->EOF)
+			{
+				$daftar_gltid[] = $rs->fields['gltid'];
+				$rs->moveNext();
+			}
+		}
+		# E: nomor gltid diambil sekali
+
 		$rs_trans    = $base->dbQuery("SELECT * FROM gl_trans WHERE 1 = 2");
 		$rs_detail   = $base->dbQuery("SELECT * FROM gl_transdetail WHERE 1 = 2");
 		$rs_approval = $base->dbQuery("SELECT * FROM approval_log WHERE 1 = 2");
@@ -30215,6 +30281,14 @@ if($val['gcid']<>0)
 			{
 				$alasan = $base->getLang('AR sudah lunas');
 			}
+			elseif ($item['tgl_db'] < $ar['tgl_invoice'])
+			{
+				$alasan = $base->getLang('Tgl Pembayaran tidak boleh sebelum tgl invoice').' ('.date('d-m-Y', strtotime($ar['tgl_invoice'])).')';
+			}
+			elseif (!$this->act_tgl_di_periode_open($item['tgl_db'], $periode_open))
+			{
+				$alasan = $base->getLang('Tgl Pembayaran berada di periode GL yang sudah closed atau belum dibuka');
+			}
 			elseif ($total > $sisa)
 			{
 				$alasan = $base->getLang('Nilai dibayarkan + selisih').' ('.$this->format_money($base, $total).') '
@@ -30247,7 +30321,7 @@ if($val['gcid']<>0)
 			$coaid_piutang = ($ar['coaid_ar'] > 0) ? $ar['coaid_ar'] : $coaid_ar_default;
 			$keterangan    = substr($item['keterangan'], 0, 500);
 
-			$gltid = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
+			$gltid = array_shift($daftar_gltid);
 
 			$sql_simpan = array();
 
@@ -30328,7 +30402,10 @@ if($val['gcid']<>0)
 				));
 			}
 
-			$rs_jo = $base->dbQuery("SELECT * FROM gl_ar_ap_jo WHERE gajid = ".$ar['gajid']);
+			# GetUpdateSQL menyusun WHERE dari $rs_jo->sql, bukan dari baris yang ditunjuk pointer.
+			# Tanpa baris sql di bawah, UPDATE akan berlaku ke semua gajid di IN (...) sekaligus.
+			$rs_jo->move($pos_jo[$ar['gajid']]);
+			$rs_jo->sql = "SELECT * FROM gl_ar_ap_jo WHERE gajid = ".intval($ar['gajid']);
 			$sql_simpan[] = $base->db->GetUpdateSQL($rs_jo, array(
 				'dp_reversed' => $ar['dp_reversed'] + $total,
 				'modify_time' => $sekarang,
